@@ -1,5 +1,5 @@
 import { denyAccess, requireAdmin } from "@/lib/auth/guard";
-import { requestMfaChange } from "@/lib/auth/mfa";
+import { defaultAdminContact, requestMfaChange } from "@/lib/auth/mfa";
 import { OtpError, otpErrorMessage } from "@/lib/auth/otp";
 import { requireStepUp } from "@/lib/auth/stepUp";
 import { db } from "@/lib/db";
@@ -14,7 +14,8 @@ import { mfaToggleRequestSchema } from "@/lib/validation/auth";
  * - Anyone may request a change to their own account; only SUPER_ADMIN may target another account.
  * - Turning the authenticator ON is only possible for your own account (you must hold the phone)
  *   and needs a pending secret from POST /api/auth/totp/setup.
- * - At least one factor must stay on.
+ * - Turning email codes ON for yourself goes through /api/auth/mfa/email (the inbox is checked first).
+ * - While no admin has an inbox, the password and the authenticator code approve the change instead.
  */
 export const POST = route(async (req) => {
   assertSameOrigin(req);
@@ -39,10 +40,6 @@ export const POST = route(async (req) => {
     if (!target.totpPendingEnc) throw new HttpError(400, "Scan the QR code first.");
   }
   if (!enable) {
-    // Turning the authenticator off always leaves email codes on (forced on in /confirm).
-    // Turning email codes off is only allowed while the authenticator is on.
-    if (method === "email" && !target.totpEnabled)
-      throw new HttpError(400, "Keep at least one sign-in method switched on.");
     if (method === "totp" && !target.totpEnabled)
       throw new HttpError(400, "The authenticator app is already off.");
     if (method === "email" && !target.emailOtpEnabled)
@@ -50,6 +47,10 @@ export const POST = route(async (req) => {
   }
   if (enable && method === "email" && target.emailOtpEnabled)
     throw new HttpError(400, "Email codes are already on.");
+
+  if (enable && method === "email" && target.id === actor.id)
+    throw new HttpError(400, "Enter the address for your codes first.");
+  if (!(await defaultAdminContact())) await requireStepUp(actor);
 
   try {
     const { requestId, sentTo } = await requestMfaChange({ actor, target, method, enable });

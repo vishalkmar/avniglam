@@ -30,13 +30,14 @@ function Panel({ title, description, children }) {
 const when = (d) =>
   new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(d));
 
-/* ---------- MFA toggle dialog (approval code to default admin email) ---------- */
+/* ---------- Turn a second step off (approved from the owner's inbox, or by password and app code) ---------- */
 function MfaToggleDialog({ change, approvalEmail, onClose, onDone }) {
   const [request, setRequest] = useState(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const open = Boolean(change);
+  const needsCode = Boolean(request && (request.sentTo || change?.method === "totp"));
 
   async function send() {
     setBusy(true);
@@ -48,15 +49,16 @@ function MfaToggleDialog({ change, approvalEmail, onClose, onDone }) {
     setBusy(false);
     if (!res.ok) return setError(res.data?.error ?? "Could not send the approval code.");
     setRequest(res.data);
+    // No inbox to approve from and nothing to type: the password was the approval.
+    if (!res.data.sentTo && change.method === "email") await apply(res.data);
   }
 
-  async function confirm(e) {
-    e.preventDefault();
+  async function apply(r) {
     setBusy(true);
     setError("");
     const res = await adminJson("/api/auth/mfa/confirm", {
       method: "POST",
-      json: { requestId: request.requestId, code },
+      json: { requestId: r.requestId, ...(r.sentTo ? { code } : code ? { totpCode: code } : {}) },
     });
     setBusy(false);
     if (!res.ok) {
@@ -75,22 +77,83 @@ function MfaToggleDialog({ change, approvalEmail, onClose, onDone }) {
           ? `${change.enable ? "Turn on" : "Turn off"} ${change.method === "totp" ? "authenticator app" : "email codes"}`
           : ""
       }
-      description={`For safety, this needs an approval code sent to the owner's inbox (${approvalEmail}).`}
+      description={
+        approvalEmail
+          ? `For safety, this needs a code sent to ${approvalEmail}.`
+          : "For safety, this needs your password and the current code from your authenticator app."
+      }
     >
       <div className="flex flex-col gap-5">
         {error ? <Alert tone="error">{error}</Alert> : null}
-        {!request ? (
+        {!needsCode ? (
           <Button onClick={send} loading={busy}>
-            Send approval code
+            Continue
           </Button>
         ) : (
-          <form onSubmit={confirm} className="flex flex-col gap-5">
-            <Alert tone="success">Code sent to {request.sentTo}. It works once, for 5 minutes.</Alert>
-            <Field label="Approval code">
+          <form onSubmit={(e) => (e.preventDefault(), apply(request))} className="flex flex-col gap-5">
+            {request.sentTo ? <Alert tone="success">Code sent to {request.sentTo}. It works once, for 5 minutes.</Alert> : null}
+            <Field label={request.sentTo ? "Approval code" : "Code from your authenticator app"}>
               <CodeInput value={code} onChange={setCode} />
             </Field>
             <Button type="submit" loading={busy} disabled={code.length !== 6}>
               Confirm change
+            </Button>
+          </form>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+/* ---------- Email codes: save the inbox after proving it works ---------- */
+function EmailCodesDialog({ open, onClose, onDone }) {
+  const [email, setEmail] = useState("");
+  const [request, setRequest] = useState(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function call(path, body, failed) {
+    setBusy(true);
+    setError("");
+    const res = await adminJson(`/api/auth/mfa/email/${path}`, { method: "POST", json: body });
+    setBusy(false);
+    if (!res.ok) setError(res.data?.fields?.email ?? res.data?.error ?? failed);
+    return res.ok ? res.data : null;
+  }
+  async function start(e) {
+    e.preventDefault();
+    const data = await call("start", { email }, "Could not send the code.");
+    if (data) setRequest(data);
+  }
+  async function confirm(e) {
+    e.preventDefault();
+    const data = await call("confirm", { requestId: request.requestId, code }, "That code is not correct.");
+    if (data) onDone(data);
+    else setCode("");
+  }
+
+  return (
+    <Dialog open={open} onClose={onClose} title="Turn on email codes" description="Sign-in codes will go to this address. Your username stays the same.">
+      <div className="flex flex-col gap-5">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {!request ? (
+          <form onSubmit={start} noValidate className="flex flex-col gap-5">
+            <Field label="Email address for codes">
+              <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Field>
+            <Button type="submit" loading={busy} disabled={!email}>
+              Send a test code
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={confirm} className="flex flex-col gap-5">
+            <Alert tone="success">Code sent to {request.sentTo}. Enter it to switch email codes on.</Alert>
+            <Field label="6-digit code">
+              <CodeInput value={code} onChange={setCode} />
+            </Field>
+            <Button type="submit" loading={busy} disabled={code.length !== 6}>
+              Turn on
             </Button>
           </form>
         )}
@@ -149,12 +212,12 @@ function EmailChange({ currentEmail }) {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-muted">
-        Current sign-in email: <span className="font-semibold text-ink">{currentEmail}</span>
+        Current username: <span className="font-semibold text-ink">{currentEmail}</span>
       </p>
       {error ? <Alert tone="error">{error}</Alert> : null}
       {step === "form" ? (
         <form onSubmit={start} noValidate className="grid gap-4 sm:grid-cols-2">
-          <Field label="New email" error={fields.newEmail}>
+          <Field label="New username (an email address you can open)" error={fields.newEmail}>
             <Input
               type="email"
               autoComplete="email"
@@ -267,6 +330,7 @@ export function SecurityPanel() {
   const [sessions, setSessions] = useState(null);
   const [change, setChange] = useState(null);
   const [enrolling, setEnrolling] = useState(false);
+  const [addingInbox, setAddingInbox] = useState(false);
   const [codes, setCodes] = useState(null);
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -310,8 +374,12 @@ export function SecurityPanel() {
   return (
     <div className="flex flex-col gap-6">
       <Panel
-        title="Sign-in methods"
-        description={`Changes need an approval code sent to the owner's inbox (${me.approvalEmail}). At least one method always stays on.`}
+        title="Second step at sign-in"
+        description={
+          u.totpEnabled || u.emailOtpEnabled
+            ? "After your password you are asked for a code. With both on, you choose one."
+            : "Off: your username and password open the admin panel. Turn one on to ask for a code as well."
+        }
       >
         <ul className="flex flex-col divide-y divide-line">
           <li className="flex flex-wrap items-center gap-4 py-4 first:pt-0">
@@ -346,14 +414,13 @@ export function SecurityPanel() {
             <IconBox icon={Mail} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Email codes</p>
-              <p className="text-sm text-muted">A 6-digit code sent to {u.email}.</p>
+              <p className="text-sm text-muted">{u.codeInbox ? `A 6-digit code sent to ${u.codeInbox}.` : "A 6-digit code sent to an email address you choose."}</p>
             </div>
             <Badge tone={u.emailOtpEnabled ? "success" : "neutral"}>{u.emailOtpEnabled ? "On" : "Off"}</Badge>
             <Button
               size="sm"
               variant={u.emailOtpEnabled ? "ghost" : "secondary"}
-              disabled={u.emailOtpEnabled && !u.totpEnabled}
-              onClick={() => setChange({ method: "email", enable: !u.emailOtpEnabled })}
+              onClick={() => (u.emailOtpEnabled ? setChange({ method: "email", enable: false }) : setAddingInbox(true))}
             >
               {u.emailOtpEnabled ? "Turn off" : "Turn on"}
             </Button>
@@ -383,10 +450,16 @@ export function SecurityPanel() {
       </Panel>
 
       <Panel
-        title="Sign-in email"
-        description="Needs your password, a code from the current inbox and a link opened from the new inbox."
+        title="Username"
+        description="Changing it needs your password, a code from your inbox and a link opened from the new address."
       >
-        <EmailChange currentEmail={u.email} />
+        {u.codeInbox ? (
+          <EmailChange currentEmail={u.email} />
+        ) : (
+          <p className="text-sm text-muted">
+            Your username is <span className="font-semibold text-ink">{u.email}</span>. Turn on email codes above to change it here.
+          </p>
+        )}
       </Panel>
 
       <Panel title="Devices" description="Where your account is signed in right now.">
@@ -429,6 +502,18 @@ export function SecurityPanel() {
         onDone={(label) => {
           setChange(null);
           toast.success(`${label}.`);
+          load();
+        }}
+      />
+
+      <EmailCodesDialog
+        key={addingInbox ? "inbox-open" : "inbox-closed"}
+        open={addingInbox}
+        onClose={() => setAddingInbox(false)}
+        onDone={({ recoveryCodes }) => {
+          setAddingInbox(false);
+          toast.success("Email codes are on.");
+          if (recoveryCodes) setCodes(recoveryCodes);
           load();
         }}
       />

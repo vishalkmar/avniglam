@@ -29,7 +29,7 @@ const generated = {
   MFA_PENDING_SECRET: b64(64),
   IP_HASH_SALT: b64(32),
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
-  BREVO_SENDER_NAME: "AVNI Beauty",
+  BREVO_SENDER_NAME: "Avni Glam Beauty",
   SEED_ADMIN_EMAIL: "admin@avni.local",
   SEED_ADMIN_PASSWORD: `Av-${b64(12)}`,
 };

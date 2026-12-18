@@ -32,10 +32,16 @@ const norm = (s) =>
  * @param {{ categories: object[], services: object[], lockedCategory?: string }} props
  *   lockedCategory: on a category page, only that category's services are searched and no sidebar is shown.
  */
-export function ServicesBrowser({ categories, services, lockedCategory = null }) {
+export function ServicesBrowser(props) {
+  return <ServicesBrowserView {...props} params={useSearchParams()} />;
+}
+
+const NO_PARAMS = new URLSearchParams();
+
+/** The same view without the URL: the prerendered first paint, so nothing moves when the filters start. */
+export function ServicesBrowserView({ categories, services, lockedCategory = null, params = NO_PARAMS }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
   const category = lockedCategory ?? params.get("category") ?? "";
   const type = TYPES.some((t) => t.key === params.get("type")) ? params.get("type") : "all";

@@ -37,7 +37,7 @@ describe("TOTP (RFC 6238 / RFC 4226)", () => {
   });
 
   it("round-trips base32", () => {
-    const buf = Buffer.from("AVNI 2002");
+    const buf = Buffer.from("Avni Glam 2002");
     expect(base32Decode(base32Encode(buf)).equals(buf)).toBe(true);
   });
 
@@ -55,7 +55,7 @@ describe("TOTP (RFC 6238 / RFC 4226)", () => {
 
   it("builds an otpauth URI for authenticator apps", () => {
     const uri = otpauthUri({ secret: "JBSWY3DPEHPK3PXP", account: "owner@avni.in" });
-    expect(uri).toMatch(/^otpauth:\/\/totp\/AVNI%3Aowner%40avni\.in\?/);
+    expect(uri).toMatch(/^otpauth:\/\/totp\/Avni%20Glam%3Aowner%40avni\.in\?/);
     expect(uri).toContain("secret=JBSWY3DPEHPK3PXP");
   });
 });

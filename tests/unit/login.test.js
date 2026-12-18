@@ -38,8 +38,10 @@ describe("password step of login", () => {
     expect((await checkPassword(user.email, password)).ok).toBe(false);
   });
 
-  it("always offers at least one second factor", async () => {
+  it("offers no second step when both are off (password-only owner), else only the ones that are on", async () => {
     const { user } = await makeUser({ emailOtpEnabled: false, totpEnabled: false });
-    expect(await availableMethods(user)).toContain("email");
+    expect(await availableMethods(user)).toEqual([]);
+    expect(await availableMethods({ ...user, emailOtpEnabled: true })).toEqual(["email"]);
+    expect(await availableMethods({ ...user, totpEnabled: true })).toEqual(["totp"]);
   });
 });

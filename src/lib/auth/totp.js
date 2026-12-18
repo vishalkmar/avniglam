@@ -92,8 +92,8 @@ export function verifyTotp(secretBase32, code, { window = 1, lastStep = null, no
   return matched;
 }
 
-/** otpauth:// URI for the QR code. Label shows "AVNI (email)" in the app. */
-export function otpauthUri({ secret, account, issuer = "AVNI" }) {
+/** otpauth:// URI for the QR code. Label shows "Avni Glam (email)" in the app. */
+export function otpauthUri({ secret, account, issuer = "Avni Glam" }) {
   const label = encodeURIComponent(`${issuer}:${account}`);
   const params = new URLSearchParams({
     secret,

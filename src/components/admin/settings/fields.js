@@ -11,7 +11,7 @@ export const SETTINGS_FIELDS = {
         name: "name",
         label: "Trading name",
         required: true,
-        hint: "Used across the site, e.g. AVNI.",
+        hint: "Used across the site, e.g. Avni Glam.",
       },
       { name: "legalName", label: "Registered name", hint: "Optional, e.g. as on your GST or shop registration." },
       { name: "tagline", label: "Tagline", wide: true },
@@ -173,7 +173,7 @@ export const SETTINGS_FIELDS = {
         name: "titleTemplate",
         label: "Title template",
         required: true,
-        hint: "%s is replaced by the page title, e.g. %s | AVNI, Delhi.",
+        hint: "%s is replaced by the page title, e.g. %s | Avni Glam, Delhi.",
       },
       {
         name: "defaultTitle",

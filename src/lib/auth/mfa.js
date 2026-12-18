@@ -11,10 +11,12 @@ import { HttpError, json } from "@/lib/http";
 import { clientIp, hashIp } from "@/lib/security/ip";
 
 import { COOKIE, setSessionCookies } from "./cookies";
+import { randomToken } from "./crypto";
 import { setupPending } from "./guard";
+import { inboxOf } from "./inbox";
 import { verifyMfaTicket } from "./mfaPending";
 import { notifyNewLogin } from "./notify";
-import { issueOtp } from "./otp";
+import { issueOtp, OTP_TTL_MS } from "./otp";
 import { createSession } from "./session";
 
 /**
@@ -59,13 +61,14 @@ export async function completeLogin(user, req, method) {
 export async function sendLoginOtp(user) {
   const { code } = await issueOtp(user.id, "LOGIN");
   const mail = otpEmail({ code, purpose: "LOGIN" });
-  await sendEmail({ to: user.email, toName: user.name, ...mail, tags: ["otp-login"] });
+  await sendEmail({ to: inboxOf(user), toName: user.name, ...mail, tags: ["otp-login"] });
 }
 
 /**
- * The fixed default super-admin email (Security.md §2.3). MFA changes for ANY account are approved
- * by a code sent here. Falls back to the oldest active SUPER_ADMIN.
- * @returns {Promise<{ email: string, userId: string|null }>}
+ * The inbox that approves second-step changes for ANY account (Security.md §2.3): the owner's verified
+ * one, else the oldest super admin who has one. Null while nobody has an inbox; then the password and the
+ * authenticator code are asked for instead (api/auth/mfa/request).
+ * @returns {Promise<{ email: string, userId: string|null } | null>}
  */
 export async function defaultAdminContact() {
   const setting = await db.siteSetting.findUnique({ where: { key: "security" } });
@@ -73,17 +76,20 @@ export async function defaultAdminContact() {
     typeof setting?.value?.defaultAdminEmail === "string"
       ? setting.value.defaultAdminEmail.toLowerCase()
       : "";
+  const select = { id: true, email: true, otpEmail: true, emailOtpEnabled: true };
   if (email) {
-    const owner = await db.adminUser.findUnique({ where: { email }, select: { id: true } });
-    return { email, userId: owner?.id ?? null };
+    const owner = await db.adminUser.findUnique({ where: { email }, select });
+    if (!owner) return { email, userId: null };
+    const inbox = inboxOf(owner);
+    return inbox ? { email: inbox, userId: owner.id } : null;
   }
-  const first = await db.adminUser.findFirst({
+  const admins = await db.adminUser.findMany({
     where: { role: "SUPER_ADMIN", status: "ACTIVE" },
     orderBy: { createdAt: "asc" },
-    select: { id: true, email: true },
+    select,
   });
-  if (!first) throw new Error("No default admin email configured");
-  return { email: first.email, userId: first.id };
+  const first = admins.find(inboxOf);
+  return first ? { email: inboxOf(first), userId: first.id } : null;
 }
 
 /** "a****@g****.in" — enough for the user to recognise the inbox, not enough to harvest it. */
@@ -103,6 +109,21 @@ const METHOD_LABEL = { totp: "Authenticator app", email: "Email code" };
  */
 export async function requestMfaChange({ actor, target, method, enable }) {
   const contact = await defaultAdminContact();
+  if (!contact) {
+    // No inbox to approve from. The route has already asked for the password; /confirm asks for it again
+    // and for the authenticator code. The row's code is random and never shown, so only that path works.
+    const otp = await db.otpCode.create({
+      data: {
+        userId: actor.id,
+        purpose: "MFA_TOGGLE",
+        codeHash: randomToken(32),
+        expiresAt: new Date(Date.now() + OTP_TTL_MS),
+        meta: { targetUserId: target.id, method, enable, byPassword: true },
+      },
+      select: { id: true },
+    });
+    return { requestId: otp.id, sentTo: null };
+  }
   const { code, otp } = await issueOtp(actor.id, "MFA_TOGGLE", { targetUserId: target.id, method, enable });
   const mail = otpEmail({
     code,

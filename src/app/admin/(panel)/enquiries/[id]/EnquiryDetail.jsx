@@ -129,7 +129,7 @@ export function EnquiryDetail({ enquiryId, canEdit }) {
             ) : null}
             {e.phone ? (
               <Button
-                href={`https://wa.me/${e.phone.replace(/\D/g, "").replace(/^(?!91)(\d{10})$/, "91$1")}?text=${encodeURIComponent(`Hi ${e.name}, this is AVNI about your booking request ${e.reference}.`)}`}
+                href={`https://wa.me/${e.phone.replace(/\D/g, "").replace(/^(?!91)(\d{10})$/, "91$1")}?text=${encodeURIComponent(`Hi ${e.name}, this is Avni Glam about your booking request ${e.reference}.`)}`}
                 external
                 variant="secondary"
                 size="sm"
@@ -139,7 +139,7 @@ export function EnquiryDetail({ enquiryId, canEdit }) {
             ) : null}
             {e.email ? (
               <Button
-                href={`mailto:${e.email}?subject=${encodeURIComponent(`Your booking request ${e.reference} — AVNI`)}`}
+                href={`mailto:${e.email}?subject=${encodeURIComponent(`Your booking request ${e.reference} — Avni Glam`)}`}
                 variant="secondary"
                 size="sm"
               >

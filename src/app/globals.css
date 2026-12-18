@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * AVNI design system (docs/Design.md)
+ * Avni Glam design system (docs/Design.md)
  * Runtime tokens (--c-*, --ff-*, --r-*, --sy*) are printed by the server from the active Theme
  * (src/lib/theme/css.js). The values below are the Blush & Rose Gold fallback so the site renders
  * correctly even before a theme is loaded.
@@ -562,7 +562,7 @@
   color: var(--c-accent-text);
 }
 
-/* ---------- AVNI accents ---------- */
+/* ---------- Avni Glam accents ---------- */
 @keyframes wa-ping {
   0% {
     transform: scale(1);
@@ -652,7 +652,7 @@
   }
 }
 
-/* ---------- AVNI bridal layer: ornaments, scroll motion, group colours ---------- */
+/* ---------- Avni Glam bridal layer: ornaments, scroll motion, group colours ---------- */
 :root {
   --g: var(--c-primary);
   --g-soft: var(--c-surface);

@@ -13,7 +13,7 @@ const topicId = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 export const metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers about booking, at-home visits, hygiene, products, payments and bridal packages at AVNI.",
+    "Answers about booking, at-home visits, hygiene, products, payments and bridal packages at Avni Glam.",
   alternates: { canonical: "/faq" },
 };
 

@@ -163,3 +163,19 @@ describe("services admin API", () => {
     expect((await getCatalogue()).services.some((s) => s.slug === `draft-${stamp}`)).toBe(false);
   });
 });
+
+describe("default photos", () => {
+  it("every service has its own photo, every category has its own, and every file exists", async () => {
+    const { existsSync } = await import("node:fs");
+    const { CATEGORIES } = await import("@/lib/catalogue/catalogue-data");
+    const { CATEGORY_IMAGE, SERVICE_IMAGE } = await import("@/lib/stockImages");
+    const { slugify } = await import("@/lib/validation/catalogue");
+    const slugs = CATEGORIES.flatMap((c) => c.services.filter(Array.isArray).map((s) => s[3]?.slug ?? slugify(s[0])));
+    const sources = slugs.map((slug) => SERVICE_IMAGE[slug]?.src);
+    expect(slugs.filter((_, i) => !sources[i])).toEqual([]);
+    expect(new Set(sources).size).toBe(slugs.length);
+    const covers = CATEGORIES.map((c) => CATEGORY_IMAGE[c.slug]?.src);
+    expect(new Set(covers).size).toBe(CATEGORIES.length);
+    for (const src of [...sources, ...covers]) expect(existsSync(`public${src}`), src).toBe(true);
+  });
+});

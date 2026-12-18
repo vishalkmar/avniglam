@@ -13,8 +13,8 @@ import { loginSchema } from "@/lib/validation/auth";
 
 /**
  * POST /api/auth/login  { email, password }
- * Step 1 of 2. On success: sets a 5-minute httpOnly MFA ticket cookie and returns which second
- * factors are available. No session is created until the second factor is verified.
+ * With a second step switched on: sets a 5-minute httpOnly MFA ticket cookie and returns the available
+ * methods; no session exists until that step is verified. With none switched on: signs in directly.
  * Responses never reveal whether the email exists.
  */
 export const POST = route(async (req) => {
@@ -33,15 +33,15 @@ export const POST = route(async (req) => {
   const result = await checkPassword(email, password, { ipHash });
   if (!result.ok) return errorResponse(401, GENERIC_LOGIN_ERROR);
 
-  // Temporary owner switch (lib/env.js): no second step while email delivery is broken.
-  if (passwordOnlyLogin()) {
+  // No second step: it is off for this account (My security), or ADMIN_PASSWORD_ONLY is set (lib/env.js).
+  const methods = await availableMethods(result.user);
+  if (!methods.length || passwordOnlyLogin()) {
     const res = await completeLogin(result.user, req, "password_only");
     res.cookies.set(COOKIE.mfaPending, "", { path: "/", maxAge: 0 });
     return res;
   }
 
   const ticket = await signMfaTicket({ userId: result.user.id, tv: result.user.tokenVersion });
-  const methods = await availableMethods(result.user);
   const res = json({ ok: true, next: "mfa", methods });
   setMfaPendingCookie(res, ticket);
   // Any old access cookie from a previous user on this browser is dropped.

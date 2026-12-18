@@ -89,7 +89,7 @@ describe("settings schemas", () => {
   });
 
   it("title template must keep %s", () => {
-    expect(seoSchema.safeParse({ ...SETTING_DEFAULTS.seo, titleTemplate: "AVNI" }).success).toBe(
+    expect(seoSchema.safeParse({ ...SETTING_DEFAULTS.seo, titleTemplate: "Avni Glam" }).success).toBe(
       false,
     );
   });

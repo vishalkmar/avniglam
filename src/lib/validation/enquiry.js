@@ -8,7 +8,7 @@ import { z } from "zod";
  * Anti-spam fields: `website` is a honeypot (must stay empty), `startedAt` is when the form was opened,
  * `turnstileToken` is the Cloudflare Turnstile answer (checked on the server).
  *
- * A booking is a request, not a confirmed appointment: AVNI calls back to confirm time and price.
+ * A booking is a request, not a confirmed appointment: Avni Glam calls back to confirm time and price.
  */
 
 const text = (max, label = "This field") =>

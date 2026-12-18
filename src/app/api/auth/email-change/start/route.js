@@ -2,6 +2,7 @@ import { audit } from "@/lib/audit";
 import { randomToken } from "@/lib/auth/crypto";
 import { EMAIL_CHANGE_TTL_MS, hashEmailChangeToken } from "@/lib/auth/emailChange";
 import { requireAdmin } from "@/lib/auth/guard";
+import { inboxOf } from "@/lib/auth/inbox";
 import { maskEmail } from "@/lib/auth/mfa";
 import { issueOtp, OtpError, otpErrorMessage } from "@/lib/auth/otp";
 import { verifyPassword } from "@/lib/auth/password";
@@ -39,6 +40,9 @@ export const POST = route(async (req) => {
       body: { fields: { newEmail: "Same as current." } },
     });
 
+  const inbox = inboxOf(user);
+  if (!inbox) return errorResponse(400, "Turn on email codes first, so this change can be confirmed from your inbox.");
+
   const request = await db.emailChangeRequest.create({
     data: {
       userId: me.id,
@@ -51,7 +55,7 @@ export const POST = route(async (req) => {
   try {
     const { code } = await issueOtp(me.id, "EMAIL_CHANGE", { requestId: request.id });
     await sendEmail({
-      to: user.email,
+      to: inbox,
       toName: user.name,
       ...otpEmail({ code, purpose: "EMAIL_CHANGE", context: { "New email": newEmail } }),
       tags: ["otp-email-change"],
@@ -68,5 +72,5 @@ export const POST = route(async (req) => {
     entity: "EmailChangeRequest",
     entityId: request.id,
   });
-  return json({ ok: true, next: "verify", requestId: request.id, sentTo: maskEmail(user.email) });
+  return json({ ok: true, next: "verify", requestId: request.id, sentTo: maskEmail(inbox) });
 });

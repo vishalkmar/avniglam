@@ -103,7 +103,7 @@ function once(url, { timeoutMs, maxBytes, accept }) {
         method: "GET",
         lookup: guardedLookup,
         headers: {
-          "user-agent": "AVNI-MediaFetch/1.0",
+          "user-agent": "AvniGlam-MediaFetch/1.0",
           accept: accept.length ? accept.join(", ") : "*/*",
         },
         timeout: timeoutMs,

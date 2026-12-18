@@ -9,8 +9,6 @@ const PAGES = [
   "/services/facial",
   "/service/gold-facial",
   "/categories",
-  "/book",
-  "/journal",
   "/faq",
   "/contact",
   "/legal/privacy",
@@ -22,7 +20,7 @@ test("each key page: one H1, title with the brand, description, absolute canonic
     expect(res.status(), path).toBe(200);
     await expect(page.locator("h1"), path).toHaveCount(1);
     const title = await page.title();
-    expect(title, path).toMatch(/AVNI/);
+    expect(title, path).toMatch(/Avni Glam/);
     expect(title.length, `${path} title length`).toBeLessThanOrEqual(75);
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     expect(description?.length ?? 0, `${path} description`).toBeGreaterThan(50);

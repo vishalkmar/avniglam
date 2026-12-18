@@ -41,7 +41,7 @@ export function codeFrom(html) {
 /** UI sign-in with the email OTP read from the dev outbox. */
 export async function signInWithOtp(page, email, password) {
   await page.goto("/admin/login");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Username").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   const since = Date.now() - 1000;
   await page.getByRole("button", { name: "Continue" }).click();

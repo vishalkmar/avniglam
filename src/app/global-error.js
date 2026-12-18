@@ -12,7 +12,7 @@ export default function GlobalError({ error, reset }) {
       >
         <main style={{ maxWidth: 560, margin: "15vh auto", padding: "0 20px" }}>
           <p style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5B6766" }}>
-            AVNI
+            Avni Glam
           </p>
           <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 500, fontSize: 32, color: "#0F3B3A" }}>
             The website is having a problem.

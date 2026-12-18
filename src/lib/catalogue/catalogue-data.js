@@ -1,5 +1,5 @@
 /**
- * AVNI service catalogue — the starting data for all 30 categories (used by prisma/seed-services.js).
+ * Avni Glam service catalogue — the starting data for all 30 categories (used by prisma/seed-services.js).
  * After the first seed, everything here is edited in Admin > Services and Admin > Categories; this file
  * is not read by the live site.
  *

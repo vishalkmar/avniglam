@@ -7,6 +7,7 @@ import { CategoryExplorer } from "@/components/avni/CategoryExplorer";
 import { HeroCarousel } from "@/components/avni/HeroCarousel";
 import { Photo, resolvePhoto } from "@/components/avni/Photo";
 import { PriceTag, ServiceCard } from "@/components/avni/ServiceCard";
+import { StackedCards } from "@/components/avni/StackedCards";
 import { TestimonialSlider } from "@/components/avni/TestimonialSlider";
 import { Accent, SectionHead } from "@/components/avni/Title";
 import { WhatsAppIcon } from "@/components/site/icons";
@@ -68,7 +69,7 @@ export async function PopularServices({ data, tone: t }) {
             </Button>
           ) : null}
         </div>
-        <CardRail label={data.title.replace(/\*/g, "")}>
+        <CardRail label={data.title.replace(/\*/g, "")} autoScroll>
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} variant="poster" />
           ))}
@@ -203,16 +204,16 @@ export async function FeaturedPackages({ data }) {
             </Button>
           ) : null}
         </div>
-        {/* Each package sticks while the next one slides over it. */}
-        <ul className="flex flex-col gap-8">
+        {/* Each package stays fully in view for a while, then the next one slides over it. */}
+        <StackedCards className="flex flex-col gap-8 md:gap-[38vh]">
           {packages.map((p, i) => (
             <li
               key={p.id}
               className="stack-item md:sticky"
-              style={{ top: `calc(var(--header-h) + ${20 + i * 14}px)`, ...groupStyle(GROUPS.at(-1 - (i % GROUPS.length)).key) }}
+              style={{ top: `calc(var(--header-h) + ${16 + i * 14}px)`, ...groupStyle(GROUPS.at(-1 - (i % GROUPS.length)).key) }}
             >
               <article className="stack-card grid overflow-hidden rounded-[32px] bg-[var(--g-soft)] text-[#2b1822] shadow-[0_-18px_50px_-20px_rgb(0_0_0/0.55)] md:grid-cols-[0.9fr_1.1fr]">
-                <div className="relative min-h-[260px] overflow-hidden md:min-h-[440px]">
+                <div className="relative min-h-[260px] overflow-hidden md:min-h-[400px]">
                   <AnyImage
                     asset={p.image}
                     stock={imageForService(p)}
@@ -220,7 +221,7 @@ export async function FeaturedPackages({ data }) {
                     className="object-[50%_25%]"
                   />
                 </div>
-                <div className="flex flex-col gap-5 p-7 md:justify-center md:p-12">
+                <div className="flex flex-col gap-5 p-7 md:justify-center md:p-10">
                   <p className="font-medium text-[var(--g)]">{p.category.name}</p>
                   <h3 className="font-display text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-tight">
                     <Link href={`/service/${p.slug}`} className="hover:text-[var(--g)]">
@@ -257,7 +258,7 @@ export async function FeaturedPackages({ data }) {
               </article>
             </li>
           ))}
-        </ul>
+        </StackedCards>
       </div>
     </section>
   );

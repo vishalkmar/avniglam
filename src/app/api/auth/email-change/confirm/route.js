@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { audit } from "@/lib/audit";
 import { clearSessionCookies } from "@/lib/auth/cookies";
 import { applyEmailChange, hashEmailChangeToken } from "@/lib/auth/emailChange";
+import { inboxOf } from "@/lib/auth/inbox";
 import { sendEmail } from "@/lib/brevo";
 import { db } from "@/lib/db";
 import { securityAlertEmail } from "@/lib/email/templates";
@@ -56,7 +57,7 @@ export const POST = route(async (req) => {
   });
   after(() =>
     sendEmail({
-      to: oldEmail,
+      to: inboxOf(request.user) ?? request.newEmail,
       ...securityAlertEmail({
         title: "Admin email address changed",
         message: `The sign-in email for this admin account was changed to ${request.newEmail}. All sessions were signed out.`,

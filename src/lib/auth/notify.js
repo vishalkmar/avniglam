@@ -6,6 +6,8 @@ import { securityAlertEmail } from "@/lib/email/templates";
 import { logger } from "@/lib/logger";
 import { deviceLabel } from "@/lib/security/ip";
 
+import { inboxOf } from "./inbox";
+
 /**
  * Security alert emails (Phase 5 todo 13, Phase 25 todo 13). Never throw — alerts are best effort.
  */
@@ -21,10 +23,11 @@ function when() {
 }
 
 async function alert(userId, { title, message, details }) {
-  const user = await db.adminUser.findUnique({ where: { id: userId }, select: { email: true, name: true } });
-  if (!user) return;
+  const user = await db.adminUser.findUnique({ where: { id: userId }, select: { email: true, name: true, otpEmail: true, emailOtpEnabled: true } });
+  const to = user && inboxOf(user);
+  if (!to) return;
   const mail = securityAlertEmail({ title, message, details });
-  await sendEmail({ to: user.email, toName: user.name, ...mail, tags: ["security-alert"] }).catch(
+  await sendEmail({ to, toName: user.name, ...mail, tags: ["security-alert"] }).catch(
     () => false,
   );
 }

@@ -18,12 +18,12 @@ const METHODS = {
   totp: {
     label: "Authenticator app",
     icon: Smartphone,
-    hint: "Open your authenticator app and enter the 6-digit code for AVNI.",
+    hint: "Open your authenticator app and enter the 6-digit code for Avni Glam.",
   },
   email: {
     label: "Email code",
     icon: Mail,
-    hint: "We email a 6-digit code to your admin address. It works once, for 5 minutes.",
+    hint: "We email a 6-digit code to the address saved in My security. It works once, for 5 minutes.",
   },
   recovery: {
     label: "Recovery code",

@@ -53,6 +53,7 @@ export const POST = route(async (req) => {
       status: "INVITED",
       passwordHash: await placeholderPasswordHash(),
       emailOtpEnabled: true,
+      otpEmail: data.email, // the invite link proves this inbox
     },
     select: { id: true, email: true, name: true, role: true },
   });

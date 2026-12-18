@@ -4,6 +4,7 @@ import { after } from "next/server";
 
 import { audit } from "@/lib/audit";
 import { hmac, randomToken } from "@/lib/auth/crypto";
+import { inboxOf } from "@/lib/auth/inbox";
 import { sendEmail } from "@/lib/brevo";
 import { db } from "@/lib/db";
 import { passwordResetEmail } from "@/lib/email/templates";
@@ -36,10 +37,16 @@ export const POST = route(async (req) => {
   after(async () => {
     const user = await db.adminUser.findUnique({
       where: { email },
-      select: { id: true, email: true, name: true, status: true },
+      select: { id: true, email: true, name: true, status: true, otpEmail: true, emailOtpEnabled: true },
     });
     if (!user || user.status !== "ACTIVE") {
       await audit({ action: "auth.reset.requested_unknown", ipHash });
+      return;
+    }
+    // The owner without an inbox resets with "npm run admin:reset"; the username is never written to.
+    const to = inboxOf(user);
+    if (!to) {
+      await audit({ actorId: user.id, action: "auth.reset.no_inbox", ipHash });
       return;
     }
     const token = randomToken(32);
@@ -57,7 +64,7 @@ export const POST = route(async (req) => {
       }),
     ]);
     await sendEmail({
-      to: user.email,
+      to,
       toName: user.name,
       ...passwordResetEmail({ token }),
       tags: ["password-reset"],

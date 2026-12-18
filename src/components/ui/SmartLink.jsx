@@ -10,10 +10,14 @@ import { useState } from "react";
  *   (prefetch={true}). Our pages are prerendered, so that prefetch is served from the static cache,
  *   and the click renders the finished page at once instead of waiting for the server.
  * - An explicit `prefetch` prop (e.g. the main menu's `true`) always wins.
+ * - /book leaves the site (it opens WhatsApp), so it is a plain link in a new tab and is never prefetched.
  * See node_modules/next/dist/docs/01-app/02-guides/prefetching.md (hover-triggered prefetch).
  */
 export default function SmartLink({ prefetch, onMouseEnter, onFocus, onTouchStart, ...props }) {
   const [intent, setIntent] = useState(false);
+  if (/^\/book(\?|$)/.test(String(props.href))) {
+    return <a {...props} target="_blank" rel="noopener noreferrer" />;
+  }
   const mark = (handler) => (event) => {
     if (!intent) setIntent(true);
     handler?.(event);

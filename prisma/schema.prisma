@@ -1,4 +1,4 @@
-// AVNI — at-home beauty services — database schema (docs/Architecture.md)
+// Avni Glam — at-home beauty services — database schema (docs/Architecture.md)
 // PostgreSQL on Neon. All ids are cuid (never sequential). All secrets are stored hashed or encrypted.
 
 generator client {
@@ -110,6 +110,7 @@ model AdminUser {
   totpEnabled        Boolean    @default(false)
   totpLastStep       Int? // last accepted TOTP time-step (replay protection)
   emailOtpEnabled    Boolean    @default(true)
+  otpEmail           String? // verified inbox for codes and alerts; see inboxOf() in lib/auth/inbox.js
   mfaSetupAt         DateTime? // first-login MFA setup finished (authenticator + recovery codes)
   // Password / lockout
   mustChangePassword Boolean    @default(false)

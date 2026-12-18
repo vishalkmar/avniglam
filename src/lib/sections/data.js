@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 
 /**
- * Cached data for data-driven sections (popular services, packages, testimonials, gallery, journal).
+ * Cached data for data-driven sections (popular services, packages, testimonials, gallery).
  * Every reader returns [] if the database is unreachable, so the section simply hides instead of
  * breaking the page.
  */
@@ -85,31 +85,6 @@ export async function getTestimonials() {
         orderBy: { order: "asc" },
         take: 6,
         select: { id: true, quote: true, name: true, role: true, company: true, city: true },
-      }),
-    [],
-  );
-}
-
-export async function getLatestPosts(limit = 3) {
-  "use cache";
-  tagWithLife("hours", TAGS.posts, TAGS.media); // scheduled posts appear within the hour
-
-  return safe(
-    "posts",
-    () =>
-      db.post.findMany({
-        where: { ...PUBLISHED, publishedAt: { lte: new Date() } },
-        orderBy: { publishedAt: "desc" },
-        take: limit,
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          excerpt: true,
-          category: true,
-          publishedAt: true,
-          cover: { select: { url: true, alt: true, width: true, height: true, focalX: true, focalY: true } },
-        },
       }),
     [],
   );

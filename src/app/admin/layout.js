@@ -1,5 +1,5 @@
 export const metadata = {
-  title: { default: "Admin", template: "%s | AVNI admin" },
+  title: { default: "Admin", template: "%s | Avni Glam admin" },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",
 };

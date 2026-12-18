@@ -28,7 +28,7 @@ describe("Organization and BeautySalon data", () => {
   });
 
   it("publishes no address when the brand has none (home service)", () => {
-    const g = organizationGraph({ business: SETTING_DEFAULTS.business, social: {}, seo: {}, url: "https://example.in" });
+    const g = organizationGraph({ business: { ...SETTING_DEFAULTS.business, address: { line1: "", line2: "", city: "", pin: "", state: "", country: "India" } }, social: {}, seo: {}, url: "https://example.in" });
     expect(g["@graph"][1].address).toBeUndefined();
   });
 });

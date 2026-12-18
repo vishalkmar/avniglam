@@ -1,5 +1,6 @@
 "use client";
 
+import AutoScroll from "embla-carousel-auto-scroll";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Children, useCallback, useEffect, useState } from "react";
@@ -8,20 +9,39 @@ import { cn } from "@/lib/utils";
 
 /**
  * Horizontal card carousel (embla): swipe on touch, arrows on desktop, keyboard reachable.
- * Cards are rendered on the server and passed in as children.
+ * Cards are rendered on the server and passed in as children. With `autoScroll` the row glides on without
+ * end, pauses under the mouse, on keyboard focus and off screen, and stays still for reduced motion.
  */
-export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true }) {
-  const [ref, embla] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", dragFree: false });
+export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true, autoScroll = false }) {
+  const [plugins] = useState(() =>
+    autoScroll ? [AutoScroll({ speed: 0.9, startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
+  );
+  const [ref, embla] = useEmblaCarousel(
+    autoScroll ? { align: "start", loop: true, dragFree: true } : { align: "start", containScroll: "trimSnaps", dragFree: false },
+    plugins,
+  );
   const [state, setState] = useState({ prev: false, next: false, progress: 0 });
 
   useEffect(() => {
-    if (!embla) return undefined;
+    const auto = autoScroll && embla?.plugins().autoScroll;
+    if (!auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const root = embla.rootNode();
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) auto.stop();
+      else if (!root.matches(":hover")) auto.play(0);
+    });
+    io.observe(root);
+    return () => io.disconnect();
+  }, [embla, autoScroll]);
+
+  useEffect(() => {
+    if (!embla || autoScroll) return undefined;
     const update = () =>
       setState({ prev: embla.canScrollPrev(), next: embla.canScrollNext(), progress: Math.max(0, Math.min(1, embla.scrollProgress())) });
     embla.on("select", update).on("reInit", update).on("scroll", update);
     update();
     return () => embla.off("select", update).off("reInit", update).off("scroll", update);
-  }, [embla]);
+  }, [embla, autoScroll]);
 
   const prev = useCallback(() => embla?.scrollPrev(), [embla]);
   const next = useCallback(() => embla?.scrollNext(), [embla]);
@@ -42,13 +62,13 @@ export function CardRail({ children, label, className, slideClassName = "basis-[
       {controls ? (
         <div className="flex items-center gap-5">
           <div className="relative h-px flex-1 bg-line">
-            <span className="absolute inset-y-[-1px] left-0 h-[3px] rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(8, state.progress * 100)}%` }} />
+            <span hidden={autoScroll} className="absolute inset-y-[-1px] left-0 h-[3px] rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(8, state.progress * 100)}%` }} />
           </div>
           <div className="flex gap-2">
-            <button type="button" className={btn} onClick={prev} disabled={!state.prev} aria-label="Previous">
+            <button type="button" className={btn} onClick={prev} disabled={!autoScroll && !state.prev} aria-label="Previous">
               <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
-            <button type="button" className={btn} onClick={next} disabled={!state.next} aria-label="Next">
+            <button type="button" className={btn} onClick={next} disabled={!autoScroll && !state.next} aria-label="Next">
               <ArrowRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
           </div>

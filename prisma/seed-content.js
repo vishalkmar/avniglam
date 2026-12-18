@@ -53,11 +53,11 @@ export const POSTS = [
 ];
 
 export const FAQS = [
-  ["Booking", "How do I book a service?", "Choose a service and press “Book”, or use the Book a Service page. Share your preferred date, time and address. We call or WhatsApp you to confirm."],
-  ["Booking", "Is my booking confirmed when I send the form?", "Not yet. The form sends a request. Your booking is confirmed after our team calls or messages you to agree the beautician, time and final price."],
+  ["Booking", "How do I book a service?", "Choose a service and press “Book”. WhatsApp opens with the service already written. Add your preferred date, time and address, send it, and we will confirm."],
+  ["Booking", "Is my booking confirmed when I send the message?", "Not yet. Your booking is confirmed after our team calls or messages you to agree the beautician, time and final price."],
   ["Booking", "How early should I book?", "For regular services, a day or two ahead is usually enough. For weddings and festivals, book as early as you can."],
   ["At-home visits", "What do I need to arrange at home?", "A chair or bed near a power point, some light and a little space. We bring the products, towels, sheets and tools."],
-  ["At-home visits", "Which areas do you visit?", "We visit homes across the city and nearby areas. Mention your locality when you book and we will confirm."],
+  ["At-home visits", "Which areas do you visit?", "We visit Jagat Puri, Krishna Nagar and nearby areas of Delhi. Mention your locality when you book and we will confirm."],
   ["At-home visits", "Can several people book together?", "Yes. Mention the number of people when you book, and we will plan the time and, if needed, send more than one beautician."],
   ["Hygiene and products", "How do you keep things hygienic?", "Disposable items such as spatulas, strips and files are used once. Metal tools are cleaned and sterilised, and products come from sealed packs."],
   ["Hygiene and products", "I have sensitive skin. Can I still book?", "Yes. Tell us about your skin and any allergies. We can patch-test and choose gentler products."],

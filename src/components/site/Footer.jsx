@@ -44,7 +44,7 @@ export async function Footer({ chrome }) {
   const { footer, business, contact, social, menus } = chrome;
   const year = await currentYear();
   const a = business.address;
-  // A home-service brand may have no public address: then the areas it visits are shown instead.
+  // Without a public address, the areas the team visits are shown instead.
   const addressLine = a.line1 ? [a.line1, a.line2, a.city, a.pin].filter(Boolean).join(", ") : "";
   const socials = SOCIAL.filter((s) => social[s.key]);
   const iconLink =

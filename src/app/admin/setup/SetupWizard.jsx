@@ -154,7 +154,7 @@ export function SetupWizard({ mustChangePassword, mfaSetupDone }) {
         {step === "done" ? (
           <div className="flex flex-col gap-5">
             <Alert tone="success" title="Your account is ready">
-              Next time you sign in you will be asked for a code from your authenticator app.
+              You can change your password and second step at any time in My security.
             </Alert>
             <Button
               size="lg"

@@ -6,7 +6,7 @@
 import { chromium } from "@playwright/test";
 
 const [out = "screenshots", width = "1440", ...paths] = process.argv.slice(2);
-const list = paths.length ? paths : ["/", "/services", "/services/facial", "/service/gold-facial", "/categories", "/about", "/book", "/contact"];
+const list = paths.length ? paths : ["/", "/services", "/services/facial", "/service/gold-facial", "/categories", "/about", "/contact"];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: Number(width), height: 900 }, reducedMotion: "reduce" });
 const errors = [];

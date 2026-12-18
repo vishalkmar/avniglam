@@ -24,7 +24,7 @@ export const AI_CRAWLERS = [
 
 export default async function robots() {
   const seo = await getSetting("seo");
-  const rules = [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/d/"] }];
+  const rules = [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/d/", "/book"] }];
   if (seo?.blockAiCrawlers) rules.push({ userAgent: AI_CRAWLERS, disallow: "/" });
   return { rules, sitemap: `${siteUrl()}/sitemap.xml`, host: siteUrl() };
 }

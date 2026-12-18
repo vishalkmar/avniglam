@@ -6,7 +6,8 @@ import { log } from "./seed-utils.js";
 /**
  * Creates the first SUPER_ADMIN from SEED_ADMIN_EMAIL + SEED_ADMIN_PASSWORD.
  * - Never overwrites an existing account (re-running the seed cannot reset a real password).
- * - mustChangePassword = true and no MFA yet: first login forces a new password and MFA setup.
+ * - The email is a username: nothing is ever sent to it. The password alone signs in until a second step
+ *   (email code or authenticator app) is switched on in Admin > My security.
  * - The password is never printed.
  */
 export async function seedAdmin(db) {
@@ -34,11 +35,12 @@ export async function seedAdmin(db) {
       passwordHash: await hash(password, ARGON2_OPTIONS),
       role: "SUPER_ADMIN",
       status: "ACTIVE",
-      mustChangePassword: true,
-      emailOtpEnabled: true,
+      mustChangePassword: false,
+      mfaSetupAt: new Date(),
+      emailOtpEnabled: false,
       totpEnabled: false,
     },
   });
   await db.auditLog.create({ data: { action: "seed.admin.create", entity: "AdminUser", diff: { email } } });
-  log("admin", `super admin created (${email}); password change + MFA required on first login`);
+  log("admin", `super admin created (${email}); second step is off`);
 }

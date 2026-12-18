@@ -227,10 +227,10 @@ function Brand() {
         aria-hidden="true"
         className="inline-flex size-9 items-center justify-center rounded-[calc(var(--r-btn)+2px)] bg-[linear-gradient(150deg,color-mix(in_oklab,var(--c-primary)_80%,white),var(--c-primary)_55%)] font-display text-lg text-primary-ink shadow-primary ring-1 ring-inset ring-[color-mix(in_oklab,var(--c-accent)_45%,transparent)]"
       >
-        G
+        A
       </span>
       <span className="flex flex-col leading-tight">
-        <span className="font-display text-[1.0625rem] text-primary">AVNI</span>
+        <span className="font-display text-[1.0625rem] text-primary">Avni Glam</span>
         <span className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted uppercase">Admin</span>
       </span>
     </Link>

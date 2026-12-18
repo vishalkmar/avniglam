@@ -19,7 +19,7 @@ export default function SecurityPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="My security"
-        description="Sign-in methods, password, email and devices for your account."
+        description="Second step, password, username and devices for your account."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Guarded />

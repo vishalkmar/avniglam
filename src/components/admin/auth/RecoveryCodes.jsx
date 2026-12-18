@@ -11,7 +11,7 @@ import { Alert } from "@/components/ui/Static";
 export function RecoveryCodes({ codes, onDone, doneLabel = "I have saved them, continue" }) {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
-  const text = `AVNI admin — recovery codes\nEach code works once. Keep them somewhere safe and offline.\n\n${codes.join("\n")}\n`;
+  const text = `Avni Glam admin — recovery codes\nEach code works once. Keep them somewhere safe and offline.\n\n${codes.join("\n")}\n`;
 
   function download() {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));

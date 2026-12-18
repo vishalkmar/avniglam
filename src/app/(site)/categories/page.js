@@ -29,7 +29,7 @@ export default async function CategoriesPage() {
         eyebrow={`${categories.length} categories · ${services.length} services`}
         title="Beauty *categories*"
         intro="Every kind of care we bring to your home, grouped so you can find it quickly. Open a category to see its services, prices and what each visit includes."
-        photos={[STOCK.brideSmile, STOCK.hairFlowers, STOCK.creamTexture]}
+        photos={[STOCK.brideGoldVeil, STOCK.hairFlowers, STOCK.creamTexture]}
       />
       <nav aria-label="Groups" className="sticky top-[var(--header-h)] z-30 border-b border-line bg-[color-mix(in_oklab,var(--c-bg)_90%,transparent)] backdrop-blur-lg">
         <div className="container-site -mx-0 flex gap-2 overflow-x-auto py-3 no-scrollbar">

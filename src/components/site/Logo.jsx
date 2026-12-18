@@ -26,8 +26,8 @@ export function Logo({ chrome, onDark = false, className, priority = false, size
         <span className="flex flex-col items-start leading-none">
           <span
             className={cn(
-              "font-display font-medium tracking-[0.32em] uppercase",
-              size === "lg" ? "text-[2.75rem]" : "text-[1.85rem]",
+              "font-display font-medium tracking-[0.16em] whitespace-nowrap uppercase",
+              size === "lg" ? "text-[2.4rem]" : "text-[1.35rem] sm:text-[1.6rem]",
               onDark ? "text-band-ink" : "text-primary",
             )}
           >

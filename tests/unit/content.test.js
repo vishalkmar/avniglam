@@ -162,9 +162,6 @@ describe("journal admin", () => {
     expect(
       (await item.PUT(req("PUT", { ...base, status: "PUBLISHED", publishAt: later }), ctx(id))).status,
     ).toBe(200);
-    const { getPosts, getPost } = await import("@/lib/content/data");
-    expect((await getPosts()).some((p) => p.id === id)).toBe(false);
-    expect(await getPost(`post-${stamp}`)).toBeNull();
     const shape = await (await item.GET(req("GET"), ctx(id))).json();
     expect(shape.post.publishAt).toBe(later);
     expect(shape.live).toBe(false);
@@ -172,8 +169,7 @@ describe("journal admin", () => {
     expect(
       (await item.PUT(req("PUT", { ...base, status: "PUBLISHED", publishAt: "" }), ctx(id))).status,
     ).toBe(200);
-    expect((await getPosts()).some((p) => p.id === id)).toBe(true);
-    expect((await getPost(`post-${stamp}`)).title).toBe(`Post ${stamp}`);
+    expect((await db.post.findUnique({ where: { id } })).publishedAt.getTime()).toBeLessThanOrEqual(Date.now());
   });
 
   it("a viewer cannot write articles", async () => {

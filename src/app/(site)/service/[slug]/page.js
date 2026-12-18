@@ -96,7 +96,9 @@ export default async function ServicePage({ params }) {
   };
   const service = { slug: s.slug, name: s.name };
   const tint = groupStyle(s.category.group);
-  const photos = [stock, ...GROUP_GALLERY[s.category.group].filter((p) => p !== stock)].slice(0, 3);
+  // Two small photos beside the main one; never a photo that is repeated in "Related services" below.
+  const shown = new Set([stock.src, ...s.related.map((r) => imageForService(r).src)]);
+  const photos = [stock, ...GROUP_GALLERY[s.category.group].filter((p) => !shown.has(p.src))].slice(0, 3);
 
   return (
     <>
@@ -280,7 +282,7 @@ export default async function ServicePage({ params }) {
                 </a>
               ) : null}
               <p className="border-t border-white/25 pt-4 text-[0.86rem] leading-relaxed text-white/90">
-                Send a request with your preferred date and time. We confirm the beautician, timing and final price on a call.
+                WhatsApp opens with this service already written. Send us your preferred date and time, and we confirm the beautician and final price.
               </p>
             </div>
           </aside>

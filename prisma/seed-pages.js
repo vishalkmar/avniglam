@@ -1,6 +1,6 @@
 /**
  * Starting copy for the managed pages (About and legal). Edited afterwards in Admin > Pages.
- * Written for AVNI's real situation: no invented founders, years, awards or certifications.
+ * Written for Avni Glam's real situation: no invented founders, years, awards or certifications.
  */
 import { SECTIONS } from "../src/lib/sections/registry.js";
 
@@ -11,30 +11,30 @@ export const ABOUT_PAGE = {
   title: "About Us",
   status: "PUBLISHED",
   seo: {
-    title: "About AVNI | Premium Beauty Services at Home",
+    title: "About Avni Glam | Premium Beauty Services at Home",
     description:
-      "AVNI brings professional beauty services to your home: facials, makeup, hair, waxing, nails and bridal care, with comfort, convenience and care.",
+      "Avni Glam brings professional beauty services to your home: facials, makeup, hair, waxing, nails and bridal care, with comfort, convenience and care.",
   },
   sections: [
     d("pageHero", {
-      eyebrow: "About AVNI",
+      eyebrow: "About Avni Glam",
       title: "Beauty that *comes home* to you",
       intro:
-        "AVNI is an at-home beauty service. We bring facials, makeup, hair care, waxing, nail care and bridal looks to your doorstep, so you can be looked after without leaving the comfort of your home.",
-      stock: "brideTraditional",
+        "Welcome to Avni Glam! We help you look beautiful and feel confident. We bring facials, makeup, hair care, waxing, nail care and bridal looks to your doorstep, so you can be looked after without leaving the comfort of your home.",
+      stock: "aboutBride",
       cta: { text: "Explore our services", href: "/services" },
     }),
     d("storySplit", {
-      eyebrow: "About AVNI",
+      eyebrow: "About Avni Glam",
       title: "A beauty brand built around *your day*",
-      text: "Most of us know the feeling: an appointment squeezed between work and family, traffic on the way, a wait at the counter, and the hurry to get home again. AVNI exists to take that part away.\n\nWe offer more than thirty categories of beauty care, from a quick threading visit to a complete bridal package, and every one of them happens where you are most comfortable. Our beautician arrives with sealed products, fresh towels, a disposable kit and the tools the service needs, sets up neatly, and leaves your space as she found it.\n\nThe result is simple: the care you would expect from a good salon, with the calm of your own home.",
+      text: "Most of us know the feeling: an appointment squeezed between work and family, traffic on the way, a wait at the counter, and the hurry to get home again. Avni Glam exists to take that part away.\n\nWe offer more than thirty categories of beauty care, from a quick threading visit to a complete bridal package, and every one of them happens where you are most comfortable. Our beautician arrives with sealed products, fresh towels, a disposable kit and the tools the service needs, sets up neatly, and leaves your space as she found it.\n\nThe result is simple: the care you would expect from a good salon, with the calm of your own home.",
       stock: "facialCream",
       reverse: false,
     }),
     d("storySplit", {
       eyebrow: "Our story",
       title: "How the idea of *home beauty* began",
-      text: "AVNI started from a simple observation. Brides wanted to get ready with their family around them, not in a busy salon. Working women wanted a facial on a Sunday morning without losing half the day. Mothers with young children, and elders who find travel tiring, wanted the same care everyone else enjoys.\n\nSo we turned the salon around and brought it to them. We began with the services people asked for most, made hygiene and punctuality non-negotiable, and grew the menu as our clients asked for more.\n\nToday AVNI covers face and skin care, makeup and draping, hair, waxing and body care, hands, feet and nails, and bridal and occasion packages, always with the same promise: professional care, at home.",
+      text: "Avni Glam started from a simple observation. Brides wanted to get ready with their family around them, not in a busy salon. Working women wanted a facial on a Sunday morning without losing half the day. Mothers with young children, and elders who find travel tiring, wanted the same care everyone else enjoys.\n\nSo we turned the salon around and brought it to them. We began with the services people asked for most, made hygiene and punctuality non-negotiable, and grew the menu as our clients asked for more.\n\nToday Avni Glam covers face and skin care, makeup and draping, hair, waxing and body care, hands, feet and nails, and bridal and occasion packages, always with the same promise: professional care, at home.",
       stock: "brideMehndi",
       reverse: true,
     }),
@@ -47,14 +47,14 @@ export const ABOUT_PAGE = {
       intro: "Four values guide every booking, every visit and every follow-up call.",
     }),
     d("whyChoose", {
-      eyebrow: "Why choose AVNI?",
+      eyebrow: "Why choose Avni Glam?",
       stock: "jewelleryMakeup",
     }),
     d("philosophy"),
     d("ctaBand", {
       eyebrow: "Your time to relax",
       title: "Book your *beauty service*",
-      text: "Choose a service, pick a date and time, and we will confirm everything on a call.",
+      text: "Choose a service, message us on WhatsApp with your date and time, and we will confirm everything.",
       cta: { text: "Book a Service", href: "/book" },
       stock: "bridePortrait",
     }),
@@ -65,7 +65,7 @@ const legal = (slug, title, description, html) => ({
   slug: `legal-${slug}`,
   title,
   status: "PUBLISHED",
-  seo: { title: `${title} | AVNI`, description },
+  seo: { title: `${title} | Avni Glam`, description },
   sections: [{ type: "richText", data: { eyebrow: "Legal", title, html } }],
 });
 
@@ -76,24 +76,24 @@ export const LEGAL_PAGES = [
   legal(
     "privacy",
     "Privacy Policy",
-    "How AVNI collects, uses and protects the details you share when you book a beauty service.",
+    "How Avni Glam collects, uses and protects the details you share when you book a beauty service.",
     `${NOTE}
 <h2>What we collect</h2>
-<p>When you send a booking request, a message or a call-back request, we collect what you type into the form: your name, mobile number, optional email address, the services you chose, your preferred date and time, your area and address, and any notes you add.</p>
+<p>Bookings and enquiries are made on WhatsApp or by phone. The Book buttons and the contact form open WhatsApp with a message for you to send; what you type in the form is not saved on this website. When you message or call us, we receive your number and the details you choose to share, such as your name, the service, your preferred date and time, and your address. WhatsApp handles messages under its own privacy policy.</p>
 <h2>Why we use it</h2>
 <ul><li>To call or message you to confirm your booking, the beautician, the timing and the final price.</li><li>To send the beautician to the right address at the right time.</li><li>To answer your questions and follow up after a visit.</li></ul>
-<p>We do not sell your details and we do not use them for unrelated marketing. If you subscribe to our emails, we send offers and beauty tips only until you unsubscribe.</p>
+<p>We do not sell your details and we do not use them for unrelated marketing.</p>
 <h2>How long we keep it</h2>
 <p>Booking details are kept for as long as needed to provide the service, handle questions and meet legal or accounting duties, and are then deleted.</p>
 <h2>Security</h2>
-<p>Our website uses an encrypted connection. Booking details are stored securely and only the AVNI team can see them.</p>
+<p>Our website uses an encrypted connection. Only the Avni Glam team sees the booking details you send us.</p>
 <h2>Your choices</h2>
 <p>You can ask us to correct or delete your details at any time. Call, WhatsApp or write to us using the details on the Contact page.</p>`,
   ),
   legal(
     "terms",
     "Terms and Conditions",
-    "The terms for booking and receiving AVNI beauty services at home.",
+    "The terms for booking and receiving Avni Glam beauty services at home.",
     `${NOTE}
 <h2>Bookings</h2>
 <p>A request sent through the website or WhatsApp is not a confirmed appointment. Your booking is confirmed only after we call or message you to agree the beautician, the time and the final price.</p>
@@ -109,7 +109,7 @@ export const LEGAL_PAGES = [
   legal(
     "cancellation",
     "Cancellation Policy",
-    "How to change or cancel an AVNI booking.",
+    "How to change or cancel an Avni Glam booking.",
     `${NOTE}
 <h2>Changing or cancelling</h2>
 <p>Plans change. Please call or WhatsApp us as early as possible if you need to reschedule or cancel, so we can offer the slot to someone else.</p>
@@ -120,7 +120,7 @@ export const LEGAL_PAGES = [
   legal(
     "cookies",
     "Cookie Policy",
-    "Which cookies the AVNI website uses.",
+    "Which cookies the Avni Glam website uses.",
     `<h2>Essential cookies</h2>
 <p>The website uses a small number of cookies that it needs to work, for example to keep the site secure. These do not track you.</p>
 <h2>Analytics</h2>

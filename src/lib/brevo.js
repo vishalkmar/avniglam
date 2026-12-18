@@ -30,7 +30,7 @@ const clean = (s, max = 300) =>
 export async function sendEmail({ to, toName, subject, html, text, tags = [] }) {
   const apiKey = optionalEnv("BREVO_API_KEY");
   const senderEmail = optionalEnv("BREVO_SENDER_EMAIL");
-  const senderName = optionalEnv("BREVO_SENDER_NAME", "AVNI");
+  const senderName = optionalEnv("BREVO_SENDER_NAME", "Avni Glam");
   const payload = {
     sender: { email: clean(senderEmail, 254), name: clean(senderName, 80) },
     to: [{ email: clean(to, 254), ...(toName ? { name: clean(toName, 80) } : {}) }],

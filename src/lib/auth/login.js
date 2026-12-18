@@ -28,7 +28,7 @@ export async function nextLockMinutes(userId, now = new Date()) {
   });
   return Math.min(LOCK_MINUTES * 2 ** Math.min(recent, 10), MAX_LOCK_MINUTES);
 }
-export const GENERIC_LOGIN_ERROR = "Invalid email or password.";
+export const GENERIC_LOGIN_ERROR = "Invalid username or password.";
 
 /**
  * @returns {Promise<{ ok: true, user: object } | { ok: false, locked?: boolean }>}
@@ -83,11 +83,12 @@ export async function checkPassword(email, password, { ipHash = "" } = {}) {
   return { ok: true, user: updated };
 }
 
-/** Second-factor methods available to this user. At least one is always returned. */
+/** Second steps switched on for this user. Empty means the password alone signs in (the default for the owner). */
 export async function availableMethods(user) {
   const methods = [];
   if (user.totpEnabled) methods.push("totp");
-  if (user.emailOtpEnabled || !user.totpEnabled) methods.push("email");
+  if (user.emailOtpEnabled) methods.push("email");
+  if (!methods.length) return methods;
   const codes = await db.recoveryCode.count({ where: { userId: user.id, usedAt: null } });
   if (codes > 0) methods.push("recovery");
   return methods;

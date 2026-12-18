@@ -22,12 +22,8 @@ const PUBLIC = [
   "/services/facial",
   "/service/gold-facial",
   "/categories",
-  "/book",
   "/contact",
-  "/contact/thank-you?type=booking&ref=AV-ABC123",
   "/faq",
-  "/journal",
-  "/journal/facial-at-home-what-to-expect",
   "/legal/privacy",
 ];
 const ADMIN = [

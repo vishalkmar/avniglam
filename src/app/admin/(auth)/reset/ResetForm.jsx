@@ -53,7 +53,7 @@ export function ResetForm() {
       title={invite ? "Set your password" : "Choose a new password"}
       description={
         invite
-          ? "Welcome to the AVNI admin panel. Choose a password, then sign in and add an authenticator app."
+          ? "Welcome to the Avni Glam admin panel. Choose a password, then sign in and add an authenticator app."
           : "After this, every device signed in to your account is signed out."
       }
       footer={

@@ -56,6 +56,9 @@ export const mfaToggleRequestSchema = z.strictObject({
 
 export const mfaToggleConfirmSchema = z.strictObject({ requestId: idSchema, code: otpCodeSchema });
 
+/** Address that will receive sign-in codes (My security). */
+export const otpInboxStartSchema = z.strictObject({ email: emailSchema });
+
 export const totpConfirmSchema = z.strictObject({ code: otpCodeSchema });
 
 export const emailChangeStartSchema = z.strictObject({

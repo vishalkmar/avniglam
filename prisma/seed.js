@@ -122,7 +122,7 @@ async function seedCompanyPages() {
 
 async function main() {
   assertSeedAllowed();
-  console.log("Seeding AVNI database...");
+  console.log("Seeding Avni Glam database...");
   await seedThemes();
   await seedSettings();
   await seedMenus();

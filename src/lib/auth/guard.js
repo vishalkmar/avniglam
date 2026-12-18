@@ -40,6 +40,7 @@ const SAFE_USER = {
   mustChangePassword: true,
   totpEnabled: true,
   emailOtpEnabled: true,
+  otpEmail: true,
   mfaSetupAt: true,
 };
 

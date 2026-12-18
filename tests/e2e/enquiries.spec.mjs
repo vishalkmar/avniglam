@@ -5,7 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { ARGON2_OPTIONS } from "../../src/lib/auth/argon-params.js";
 import { signInWithOtp } from "./helpers.mjs";
 
-/** Booking dialog, /book, contact forms, thank-you page, admin inbox, enquiry detail, bell. */
+/** Booking on WhatsApp, the contact form, admin inbox, enquiry detail, bell. */
 
 const db = new PrismaClient();
 const stamp = Date.now().toString(36);
@@ -28,53 +28,31 @@ test.afterAll(async () => {
   await db.$disconnect();
 });
 
-test("book a service from its page: dialog opens with the service, request lands on the thank-you page", async ({ page }) => {
-  await page.goto("/service/gold-facial", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Book Gold Facial" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "Book Gold Facial" });
-  await expect(dialog.getByRole("list", { name: "Chosen services" })).toContainText("Gold Facial");
-  await dialog.getByLabel("Your name").fill(`Booking ${stamp}`);
-  await dialog.getByLabel("Mobile number").fill("98100 12345");
-  await dialog.getByLabel(/Email address/).fill(`booking-${stamp}@example.in`);
-  await dialog.getByLabel("Preferred date").fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
-  await dialog.getByLabel("Preferred time").selectOption({ index: 2 });
-  await dialog.getByLabel("Area / locality").fill("Sector 21");
-  await dialog.getByLabel("Address", { exact: false }).last().fill("Flat 4, Test Apartments");
-  // add a second service through the picker
-  await dialog.getByRole("button", { name: "Add another service" }).click();
-  await dialog.getByLabel("Search services").fill("full arms waxing");
-  await dialog.getByRole("option", { name: /Full Arms Waxing/ }).click();
-  await page.waitForTimeout(3500); // a human pace for the spam check
-  await dialog.getByRole("button", { name: /Send booking request/ }).click();
-  await expect(page).toHaveURL(/\/contact\/thank-you\?type=booking&ref=AV-[A-Z0-9]{6}$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thank you. We have your booking request.");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  const e = await db.enquiry.findFirst({ where: { email: `booking-${stamp}@example.in` } });
-  expect(e).toMatchObject({ type: "BOOKING", status: "NEW", area: "Sector 21" });
-  expect(e.serviceNames).toEqual(["Gold Facial", "Full Arms Waxing"]);
+test("every Book link opens WhatsApp with the service named", async ({ page, request }) => {
+  await page.goto("/service/gold-facial");
+  const book = page.getByRole("link", { name: "Book Gold Facial on WhatsApp" }).first();
+  await expect(book).toHaveAttribute("href", "/book?service=gold-facial");
+  await expect(book).toHaveAttribute("target", "_blank");
+  const res = await request.get("/book?service=gold-facial", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(decodeURIComponent(res.headers().location)).toMatch(/^https:\/\/wa\.me\/\d+\?text=.*Gold Facial/);
 });
 
-test("/book?service= preselects; the form explains what is missing", async ({ page }) => {
-  await page.goto("/book?service=bridal-makeup", { waitUntil: "networkidle" });
-  const form = page.getByRole("form", { name: "Booking enquiry" });
-  await expect(form.getByRole("list", { name: "Chosen services" })).toContainText("Bridal Makeup");
-  await form.getByRole("button", { name: /Send booking request/ }).click();
-  await expect(form.getByText("Enter your name.")).toBeVisible();
-  await expect(form.getByText("Enter the address where we should come.")).toBeVisible();
-  await expect(page).toHaveURL(/\/book/);
-});
-
-test("contact page: question and call-back forms", async ({ page }) => {
+test("contact page: one form, checked, then WhatsApp with the details", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto("/contact", { waitUntil: "networkidle" });
-  const tabs = page.getByRole("tablist", { name: "Choose a form" });
-  await tabs.getByRole("tab", { name: "Request a call back" }).click();
-  const cb = page.getByRole("form", { name: "Request a call back" });
-  await cb.getByLabel("Your name").fill(`Callback ${stamp}`);
-  await cb.getByLabel("Mobile number").fill("98100 12345");
-  await page.waitForTimeout(3500);
-  await cb.getByRole("button", { name: /Call me back/ }).click();
-  await expect(page).toHaveURL(/thank-you\?type=callback/);
-  expect(await db.enquiry.count({ where: { name: `Callback ${stamp}`, type: "CALLBACK" } })).toBe(1);
+  await expect(page.locator("main form")).toHaveCount(1);
+  const form = page.getByRole("form", { name: "WhatsApp enquiry" });
+  await form.getByRole("button", { name: "Send on WhatsApp" }).click();
+  await expect(form.getByText("Enter your name.")).toBeVisible();
+  await form.getByLabel("Your name").fill(`Visitor ${stamp}`);
+  await form.getByLabel("Service you need").fill("Bridal makeup");
+  const popup = context.waitForEvent("page");
+  await form.getByRole("button", { name: "Send on WhatsApp" }).click();
+  const url = decodeURIComponent((await popup).url());
+  expect(url).toContain("https://wa.me/");
+  expect(url).toContain(`Visitor ${stamp}`);
+  expect(url).toContain("Bridal makeup");
 });
 
 test("admin: bell shows new enquiries, inbox filters, detail changes status and keeps a timeline", async ({

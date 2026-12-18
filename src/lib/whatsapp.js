@@ -5,12 +5,12 @@
 export function whatsappHref(number, text = "") {
   const digits = String(number ?? "").replace(/\D/g, "");
   if (!digits) return "";
-  const q = text ? `?text=${encodeURIComponent(text.slice(0, 500))}` : "";
+  const q = text ? `?text=${encodeURIComponent(text.slice(0, 1200))}` : "";
   return `https://wa.me/${digits}${q}`;
 }
 
 /** Message for a service enquiry, e.g. from a service card or detail page. */
-export function serviceMessage(serviceName, brand = "AVNI") {
+export function serviceMessage(serviceName, brand = "Avni Glam") {
   return serviceName
     ? `Hi ${brand}, I would like to book ${serviceName} at home. Please share available slots.`
     : `Hi ${brand}, I would like to book a beauty service at home.`;

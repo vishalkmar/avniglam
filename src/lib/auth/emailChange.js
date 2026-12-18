@@ -14,6 +14,8 @@ export const hashEmailChangeToken = (token) => hmac(`email-change:${token}`, aut
  * the setting follows the change so MFA approvals keep reaching the owner.
  */
 export async function applyEmailChange(tx, { userId, oldEmail, newEmail }) {
+  // Staff whose codes go to their sign-in address keep getting them on the new one.
+  await tx.adminUser.updateMany({ where: { id: userId, otpEmail: oldEmail }, data: { otpEmail: newEmail } });
   await tx.adminUser.update({
     where: { id: userId },
     data: { email: newEmail, tokenVersion: { increment: 1 } },

@@ -3,7 +3,7 @@ import { buildCsp, buildReportOnlyCsp } from "./src/lib/security/csp.js";
 const isDev = process.env.NODE_ENV === "development";
 
 /**
- * Next.js configuration — AVNI website.
+ * Next.js configuration — Avni Glam website.
  * Security-relevant defaults live here, including the Content-Security-Policy (Phase 20). Pages are
  * prerendered, so the CSP is static (no per-request nonce); script files carry SRI hashes instead.
  * See docs/security/20.md.

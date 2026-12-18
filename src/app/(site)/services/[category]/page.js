@@ -5,8 +5,7 @@ import { Suspense } from "react";
 import { BookButton } from "@/components/avni/BookButton";
 import { CategoryCard } from "@/components/avni/CategoryCard";
 import { PageBanner } from "@/components/avni/PageBanner";
-import { ServiceCard } from "@/components/avni/ServiceCard";
-import { ServicesBrowser } from "@/components/avni/ServicesBrowser";
+import { ServicesBrowser, ServicesBrowserView } from "@/components/avni/ServicesBrowser";
 import { SectionHead } from "@/components/avni/Title";
 import { CtaBand } from "@/components/sections/HomeSections";
 import { WhatsAppIcon } from "@/components/site/icons";
@@ -21,7 +20,7 @@ import { SECTIONS } from "@/lib/sections/registry";
 import { sanitizeRichText } from "@/lib/security/sanitize";
 import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
-import { GROUP_GALLERY, imageForCategory } from "@/lib/stockImages";
+import { GROUP_GALLERY, imageForCategory, imageForService } from "@/lib/stockImages";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -62,6 +61,10 @@ export default async function CategoryPage({ params }) {
   const prices = c.services.filter((s) => s.showPrice && s.priceFrom != null).map((s) => s.priceFrom);
   const from = prices.length ? Math.min(...prices) : null;
   const guide = c.guide ? sanitizeRichText(c.guide) : "";
+  // The banner uses photos that are not on the service or category cards below it.
+  const onCards = new Set([...c.services.map(imageForService), ...c.related.map(imageForCategory)].map((p) => p.src));
+  const cover = imageForCategory(c);
+  const photos = [cover, ...GROUP_GALLERY[c.group].filter((p) => p.src !== cover.src && !onCards.has(p.src))].slice(0, 3);
   const base = siteUrl();
   const ld = {
     "@context": "https://schema.org",
@@ -86,7 +89,7 @@ export default async function CategoryPage({ params }) {
         intro={c.intro || c.tagline}
         asset={c.image}
         group={c.group}
-        photos={[imageForCategory(c), ...GROUP_GALLERY[c.group].filter((p) => p !== imageForCategory(c))].slice(0, 3)}
+        photos={photos}
         aside={
           from != null ? (
             <div className="absolute right-2 bottom-2 z-10 rounded-[22px] bg-card px-5 py-4 text-ink shadow-lg">
@@ -102,7 +105,7 @@ export default async function CategoryPage({ params }) {
           </BookButton>
           {chrome.contact.whatsapp ? (
             <Button
-              href={whatsappHref(chrome.contact.whatsapp, `Hi AVNI, I would like to know more about your ${c.name.toLowerCase()} at home.`)}
+              href={whatsappHref(chrome.contact.whatsapp, `Hi ${chrome.business.name}, I would like to know more about your ${c.name.toLowerCase()} at home.`)}
               external
               variant="outline"
               size="lg"
@@ -121,13 +124,7 @@ export default async function CategoryPage({ params }) {
           {c.services.length ? (
             <Suspense
               fallback={
-                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {c.services.map((s) => (
-                    <li key={s.id}>
-                      <ServiceCard service={s} />
-                    </li>
-                  ))}
-                </ul>
+                <ServicesBrowserView categories={[{ slug: c.slug, name: c.name, group: c.group }]} services={c.services} lockedCategory={c.slug} />
               }
             >
               <ServicesBrowser categories={[{ slug: c.slug, name: c.name, group: c.group }]} services={c.services} lockedCategory={c.slug} />

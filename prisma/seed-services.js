@@ -14,7 +14,7 @@ function describe(name, summary, category, given) {
   if (given) return given;
   return [
     summary,
-    `Your ${name.toLowerCase()} is done at your home by an AVNI beautician. ${category.intro}`,
+    `Your ${name.toLowerCase()} is done at your home by an Avni Glam beautician. ${category.intro}`,
     "Prices start from the amount shown. The final price depends on your needs and the products you choose, and we confirm it with you on call before the visit.",
   ].join("\n\n");
 }
@@ -34,8 +34,8 @@ export async function seedServices(db, log) {
       imageId: null,
       status: "PUBLISHED",
       seo: {
-        title: `${c.name} at Home | AVNI`,
-        description: `${c.tagline} Book ${c.name.toLowerCase()} at home with AVNI.`.slice(0, 170),
+        title: `${c.name} at Home | Avni Glam`,
+        description: `${c.tagline} Book ${c.name.toLowerCase()} at home with Avni Glam.`.slice(0, 170),
         noindex: false,
       },
     });
@@ -80,8 +80,8 @@ export async function seedServices(db, log) {
         isPackage: Boolean(opt.isPackage),
         status: "PUBLISHED",
         seo: {
-          title: `${name} at Home | AVNI`,
-          description: `${summary} Book ${name.toLowerCase()} at home with AVNI.`.slice(0, 170),
+          title: `${name} at Home | Avni Glam`,
+          description: `${summary} Book ${name.toLowerCase()} at home with Avni Glam.`.slice(0, 170),
           noindex: false,
         },
         imageId: null,

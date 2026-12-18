@@ -52,7 +52,7 @@ export const EMAIL_SAMPLES = {
   },
   invite: {
     label: "Invitation to the admin",
-    render: () => inviteEmail({ token: "sample-token-not-valid", role: "EDITOR", invitedBy: "AVNI owner" }),
+    render: () => inviteEmail({ token: "sample-token-not-valid", role: "EDITOR", invitedBy: "Avni Glam owner" }),
   },
   "security-alert": {
     label: "Security alert",

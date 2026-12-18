@@ -1,23 +1,17 @@
-"use client";
-
-import { CalendarHeart } from "lucide-react";
-
+import { WhatsAppIcon } from "@/components/site/icons";
 import { Button } from "@/components/ui/Button";
 
-import { useBooking } from "./BookingProvider";
-
-/** Opens the site-wide booking dialog with this service preselected. */
+/** Opens WhatsApp (through /book) with a message that already names this service. */
 export function BookButton({ service, children = "Book now", variant = "primary", size = "md", className, icon = true }) {
-  const { open } = useBooking();
   return (
     <Button
+      href={service ? `/book?service=${service.slug}` : "/book"}
       variant={variant}
       size={size}
       className={className}
-      onClick={() => open(service ? { slug: service.slug, name: service.name } : null)}
-      aria-label={service ? `Book ${service.name}` : undefined}
+      aria-label={service ? `Book ${service.name} on WhatsApp` : undefined}
     >
-      {icon ? <CalendarHeart aria-hidden="true" /> : null}
+      {icon ? <WhatsAppIcon /> : null}
       {children}
     </Button>
   );

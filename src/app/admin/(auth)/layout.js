@@ -13,9 +13,9 @@ export default function AuthLayout({ children }) {
             aria-hidden="true"
             className="inline-flex size-10 items-center justify-center rounded-[calc(var(--r-btn)+2px)] bg-band-ink font-display text-xl text-band shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]"
           >
-            G
+            A
           </span>
-          <span className="font-display text-xl">AVNI</span>
+          <span className="font-display text-xl">Avni Glam</span>
         </div>
 
         <div className="flex max-w-md flex-col gap-6">
@@ -24,20 +24,20 @@ export default function AuthLayout({ children }) {
             Admin panel
           </p>
           <p className="font-display text-[2.25rem] leading-[1.12] text-band-ink">
-            Manage the website, the catalogue and every enquiry from one place.
+            Manage the website, services and prices from one place.
           </p>
           <ul className="flex flex-col gap-4 text-[0.9375rem] text-band-ink/85">
             <li className="flex gap-3">
               <KeyRound aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} />
-              Password plus a second step on every sign-in.
+              Sign in with your username and password.
             </li>
             <li className="flex gap-3">
               <Smartphone aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} />
-              Codes from your authenticator app or your email inbox.
+              Add a second step (email code or authenticator app) in My security.
             </li>
             <li className="flex gap-3">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} />
-              Security changes need approval from the owner&rsquo;s email.
+              Five wrong passwords pause sign-in for 15 minutes.
             </li>
           </ul>
         </div>
@@ -52,9 +52,9 @@ export default function AuthLayout({ children }) {
               aria-hidden="true"
               className="inline-flex size-9 items-center justify-center rounded-btn bg-card shadow-[0_0_0_1px_var(--hairline),var(--sh-xs)] font-display text-primary"
             >
-              G
+              A
             </span>
-            <span className="font-display text-lg text-primary">AVNI admin</span>
+            <span className="font-display text-lg text-primary">Avni Glam admin</span>
           </div>
           {children}
         </div>

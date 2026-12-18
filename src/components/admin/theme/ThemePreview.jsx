@@ -28,7 +28,7 @@ export function ThemePreview({ tokens, mode = "light", className }) {
         style={{ fontSize: 15 }}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line bg-bg px-4 py-3">
-          <span className="font-display text-lg text-primary">AVNI</span>
+          <span className="font-display text-lg text-primary">Avni Glam</span>
           <span className="hidden gap-4 text-[0.8125rem] font-semibold text-ink sm:flex">
             <span className="border-b-2 border-accent pb-0.5">Services</span>
             <span>Categories</span>

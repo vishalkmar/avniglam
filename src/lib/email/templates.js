@@ -40,7 +40,7 @@ function layout({ preheader, heading, body, footerNote, audience = "admin" }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8ECE8;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #EADBD5;border-radius:10px">
 <tr><td style="padding:24px 32px;border-bottom:1px solid #EADBD5">
-<span style="font-family:Georgia,serif;font-size:20px;color:${PRIMARY}">AVNI</span>
+<span style="font-family:Georgia,serif;font-size:20px;color:${PRIMARY}">Avni Glam</span>
 <span style="display:block;margin-top:4px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${MUTED}">${esc(a.label)}</span>
 </td></tr>
 <tr><td style="padding:32px">
@@ -48,7 +48,7 @@ function layout({ preheader, heading, body, footerNote, audience = "admin" }) {
 ${body}
 </td></tr>
 <tr><td style="padding:20px 32px;border-top:1px solid #EADBD5;font-size:12px;line-height:1.6;color:${MUTED}">
-${footerNote ? `${esc(footerNote)}<br>` : ""}AVNI Beauty Services. ${esc(a.footer)}
+${footerNote ? `${esc(footerNote)}<br>` : ""}Avni Glam. ${esc(a.footer)}
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -67,7 +67,7 @@ const meta = (rows) =>
 
 const PURPOSE_TEXT = {
   LOGIN: {
-    subject: "Your AVNI sign-in code",
+    subject: "Your Avni Glam sign-in code",
     heading: "Your sign-in code",
     line: "Use this code to finish signing in to the admin panel.",
   },
@@ -95,7 +95,7 @@ export function otpEmail({ code, purpose, context }) {
     p(t.line) +
     (context ? meta(Object.entries(context)) : "") +
     codeBlock(code) +
-    p("The code works once and expires in 5 minutes. AVNI staff will never ask you for it.");
+    p("The code works once and expires in 5 minutes. Avni Glam staff will never ask you for it.");
   return {
     subject: t.subject,
     html: layout({
@@ -116,7 +116,7 @@ export function passwordResetEmail({ token }) {
     p("The link works once and expires in 15 minutes. Resetting signs you out on every device.") +
     p("If you did not ask for this, you can ignore this email; your password stays the same.");
   return {
-    subject: "Reset your AVNI admin password",
+    subject: "Reset your Avni Glam admin password",
     html: layout({
       preheader: "Password reset link, valid for 15 minutes.",
       heading: "Reset your password",
@@ -129,7 +129,7 @@ export function passwordResetEmail({ token }) {
 export function emailChangeConfirmEmail({ token }) {
   const href = `${siteUrl()}/admin/confirm-email?token=${encodeURIComponent(token)}`;
   const body =
-    p("This address was entered as the new email for a AVNI admin account.") +
+    p("This address was entered as the new email for an Avni Glam admin account.") +
     button(href, "Confirm new email") +
     p("The link works once and expires in 30 minutes. If this was not you, ignore this email.");
   return {
@@ -166,20 +166,20 @@ const ROLE_TEXT = { SUPER_ADMIN: "Super admin", EDITOR: "Editor", VIEWER: "Viewe
 export function inviteEmail({ token, role, invitedBy }) {
   const href = `${siteUrl()}/admin/reset?token=${encodeURIComponent(token)}&invite=1`;
   const body =
-    p(`${invitedBy} added you to the AVNI website admin panel.`) +
+    p(`${invitedBy} added you to the Avni Glam website admin panel.`) +
     meta([["Role", ROLE_TEXT[role] ?? role]]) +
     button(href, "Set your password") +
     p(
       "The link works once and expires in 48 hours. After setting a password you will add an authenticator app to your phone.",
     );
   return {
-    subject: "You have been invited to the AVNI admin panel",
+    subject: "You have been invited to the Avni Glam admin panel",
     html: layout({
       preheader: "Set your password to start using the admin panel.",
       heading: "Your admin account is ready",
       body,
     }),
-    text: `${invitedBy} added you to the AVNI admin panel as ${ROLE_TEXT[role] ?? role}.\n\nSet your password: ${href}\n\nThe link works once and expires in 48 hours.`,
+    text: `${invitedBy} added you to the Avni Glam admin panel as ${ROLE_TEXT[role] ?? role}.\n\nSet your password: ${href}\n\nThe link works once and expires in 48 hours.`,
   };
 }
 
@@ -199,7 +199,7 @@ const fmtDate = (iso) => {
     : new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
 };
 
-/** To the AVNI team: everything needed to call the customer back, with a link to the admin. */
+/** To the Avni Glam team: everything needed to call the customer back, with a link to the admin. */
 export function enquiryAdminEmail({ enquiry, items = [], adminUrl }) {
   const label = TYPE_TEXT[enquiry.type] ?? "Enquiry";
   const rows = [
@@ -254,7 +254,7 @@ export function enquiryAckEmail({ enquiry, items = [], phone }) {
         : "We will reply to your message soon.";
   const body =
     p(`Hello ${enquiry.name},`) +
-    p(`Thank you for your ${label}. It has reached the AVNI team.`) +
+    p(`Thank you for your ${label}. It has reached the Avni Glam team.`) +
     (items.length ? meta(items.map((i) => ["Service", i.name])) : "") +
     (enquiry.type === "BOOKING"
       ? meta([
@@ -264,19 +264,19 @@ export function enquiryAckEmail({ enquiry, items = [], phone }) {
       : "") +
     p(next) +
     (phone ? p(`If you need to change anything, call or WhatsApp us on ${phone}.`) : "") +
-    p("Team AVNI");
+    p("Team Avni Glam");
   return {
-    subject: `We received your ${label} — AVNI`,
+    subject: `We received your ${label} — Avni Glam`,
     html: layout({ preheader: next, heading: "We have your request", body, audience: "customer" }),
     text: [
       `Hello ${enquiry.name},`,
       "",
-      `Thank you for your ${label}. It has reached the AVNI team.`,
+      `Thank you for your ${label}. It has reached the Avni Glam team.`,
       ...items.map((i) => `Service: ${i.name}`),
       next,
       phone ? `Call or WhatsApp: ${phone}` : "",
       "",
-      "Team AVNI",
+      "Team Avni Glam",
     ].join("\n"),
   };
 }
@@ -285,19 +285,19 @@ export function enquiryAckEmail({ enquiry, items = [], phone }) {
 export function newsletterConfirmEmail({ confirmUrl }) {
   const body =
     p(
-      "Please confirm that you want occasional emails from AVNI: seasonal offers, new packages and simple beauty tips.",
+      "Please confirm that you want occasional emails from Avni Glam: seasonal offers, new packages and simple beauty tips.",
     ) +
     button(confirmUrl, "Yes, subscribe me") +
     p("If you did not ask for this, ignore this email and nothing will happen. The link works for 7 days.");
   return {
-    subject: "Confirm your subscription — AVNI",
+    subject: "Confirm your subscription — Avni Glam",
     html: layout({
       preheader: "One click to confirm your subscription.",
       heading: "Confirm your subscription",
       body,
       audience: "customer",
     }),
-    text: `Confirm your subscription to AVNI updates:
+    text: `Confirm your subscription to Avni Glam updates:
 ${confirmUrl}
 
 If you did not ask for this, ignore this email.`,

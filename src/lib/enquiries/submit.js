@@ -3,6 +3,7 @@ import "server-only";
 import { after } from "next/server";
 
 import { audit } from "@/lib/audit";
+import { defaultAdminContact } from "@/lib/auth/mfa";
 import { sendEmail } from "@/lib/brevo";
 import { db } from "@/lib/db";
 import { enquiryAckEmail, enquiryAdminEmail } from "@/lib/email/templates";
@@ -21,9 +22,8 @@ export const enquiryRef = (id) => `AV-${id.slice(-6).toUpperCase()}`;
 
 async function notifyRecipients(settings) {
   if (settings.notifyEmails.length) return settings.notifyEmails;
-  const security = await db.siteSetting.findUnique({ where: { key: "security" } });
-  const fallback = security?.value?.defaultAdminEmail;
-  return typeof fallback === "string" && fallback ? [fallback.toLowerCase()] : [];
+  const contact = await defaultAdminContact();
+  return contact ? [contact.email] : [];
 }
 
 /** Live services for the slugs in the form, in the same order (unknown slugs are dropped). */

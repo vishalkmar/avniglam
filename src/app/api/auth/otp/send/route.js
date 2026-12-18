@@ -1,6 +1,6 @@
 import { sendLoginOtp, userFromMfaTicket } from "@/lib/auth/mfa";
 import { OtpError, otpErrorMessage } from "@/lib/auth/otp";
-import { assertSameOrigin, errorResponse, json, readJson, route } from "@/lib/http";
+import { assertSameOrigin, errorResponse, HttpError, json, readJson, route } from "@/lib/http";
 import { sendOtpSchema } from "@/lib/validation/auth";
 
 /**
@@ -12,6 +12,7 @@ export const POST = route(async (req) => {
   assertSameOrigin(req);
   await readJson(req, sendOtpSchema);
   const user = await userFromMfaTicket();
+  if (!user.emailOtpEnabled) throw new HttpError(400, "Email codes are off for this account. Use your authenticator app.");
   try {
     await sendLoginOtp(user);
   } catch (err) {

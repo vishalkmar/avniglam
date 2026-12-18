@@ -52,7 +52,7 @@ export const FONT_WHITELIST = {
   ],
 };
 
-/** AVNI default: bridal rani-wine and antique gold on warm ivory. */
+/** Avni Glam default: bridal rani-wine and antique gold on warm ivory. */
 const raniGold = {
   light: {
     primary: "#8C1846",

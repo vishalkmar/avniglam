@@ -11,7 +11,7 @@ import { adminJson } from "@/lib/client/adminFetch";
 /**
  * Authenticator enrolment:
  * 1. Server creates a pending secret -> QR (rendered as <img>, cannot run script) + manual key.
- * 2. "Send approval code" -> code goes to the DEFAULT admin email.
+ * 2. Approval: a code goes to the owner's inbox, or, while no inbox is set, the password is asked for.
  * 3. Enter the approval code AND the current code from the app -> switched on.
  * Calls onEnabled({ recoveryCodes }) at the end.
  */
@@ -57,7 +57,7 @@ export function AuthenticatorEnroll({ onEnabled, onCancel }) {
     setFields({});
     const res = await adminJson("/api/auth/mfa/confirm", {
       method: "POST",
-      json: { requestId: request.requestId, code: approval, totpCode: appCode },
+      json: { requestId: request.requestId, ...(request.sentTo ? { code: approval } : {}), totpCode: appCode },
     });
     setBusy(false);
     if (!res.ok) {
@@ -87,13 +87,13 @@ export function AuthenticatorEnroll({ onEnabled, onCancel }) {
           <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[0.9375rem] text-ink">
             <li>Open Google Authenticator, Microsoft Authenticator or a similar app.</li>
             <li>Add an account and scan this QR code.</li>
-            <li>Then ask for the approval code below.</li>
+            <li>Then press the button below.</li>
           </ol>
           <div className="flex justify-center surface-card bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- server-generated SVG as data URL; an <img> cannot run scripts */}
             <img
               src={`data:image/svg+xml;base64,${typeof window !== "undefined" ? window.btoa(setup.qrSvg) : ""}`}
-              alt={`QR code to add AVNI (${setup.account}) to an authenticator app`}
+              alt={`QR code to add Avni Glam (${setup.account}) to an authenticator app`}
               width={192}
               height={192}
               className="size-48"
@@ -105,13 +105,9 @@ export function AuthenticatorEnroll({ onEnabled, onCancel }) {
               {setup.manualKey}
             </code>
           </div>
-          <Alert tone="info">
-            For safety, switching on an authenticator needs an approval code sent to the owner&rsquo;s email
-            inbox.
-          </Alert>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" onClick={sendApproval} loading={busy}>
-              I have scanned it, send approval code
+              I have scanned it, continue
             </Button>
             {onCancel ? (
               <Button variant="ghost" size="lg" onClick={onCancel}>
@@ -124,10 +120,14 @@ export function AuthenticatorEnroll({ onEnabled, onCancel }) {
 
       {step === "confirm" ? (
         <form onSubmit={confirm} noValidate className="flex flex-col gap-5">
-          <Alert tone="success">Approval code sent to {request.sentTo}.</Alert>
-          <Field label="Approval code from email" error={fields.code}>
-            <CodeInput value={approval} onChange={setApproval} autoFocus />
-          </Field>
+          {request.sentTo ? (
+            <>
+              <Alert tone="success">Approval code sent to {request.sentTo}.</Alert>
+              <Field label="Approval code from email" error={fields.code}>
+                <CodeInput value={approval} onChange={setApproval} autoFocus />
+              </Field>
+            </>
+          ) : null}
           <Field
             label="Current code from your authenticator app"
             error={fields.totpCode}
@@ -139,7 +139,7 @@ export function AuthenticatorEnroll({ onEnabled, onCancel }) {
             type="submit"
             size="lg"
             loading={busy}
-            disabled={approval.length !== 6 || appCode.length !== 6}
+            disabled={(request.sentTo && approval.length !== 6) || appCode.length !== 6}
           >
             Switch on authenticator
           </Button>

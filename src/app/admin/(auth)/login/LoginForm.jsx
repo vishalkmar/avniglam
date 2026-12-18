@@ -75,16 +75,16 @@ export function LoginForm() {
   return (
     <AuthCard
       title="Sign in"
-      description="Use the email and password for your admin account."
+      description="Use your admin username and password."
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         {error ? <Alert tone="error">{error}</Alert> : null}
         {!error && params.get("reason") === "idle" ? (
           <Alert tone="info">You were signed out after 30 minutes without activity. Sign in to continue.</Alert>
         ) : null}
-        <Field label="Email" error={fields.email}>
+        <Field label="Username" error={fields.email}>
           <Input
-            type="email"
+            type="text"
             name="email"
             autoComplete="username"
             inputMode="email"

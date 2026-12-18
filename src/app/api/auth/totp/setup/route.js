@@ -58,6 +58,6 @@ export const POST = route(async (req) => {
     qrSvg,
     manualKey: secret.match(/.{1,4}/g).join(" "),
     account: me.email,
-    issuer: "AVNI",
+    issuer: "Avni Glam",
   });
 });

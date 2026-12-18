@@ -2,7 +2,7 @@ import { Bodoni_Moda, Cormorant_Garamond, Figtree, Jost, Marcellus, Pinyon_Scrip
 
 /**
  * Every font in the theme whitelist is self-hosted by next/font (no request to Google at runtime).
- * AVNI default: Bodoni Moda (fashion-magazine serif) for headings, Figtree for clean modern text, and
+ * Avni Glam default: Bodoni Moda (fashion-magazine serif) for headings, Figtree for clean modern text, and
  * Pinyon Script for a few decorative words.
  * Only the default pair is preloaded; the others download only if a theme switches to them.
  */

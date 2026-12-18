@@ -1,4 +1,3 @@
-import { BookingProvider } from "@/components/avni/BookingProvider";
 import { getSiteChrome } from "@/lib/site-chrome";
 
 import { CookieConsent } from "./CookieConsent";
@@ -8,14 +7,14 @@ import { Header } from "./Header";
 import { TopBar } from "./TopBar";
 
 /**
- * Public page frame: booking dialog provider, skip link, top bar, header, main, footer, floating
+ * Public page frame: skip link, top bar, header, main, footer, floating
  * contact, cookie banner.
  * Pages render their sections only; <main id="main"> is provided here (one per page).
  */
 export async function SiteShell({ children }) {
   const chrome = await getSiteChrome();
   return (
-    <BookingProvider whatsapp={chrome.contact.whatsapp} bookingNote={chrome.business.bookingNote}>
+    <>
       <a
         href="#main"
         className="sr-only z-[80] rounded-btn bg-primary px-4 py-2.5 font-semibold text-primary-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -30,6 +29,6 @@ export async function SiteShell({ children }) {
       <Footer chrome={chrome} />
       <FloatingContact chrome={chrome} />
       {chrome.analyticsEnabled ? <CookieConsent /> : null}
-    </BookingProvider>
+    </>
   );
 }

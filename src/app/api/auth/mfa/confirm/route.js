@@ -10,6 +10,7 @@ import { notifySecurityChange } from "@/lib/auth/notify";
 import { OtpError, otpErrorMessage, verifyOtp } from "@/lib/auth/otp";
 import { regenerateRecoveryCodes } from "@/lib/auth/recovery";
 import { open } from "@/lib/auth/secretBox";
+import { requireStepUp } from "@/lib/auth/stepUp";
 import { verifyTotp } from "@/lib/auth/totp";
 import { db } from "@/lib/db";
 import { assertSameOrigin, errorResponse, HttpError, json, readJson, route } from "@/lib/http";
@@ -18,8 +19,8 @@ import { idSchema, otpCodeSchema } from "@/lib/validation/auth";
 
 const schema = z.strictObject({
   requestId: idSchema,
-  code: otpCodeSchema, // approval code from the default admin email
-  totpCode: otpCodeSchema.optional(), // required when switching the authenticator ON
+  code: otpCodeSchema.optional(), // approval code from the owner's inbox (not used while there is no inbox)
+  totpCode: otpCodeSchema.optional(), // when switching the authenticator ON, or OFF without an inbox
 });
 
 /**
@@ -38,8 +39,10 @@ export const POST = route(async (req) => {
   const pending = await db.otpCode.findFirst({
     where: { id: requestId, userId: actor.id, purpose: "MFA_TOGGLE", consumedAt: null },
   });
-  if (!pending?.meta) throw new HttpError(400, "This request has expired. Start again.");
-  const { targetUserId, method, enable } = pending.meta;
+  if (!pending?.meta?.targetUserId || pending.expiresAt <= new Date()) throw new HttpError(400, "This request has expired. Start again.");
+  const { targetUserId, method, enable, byPassword } = pending.meta;
+  if (byPassword) await requireStepUp(actor);
+  else if (!code) throw new HttpError(400, "Enter the approval code.", { body: { fields: { code: "Required." } } });
 
   // Authorization is re-checked at apply time.
   if (targetUserId !== actor.id && actor.role !== "SUPER_ADMIN")
@@ -65,8 +68,18 @@ export const POST = route(async (req) => {
     totpSecretEnc = target.totpPendingEnc;
   }
 
+  // Switching your own authenticator off without an approving inbox needs its current code.
+  if (byPassword && method === "totp" && !enable && target.id === actor.id) {
+    const ok = totpCode && target.totpSecretEnc && verifyTotp(open(target.totpSecretEnc, target.id), totpCode, { window: 1 }) !== null;
+    if (!ok)
+      return errorResponse(400, "Enter the current code from your authenticator app.", { body: { fields: { totpCode: "Not correct." } } });
+  }
+
   try {
-    await verifyOtp(actor.id, "MFA_TOGGLE", code, { otpId: requestId });
+    if (byPassword) {
+      const claimed = await db.otpCode.updateMany({ where: { id: requestId, consumedAt: null }, data: { consumedAt: new Date() } });
+      if (claimed.count !== 1) throw new OtpError("expired");
+    } else await verifyOtp(actor.id, "MFA_TOGGLE", code, { otpId: requestId });
   } catch (err) {
     if (err instanceof OtpError)
       return errorResponse(400, otpErrorMessage(err), { body: { fields: { code: otpErrorMessage(err) } } });
@@ -99,18 +112,16 @@ export const POST = route(async (req) => {
           totpPendingEnc: null,
           totpPendingAt: null,
           totpLastStep: null,
-          emailOtpEnabled: true,
         },
       });
     } else if (method === "email" && enable) {
       await tx.adminUser.update({ where: { id: target.id }, data: { emailOtpEnabled: true } });
     } else {
-      const fresh = await tx.adminUser.findUnique({
+      // A separate code inbox is forgotten with the switch; an invited address stays, for password resets.
+      await tx.adminUser.update({
         where: { id: target.id },
-        select: { totpEnabled: true },
+        data: { emailOtpEnabled: false, ...(target.otpEmail && target.otpEmail !== target.email ? { otpEmail: null } : {}) },
       });
-      if (!fresh.totpEnabled) throw new HttpError(400, "Keep at least one sign-in method switched on.");
-      await tx.adminUser.update({ where: { id: target.id }, data: { emailOtpEnabled: false } });
     }
   });
 
@@ -125,7 +136,7 @@ export const POST = route(async (req) => {
   const contact = await defaultAdminContact();
   after(async () => {
     await notifySecurityChange(target.id, headers, `${label} for ${target.email}`);
-    if (contact.userId && contact.userId !== target.id)
+    if (contact?.userId && contact.userId !== target.id)
       await notifySecurityChange(contact.userId, headers, `${label} for ${target.email}`);
   });
 

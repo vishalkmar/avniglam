@@ -19,7 +19,7 @@ export function Accent({ text = "", className }) {
   );
 }
 
-/** Script fonts are unreadable in capitals: "Why choose AVNI" -> "Why choose Avni". */
+/** Script fonts are unreadable in capitals: "Why choose Avni Glam" -> "Why choose Avni". */
 export const scriptCase = (text = "") => String(text).replace(/\b([A-Z])([A-Z]{2,})\b/g, (_, a, b) => a + b.toLowerCase());
 
 /** Plain text of an accent title (for aria labels and metadata). */
