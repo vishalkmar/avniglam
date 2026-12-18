@@ -8,11 +8,16 @@ import { slugify } from "./validation/catalogue.js";
 
 /**
  * The site's starting content straight from the code, in the shapes the public pages read. Used ONLY
- * while no database is connected (DATABASE_URL is empty), so a new deployment shows the full site instead
+ * while no database is connected (DATABASE_URL is empty, or is a laptop address on Vercel), so a new deployment shows the full site instead
  * of a half-empty one. Once a database is connected this is never used, not even during an outage: old
  * starting prices must not replace the owner's own. Sample testimonials are left out on purpose.
  */
-export const noDatabase = () => !process.env.DATABASE_URL;
+export function noDatabase() {
+  const value = process.env.DATABASE_URL;
+  if (!value) return true;
+  // .env.local pasted into Vercel: "this computer" is Vercel's own server there, which has no database.
+  return Boolean(process.env.VERCEL) && /@(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/i.test(value);
+}
 
 let built = null;
 function build() {
