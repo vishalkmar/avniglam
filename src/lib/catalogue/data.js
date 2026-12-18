@@ -3,6 +3,7 @@ import "server-only";
 import { cacheFailure, tag, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { noDatabase, starterCatalogue, starterCategory, starterService } from "@/lib/starter";
 
 /**
  * Public service catalogue reads. Cached with 'use cache' and invalidated by admin saves through the
@@ -34,7 +35,12 @@ const cardSelect = {
   alsoIn: { where: PUBLISHED, select: { slug: true } },
 };
 
-async function safe(label, fn, fallback) {
+/** `starter` is the built-in content shown while no database is connected at all (lib/starter.js). */
+async function safe(label, fn, fallback, starter) {
+  if (starter && noDatabase()) {
+    cacheFailure();
+    return starter();
+  }
   try {
     return await fn();
   } catch (err) {
@@ -82,6 +88,7 @@ export async function getCatalogue() {
       return { categories: withCounts, services: cards };
     },
     { categories: [], services: [] },
+    starterCatalogue,
   );
 }
 
@@ -136,6 +143,7 @@ export async function getCategoryPage(slug) {
       };
     },
     null,
+    () => starterCategory(slug),
   );
 }
 
@@ -148,6 +156,7 @@ export async function getCategorySlugs() {
       return rows.length ? rows.map((r) => r.slug) : ["facial"];
     },
     ["facial"],
+    () => starterCatalogue().categories.map((c) => c.slug),
   );
 }
 
@@ -226,6 +235,7 @@ export async function getServicePage(slug) {
       };
     },
     null,
+    () => starterService(slug),
   );
 }
 
@@ -238,6 +248,7 @@ export async function getServiceSlugs() {
       return rows.length ? rows.map((r) => r.slug) : ["basic-facial"];
     },
     ["basic-facial"],
+    () => starterCatalogue().services.map((s) => s.slug),
   );
 }
 
@@ -256,5 +267,6 @@ export async function getServiceOptions() {
       return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, category: r.category.name }));
     },
     [],
+    () => starterCatalogue().services.map((s) => ({ id: s.id, name: s.name, slug: s.slug, category: s.category.name })),
   );
 }

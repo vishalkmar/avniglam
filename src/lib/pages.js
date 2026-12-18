@@ -4,6 +4,7 @@ import { cacheFailure, tag, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { normaliseSection, SECTIONS } from "@/lib/sections/registry";
+import { noDatabase, starterPage, starterPageSlugs } from "@/lib/starter";
 
 /**
  * Page content (Page + Section rows). Public pages read the published version (cached by tag
@@ -20,6 +21,11 @@ function shapeSections(list) {
 export async function getPublishedPage(slug) {
   "use cache";
   tag(TAGS.page(slug));
+  if (noDatabase()) {
+    cacheFailure();
+    const p = starterPage(slug);
+    return p && { id: `starter-${slug}`, slug, title: p.title, seo: p.seo, updatedAt: null, sections: shapeSections(p.sections) };
+  }
   try {
     const page = await db.page.findFirst({
       where: { slug, status: "PUBLISHED", deletedAt: null },
@@ -86,6 +92,7 @@ export const PAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+){0,6}$/;
  * Build-time only; at least one slug is always returned because Cache Components requires it.
  */
 export async function publishedPageSlugs() {
+  if (noDatabase()) return starterPageSlugs().filter((s) => !isNestedPageSlug(s));
   try {
     const pages = await db.page.findMany({
       where: { status: "PUBLISHED", deletedAt: null, slug: { not: "home" } },

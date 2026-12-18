@@ -3,6 +3,7 @@ import "server-only";
 import { cacheFailure, tag, TAGS, tagWithLife } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { noDatabase, starterCatalogue } from "@/lib/starter";
 
 /**
  * Cached data for data-driven sections (popular services, packages, testimonials, gallery).
@@ -10,7 +11,11 @@ import { logger } from "@/lib/logger";
  * breaking the page.
  */
 
-async function safe(label, fn, fallback) {
+async function safe(label, fn, fallback, starter) {
+  if (starter && noDatabase()) {
+    cacheFailure();
+    return starter();
+  }
   try {
     return await fn();
   } catch (err) {
@@ -35,6 +40,14 @@ const cardSelect = {
   image: { select: { url: true, alt: true, width: true, height: true, focalX: true, focalY: true } },
 };
 
+/** One from each category in turn, so the row shows the whole range and not five facials. */
+function mixCategories(rows, limit) {
+  const lanes = [...Map.groupBy(rows, (r) => r.category.slug).values()];
+  const out = [];
+  for (let i = 0; out.length < Math.min(limit, rows.length); i++) for (const l of lanes) if (l[i] && out.length < limit) out.push(l[i]);
+  return out;
+}
+
 /** Services marked "Popular" (home page, services hub). */
 export async function getFeaturedServices(limit = 8) {
   "use cache";
@@ -47,13 +60,10 @@ export async function getFeaturedServices(limit = 8) {
         orderBy: [{ category: { order: "asc" } }, { order: "asc" }],
         select: cardSelect,
       });
-      // One from each category in turn, so the row shows the whole range and not five facials.
-      const lanes = [...Map.groupBy(rows, (r) => r.category.slug).values()];
-      const out = [];
-      for (let i = 0; out.length < Math.min(limit, rows.length); i++) for (const l of lanes) if (l[i] && out.length < limit) out.push(l[i]);
-      return out;
+      return mixCategories(rows, limit);
     },
     [],
+    () => mixCategories(starterCatalogue().services.filter((s) => s.featured && !s.isPackage), limit),
   );
 }
 
@@ -71,6 +81,11 @@ export async function getPackages(limit = 6) {
         select: { ...cardSelect, includes: true },
       }),
     [],
+    () =>
+      starterCatalogue()
+        .services.filter((s) => s.isPackage)
+        .sort((a, b) => b.featured - a.featured || b.priceFrom - a.priceFrom)
+        .slice(0, limit),
   );
 }
 

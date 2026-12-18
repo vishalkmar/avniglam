@@ -3,6 +3,7 @@ import "server-only";
 import { cacheFailure, tag, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { noDatabase, starterFaqs } from "@/lib/starter";
 
 /** Public reads for the FAQ. Cached and tag-invalidated. */
 
@@ -20,6 +21,10 @@ async function safe(label, fn, fallback) {
 export async function getFaqs() {
   "use cache";
   tag(TAGS.faqs);
+  if (noDatabase()) {
+    cacheFailure();
+    return starterFaqs();
+  }
   return safe(
     "faqs",
     () =>

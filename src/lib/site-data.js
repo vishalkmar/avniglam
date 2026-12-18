@@ -4,6 +4,7 @@ import { cacheFailure, tag, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { normaliseSetting, SETTING_DEFAULTS } from "@/lib/settings/schemas";
+import { starterMenu } from "@/lib/starter";
 import { DEFAULT_THEME } from "@/lib/theme/presets";
 
 /**
@@ -57,7 +58,7 @@ export async function getMenu(location) {
   } catch (err) {
     logger.error("site_data.menu_failed", { location, err });
     cacheFailure();
-    return [];
+    return starterMenu(location); // a header without links is worse than the standard ones
   }
 }
 

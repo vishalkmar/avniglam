@@ -3,6 +3,7 @@ import { errorResponse, json, route } from "@/lib/http";
 import { clientIp } from "@/lib/security/ip";
 import { likeTerm } from "@/lib/security/like";
 import { rateLimit } from "@/lib/security/rateLimit";
+import { noDatabase, starterCatalogue } from "@/lib/starter";
 import { formatRupees } from "@/lib/validation/catalogue";
 
 /**
@@ -21,6 +22,22 @@ export const GET = route(async (req) => {
 
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 80);
   if (q.length < 2) return json({ ok: true, services: [], categories: [] });
+
+  if (noDatabase()) {
+    const hit = (...t) => t.join(" ").toLowerCase().includes(q.toLowerCase());
+    const all = starterCatalogue();
+    return json({
+      ok: true,
+      services: all.services
+        .filter((s) => hit(s.name, s.summary))
+        .slice(0, 8)
+        .map((s) => ({ name: s.name, href: `/service/${s.slug}`, detail: `${s.category.name} · from ${formatRupees(s.priceFrom)} · ${s.duration}` })),
+      categories: all.categories
+        .filter((c) => hit(c.name, c.tagline))
+        .slice(0, 5)
+        .map((c) => ({ name: c.name, href: `/services/${c.slug}`, count: c.count })),
+    });
+  }
 
   const contains = { contains: likeTerm(q), mode: "insensitive" };
   const live = { status: "PUBLISHED", deletedAt: null };

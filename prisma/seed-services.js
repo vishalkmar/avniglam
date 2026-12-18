@@ -4,20 +4,11 @@
  * Every row is validated with the same Zod schema the admin API uses.
  */
 import { CATEGORIES } from "../src/lib/catalogue/catalogue-data.js";
+import { describeService } from "../src/lib/catalogue/describe.js";
 import { GROUP_KEYS } from "../src/lib/catalogue/groups.js";
 import { categorySchema, serviceSchema, slugify } from "../src/lib/validation/catalogue.js";
 
 const groupOrder = (g) => GROUP_KEYS.indexOf(g);
-
-/** Detailed description from the summary and the category intro, unless the data gives one. */
-function describe(name, summary, category, given) {
-  if (given) return given;
-  return [
-    summary,
-    `Your ${name.toLowerCase()} is done at your home by an Avni Glam beautician. ${category.intro}`,
-    "Prices start from the amount shown. The final price depends on your needs and the products you choose, and we confirm it with you on call before the visit.",
-  ].join("\n\n");
-}
 
 export async function seedServices(db, log) {
   const catIds = new Map();
@@ -65,7 +56,7 @@ export async function seedServices(db, log) {
         categoryId: catIds.get(c.slug),
         alsoIn: [],
         summary,
-        description: describe(name, summary, c, opt.description),
+        description: describeService(name, summary, c, opt.description),
         benefits: opt.benefits ?? d.benefits,
         includes: opt.includes ?? d.includes,
         suitableFor: opt.suitableFor ?? d.suitableFor,
