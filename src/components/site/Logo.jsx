@@ -1,0 +1,49 @@
+import Image from "next/image";
+
+import Link from "@/components/ui/SmartLink";
+import { cn } from "@/lib/utils";
+
+/**
+ * Logo from Admin > Settings > Header. Falls back to an elegant serif wordmark when no image is uploaded.
+ * `onDark` uses the dark-background logo (footer).
+ */
+export function Logo({ chrome, onDark = false, className, priority = false, size = "md" }) {
+  const asset = onDark ? (chrome.logo.dark ?? null) : (chrome.logo.light ?? null);
+  const text = chrome.header.logoText || chrome.business.name;
+  return (
+    <Link href="/" className={cn("inline-flex shrink-0 items-center", className)} aria-label={`${text} home`}>
+      {asset ? (
+        <Image
+          src={asset.url}
+          alt={asset.alt || chrome.business.name}
+          width={asset.width ?? 200}
+          height={asset.height ?? 60}
+          priority={priority}
+          sizes="200px"
+          className="h-11 w-auto max-w-[200px] object-contain"
+        />
+      ) : (
+        <span className="flex flex-col items-start leading-none">
+          <span
+            className={cn(
+              "font-display font-medium tracking-[0.32em] uppercase",
+              size === "lg" ? "text-[2.75rem]" : "text-[1.85rem]",
+              onDark ? "text-band-ink" : "text-primary",
+            )}
+          >
+            {text}
+          </span>
+          <span
+            className={cn(
+              "mt-1 flex items-center gap-2 text-[0.5625rem] font-medium tracking-[0.42em] uppercase",
+              onDark ? "text-band-ink/70" : "text-accent-text",
+            )}
+          >
+            <span aria-hidden="true" className="h-px w-4 bg-current opacity-60" />
+            Beauty at home
+          </span>
+        </span>
+      )}
+    </Link>
+  );
+}

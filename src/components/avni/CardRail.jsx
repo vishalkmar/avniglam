@@ -1,0 +1,59 @@
+"use client";
+
+import useEmblaCarousel from "embla-carousel-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Children, useCallback, useEffect, useState } from "react";
+
+import { cn } from "@/lib/utils";
+
+/**
+ * Horizontal card carousel (embla): swipe on touch, arrows on desktop, keyboard reachable.
+ * Cards are rendered on the server and passed in as children.
+ */
+export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true }) {
+  const [ref, embla] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", dragFree: false });
+  const [state, setState] = useState({ prev: false, next: false, progress: 0 });
+
+  useEffect(() => {
+    if (!embla) return undefined;
+    const update = () =>
+      setState({ prev: embla.canScrollPrev(), next: embla.canScrollNext(), progress: Math.max(0, Math.min(1, embla.scrollProgress())) });
+    embla.on("select", update).on("reInit", update).on("scroll", update);
+    update();
+    return () => embla.off("select", update).off("reInit", update).off("scroll", update);
+  }, [embla]);
+
+  const prev = useCallback(() => embla?.scrollPrev(), [embla]);
+  const next = useCallback(() => embla?.scrollNext(), [embla]);
+  const btn =
+    "inline-flex size-12 items-center justify-center rounded-full bg-card text-primary shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)] transition hover:bg-blush disabled:opacity-35";
+
+  return (
+    <div className={cn("flex flex-col gap-6", className)} role="region" aria-roledescription="carousel" aria-label={label}>
+      <div ref={ref} className="-mx-2 overflow-hidden px-2 py-3">
+        <div className="-ml-5 flex touch-pan-y">
+          {Children.map(children, (child, i) => (
+            <div key={i} className={cn("min-w-0 shrink-0 grow-0 pl-5", slideClassName)}>
+              {child}
+            </div>
+          ))}
+        </div>
+      </div>
+      {controls ? (
+        <div className="flex items-center gap-5">
+          <div className="relative h-px flex-1 bg-line">
+            <span className="absolute inset-y-[-1px] left-0 h-[3px] rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(8, state.progress * 100)}%` }} />
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className={btn} onClick={prev} disabled={!state.prev} aria-label="Previous">
+              <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
+            </button>
+            <button type="button" className={btn} onClick={next} disabled={!state.next} aria-label="Next">
+              <ArrowRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

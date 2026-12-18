@@ -1,0 +1,73 @@
+import {
+  Bath,
+  Brush,
+  CalendarCheck,
+  CalendarHeart,
+  Clock,
+  Crown,
+  Droplets,
+  Feather,
+  Flower2,
+  Gem,
+  Gift,
+  Hand,
+  Heart,
+  HeartHandshake,
+  House,
+  Leaf,
+  MapPin,
+  MessageCircle,
+  Palette,
+  PhoneCall,
+  Scissors,
+  Search,
+  Send,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Star,
+  Sun,
+  Users,
+  WandSparkles,
+} from "lucide-react";
+
+/**
+ * Icons an editor may pick for cards. Stored by key; unknown keys fall back to Sparkles, so a tampered
+ * value can never render anything else.
+ */
+export const ICONS = {
+  sparkles: { Icon: Sparkles, label: "Sparkles / glow" },
+  house: { Icon: House, label: "Home / at your doorstep" },
+  "calendar-check": { Icon: CalendarCheck, label: "Booking" },
+  "calendar-heart": { Icon: CalendarHeart, label: "Special day" },
+  clock: { Icon: Clock, label: "Time / punctual" },
+  "shield-check": { Icon: ShieldCheck, label: "Hygiene / safety" },
+  heart: { Icon: Heart, label: "Care" },
+  "heart-handshake": { Icon: HeartHandshake, label: "Trust" },
+  smile: { Icon: Smile, label: "Comfort / happy" },
+  gem: { Icon: Gem, label: "Premium" },
+  crown: { Icon: Crown, label: "Bridal" },
+  brush: { Icon: Brush, label: "Makeup" },
+  palette: { Icon: Palette, label: "Colours / looks" },
+  scissors: { Icon: Scissors, label: "Hair" },
+  hand: { Icon: Hand, label: "Hands / nails" },
+  flower: { Icon: Flower2, label: "Flower / spa" },
+  leaf: { Icon: Leaf, label: "Natural / gentle" },
+  droplets: { Icon: Droplets, label: "Hydration / skin" },
+  bath: { Icon: Bath, label: "Spa / wash" },
+  sun: { Icon: Sun, label: "Glow / tan" },
+  feather: { Icon: Feather, label: "Soft / light" },
+  wand: { Icon: WandSparkles, label: "Transformation" },
+  star: { Icon: Star, label: "Star / favourite" },
+  users: { Icon: Users, label: "People / team" },
+  gift: { Icon: Gift, label: "Packages / gifts" },
+  search: { Icon: Search, label: "Explore" },
+  send: { Icon: Send, label: "Send / request" },
+  "phone-call": { Icon: PhoneCall, label: "Call" },
+  "message-circle": { Icon: MessageCircle, label: "Chat / WhatsApp" },
+  "map-pin": { Icon: MapPin, label: "Location" },
+};
+
+export const ICON_KEYS = Object.keys(ICONS);
+export const iconFor = (key) => (ICONS[key] ?? ICONS.sparkles).Icon;
+export const ICON_OPTIONS = ICON_KEYS.map((k) => ({ value: k, label: ICONS[k].label }));

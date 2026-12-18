@@ -1,0 +1,183 @@
+import { ArrowRight } from "lucide-react";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
+
+import { BookButton } from "@/components/avni/BookButton";
+import { CategoryCard } from "@/components/avni/CategoryCard";
+import { PageBanner } from "@/components/avni/PageBanner";
+import { ServiceCard } from "@/components/avni/ServiceCard";
+import { ServicesBrowser } from "@/components/avni/ServicesBrowser";
+import { SectionHead } from "@/components/avni/Title";
+import { CtaBand } from "@/components/sections/HomeSections";
+import { WhatsAppIcon } from "@/components/site/icons";
+import { Button } from "@/components/ui/Button";
+import Link from "@/components/ui/SmartLink";
+import { Accordion } from "@/components/ui/Tabs";
+import { findRedirect, getCategoryPage, getCategorySlugs } from "@/lib/catalogue/data";
+import { groupByKey } from "@/lib/catalogue/groups";
+import { siteUrl } from "@/lib/env";
+import { formatRupees } from "@/lib/format";
+import { SECTIONS } from "@/lib/sections/registry";
+import { sanitizeRichText } from "@/lib/security/sanitize";
+import { jsonLd } from "@/lib/seo/jsonLd";
+import { getSiteChrome } from "@/lib/site-chrome";
+import { GROUP_GALLERY, imageForCategory } from "@/lib/stockImages";
+import { SLUG_RE } from "@/lib/validation/catalogue";
+import { whatsappHref } from "@/lib/whatsapp";
+
+export const ensureStatic = "navigation";
+export const instant = false;
+
+export async function generateStaticParams() {
+  return (await getCategorySlugs()).map((category) => ({ category }));
+}
+
+export async function generateMetadata({ params }) {
+  const { category: slug } = await params;
+  if (!SLUG_RE.test(slug)) return {};
+  const c = await getCategoryPage(slug);
+  if (!c) return {};
+  const seo = c.seo ?? {};
+  return {
+    title: seo.title ? { absolute: seo.title } : `${c.name} at Home`,
+    description: seo.description || c.tagline || c.intro.slice(0, 160),
+    alternates: { canonical: `/services/${c.slug}` },
+    ...(c.image ? { openGraph: { images: [c.image.url] } } : {}),
+    ...(seo.noindex ? { robots: { index: false } } : {}),
+  };
+}
+
+/** /services/<category> — one category: banner, every service in it, FAQs and related categories. */
+export default async function CategoryPage({ params }) {
+  const { category: slug } = await params;
+  if (!SLUG_RE.test(slug)) notFound();
+  const c = await getCategoryPage(slug);
+  if (!c) {
+    const to = await findRedirect(`/services/${slug}`);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
+  const chrome = await getSiteChrome();
+  const group = groupByKey(c.group);
+  const prices = c.services.filter((s) => s.showPrice && s.priceFrom != null).map((s) => s.priceFrom);
+  const from = prices.length ? Math.min(...prices) : null;
+  const guide = c.guide ? sanitizeRichText(c.guide) : "";
+  const base = siteUrl();
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: c.name,
+    url: `${base}/services/${c.slug}`,
+    itemListElement: c.services.map((s, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${base}/service/${s.slug}`,
+      name: s.name,
+    })),
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      <PageBanner
+        crumbs={[{ label: "All services", href: "/services" }, { label: c.name }]}
+        eyebrow={group?.name}
+        title={c.name}
+        intro={c.intro || c.tagline}
+        asset={c.image}
+        group={c.group}
+        photos={[imageForCategory(c), ...GROUP_GALLERY[c.group].filter((p) => p !== imageForCategory(c))].slice(0, 3)}
+        aside={
+          from != null ? (
+            <div className="absolute right-2 bottom-2 z-10 rounded-[22px] bg-card px-5 py-4 text-ink shadow-lg">
+              <p className="text-[0.82rem] text-muted">Starting from</p>
+              <p className="text-[1.8rem] leading-tight font-semibold text-[var(--g)] tabular-nums">{formatRupees(from)}</p>
+            </div>
+          ) : null
+        }
+      >
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <BookButton size="lg" variant="group">
+            Book a service
+          </BookButton>
+          {chrome.contact.whatsapp ? (
+            <Button
+              href={whatsappHref(chrome.contact.whatsapp, `Hi AVNI, I would like to know more about your ${c.name.toLowerCase()} at home.`)}
+              external
+              variant="outline"
+              size="lg"
+            >
+              <WhatsAppIcon className="size-5" /> Ask on WhatsApp
+            </Button>
+          ) : null}
+        </div>
+        <p className="text-[0.88rem] text-muted">
+          {c.services.length} {c.services.length === 1 ? "service" : "services"} in this category
+        </p>
+      </PageBanner>
+
+      <section className="section-y bg-bg" aria-label={`${c.name} services`}>
+        <div className="container-site">
+          {c.services.length ? (
+            <Suspense
+              fallback={
+                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {c.services.map((s) => (
+                    <li key={s.id}>
+                      <ServiceCard service={s} />
+                    </li>
+                  ))}
+                </ul>
+              }
+            >
+              <ServicesBrowser categories={[{ slug: c.slug, name: c.name, group: c.group }]} services={c.services} lockedCategory={c.slug} />
+            </Suspense>
+          ) : (
+            <div className="rounded-card bg-surface px-6 py-16 text-center">
+              <p className="font-display text-[1.8rem] text-primary">Services are being added</p>
+              <p className="mt-2 text-muted">Ask us on WhatsApp or call, and we will tell you what is available.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {guide ? (
+        <section className="section-y bg-surface">
+          {/* Safe: sanitised with the allow-list in lib/security/sanitize. */}
+          <div className="container-site max-w-3xl prose-site" dangerouslySetInnerHTML={{ __html: guide }} />
+        </section>
+      ) : null}
+
+      {c.faqs.length ? (
+        <section className="section-y bg-bg">
+          <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <SectionHead eyebrow="Questions" title={`${c.name}: *good to know*`} />
+            <Accordion items={c.faqs.map((f, i) => ({ id: String(i), title: f.q, content: <p className="text-muted">{f.a}</p> }))} />
+          </div>
+        </section>
+      ) : null}
+
+      {c.related.length ? (
+        <section className="section-y bg-surface">
+          <div className="container-site flex flex-col gap-10">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <SectionHead eyebrow="You may also like" title="Related *categories*" />
+              <Link href="/categories" className="inline-flex items-center gap-2 font-medium text-primary hover:text-accent-text">
+                All categories <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+              {c.related.map((r) => (
+                <li key={r.slug}>
+                  <CategoryCard category={r} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+    </>
+  );
+}

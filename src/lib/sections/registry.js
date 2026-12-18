@@ -1,0 +1,785 @@
+import "../validation/zodConfig.js";
+
+import { z } from "zod";
+
+import { GROUPS } from "../catalogue/groups.js";
+import { safeHref } from "../settings/schemas.js";
+import { STOCK } from "../stockImages.js";
+import { ICON_KEYS, ICON_OPTIONS } from "./icons.js";
+
+/**
+ * Section registry: type -> label, strict Zod schema, real default copy and the admin form layout.
+ * Pure module — used by the admin page editor, the API, the seed and the public renderer.
+ * Rendering components live in src/components/sections, keyed by the same type.
+ *
+ * Photos: every photo field has an uploaded image (`imageId`, from the media library) and a stock
+ * fallback (`stock`, one of the bundled photos). An upload always wins.
+ */
+
+const t = (max, msg = "Too long.") =>
+  z
+    .string()
+    .trim()
+    .max(max, msg)
+    .refine((v) => !/[<>]/.test(v), "Cannot contain < or >.");
+const req = (max, msg) => t(max).refine((v) => v.length > 0, msg);
+const cta = z.strictObject({ text: t(40), href: safeHref });
+const mediaId = z
+  .string()
+  .regex(/^c[a-z0-9]{20,32}$/)
+  .nullable()
+  .default(null);
+const icon = z.enum(ICON_KEYS);
+
+export const STOCK_KEYS = Object.keys(STOCK);
+export const STOCK_OPTIONS = STOCK_KEYS.map((k) => ({ value: k, label: STOCK[k].alt }));
+const stock = (fallback) => z.enum(STOCK_KEYS).default(fallback);
+
+const heading = { eyebrow: t(80), title: t(160), intro: t(500) };
+const headingFields = [
+  { name: "eyebrow", label: "Eyebrow (small label above the title)" },
+  { name: "title", label: "Title", wide: true, hint: "Wrap one or two words in *stars* to show them in elegant italics." },
+  { name: "intro", label: "Intro text", type: "textarea", rows: 2 },
+];
+const ctaFields = (name, label) => ({
+  name,
+  label,
+  type: "group",
+  fields: [
+    { name: "text", label: "Button text" },
+    { name: "href", label: "Link", hint: "Page path like /services or https:// link. Leave both empty to hide." },
+  ],
+});
+const photoFields = (folder = "pages", hint) => [
+  { name: "imageId", label: "Photo (upload)", type: "media", folder, hint: hint ?? "Optional. An uploaded photo replaces the stock photo." },
+  { name: "stock", label: "Stock photo (used when nothing is uploaded)", type: "select", options: STOCK_OPTIONS },
+];
+
+export const SECTIONS = {
+  /* ================================================================ HOME */
+  heroCarousel: {
+    label: "Hero carousel",
+    description: "Full-width slides at the top of the home page, each with a photo, headline and two buttons.",
+    schema: z.strictObject({
+      slides: z
+        .array(
+          z.strictObject({
+            eyebrow: t(80),
+            title: req(120, "Enter the headline."),
+            text: t(260),
+            imageId: mediaId,
+            stock: stock("brideRed"),
+            primaryCta: cta,
+            secondaryCta: cta,
+          }),
+        )
+        .min(1, "Add at least one slide.")
+        .max(5),
+      trustPoints: z.array(z.strictObject({ icon, label: t(50) })).max(4),
+      autoplay: z.boolean(),
+      show3d: z.boolean(),
+    }),
+    defaults: {
+      slides: [
+        {
+          eyebrow: "At-home beauty services",
+          title: "Beauty at your *doorstep*",
+          text: "Facials, makeup, hair, waxing and nails by skilled beauticians who come to you, with fresh products and a hygienic kit on every visit.",
+          imageId: null,
+          stock: "brideGoldVeil",
+          primaryCta: { text: "Explore Services", href: "/services" },
+          secondaryCta: { text: "Book a Service", href: "/book" },
+        },
+        {
+          eyebrow: "Bridal & occasion looks",
+          title: "Your beauty, *your comfort*",
+          text: "Get ready for your big day in your own room, with your family around you and no rush through traffic.",
+          imageId: null,
+          stock: "brideNathRed",
+          primaryCta: { text: "Bridal packages", href: "/services/bridal-packages" },
+          secondaryCta: { text: "Book a Service", href: "/book" },
+        },
+        {
+          eyebrow: "Facials, skin & spa",
+          title: "Professional beauty services *at home*",
+          text: "Gold, Korean and hydrating facials, de-tan and body polishing, set up neatly in a corner of your home.",
+          imageId: null,
+          stock: "facialCream",
+          primaryCta: { text: "Explore Services", href: "/services/facial" },
+          secondaryCta: { text: "Book a Service", href: "/book" },
+        },
+        {
+          eyebrow: "Hands, feet & nails",
+          title: "Experience premium *beauty care*",
+          text: "Manicures, pedicures, gel and nail art with sterilised tools and single-use files, wherever you are comfortable.",
+          imageId: null,
+          stock: "nailsFrench",
+          primaryCta: { text: "Explore Services", href: "/services" },
+          secondaryCta: { text: "Book a Service", href: "/book" },
+        },
+      ],
+      trustPoints: [
+        { icon: "house", label: "Beauticians come to you" },
+        { icon: "shield-check", label: "Hygienic, single-use kits" },
+        { icon: "calendar-check", label: "Morning to late evening" },
+      ],
+      autoplay: true,
+      show3d: true,
+    },
+    fields: [
+      {
+        name: "slides",
+        label: "Slides",
+        type: "repeater",
+        itemLabel: "slide",
+        max: 5,
+        fields: [
+          { name: "eyebrow", label: "Eyebrow" },
+          { name: "title", label: "Headline (H1 on the first slide)", hint: "Wrap words in *stars* for italics." },
+          { name: "text", label: "Supporting text", type: "textarea", rows: 2 },
+          ...photoFields("pages", "Portrait or landscape photo, at least 1600 px wide."),
+          ctaFields("primaryCta", "Main button"),
+          ctaFields("secondaryCta", "Second button"),
+        ],
+      },
+      {
+        name: "trustPoints",
+        label: "Trust points under the slides",
+        type: "repeater",
+        itemLabel: "point",
+        max: 4,
+        fields: [
+          { name: "icon", label: "Icon", type: "select", options: ICON_OPTIONS },
+          { name: "label", label: "Text" },
+        ],
+      },
+      { name: "autoplay", label: "Move to the next slide automatically", type: "checkbox" },
+      { name: "show3d", label: "Show the floating 3D petals (desktop only)", type: "checkbox" },
+    ],
+  },
+
+  serviceStories: {
+    label: "Service stories",
+    description: "A swipeable row of round photos linking to categories, right under the hero.",
+    schema: z.strictObject({
+      title: t(120),
+      items: z
+        .array(z.strictObject({ label: req(40, "Enter a name."), href: safeHref, imageId: mediaId, stock: stock("brideSmile") }))
+        .min(3)
+        .max(16),
+    }),
+    defaults: {
+      title: "What are you getting ready for?",
+      items: [
+        { label: "Bridal", href: "/services/bridal-packages", imageId: null, stock: "brideGoldVeil" },
+        { label: "Makeup", href: "/services/makeup", imageId: null, stock: "eyeMakeup" },
+        { label: "Facials", href: "/services/facial", imageId: null, stock: "facialGlow" },
+        { label: "Hair styling", href: "/services/hair-styling", imageId: null, stock: "hairFlowers" },
+        { label: "Nails", href: "/services/nail-art", imageId: null, stock: "nailsLilac" },
+        { label: "Waxing", href: "/services/waxing", imageId: null, stock: "smoothLegs" },
+        { label: "Saree draping", href: "/services/saree-draping", imageId: null, stock: "sareeMint" },
+        { label: "Hair colour", href: "/services/hair-colouring", imageId: null, stock: "hairBalayage" },
+        { label: "Massage", href: "/services/body-massage", imageId: null, stock: "headMassage" },
+        { label: "Lashes", href: "/services/eyelash", imageId: null, stock: "lashExtension" },
+        { label: "Pedicure", href: "/services/pedicure", imageId: null, stock: "pedicureFlowers" },
+        { label: "Threading", href: "/services/threading", imageId: null, stock: "threadingSession" },
+      ],
+    },
+    fields: [
+      { name: "title", label: "Title", wide: true },
+      {
+        name: "items",
+        label: "Stories",
+        type: "repeater",
+        itemLabel: "story",
+        max: 16,
+        fields: [{ name: "label", label: "Name" }, { name: "href", label: "Link" }, ...photoFields()],
+      },
+    ],
+  },
+
+  offers: {
+    label: "Offers",
+    description: "Large offer banners in a carousel. Write your own discounts, combos and seasonal deals here.",
+    schema: z.strictObject({
+      ...heading,
+      items: z
+        .array(
+          z.strictObject({
+            badge: t(40),
+            title: req(120, "Enter the offer title."),
+            text: t(260),
+            price: t(60),
+            colour: z.enum(GROUPS.map((g) => g.slug)),
+            imageId: mediaId,
+            stock: stock("brideFuchsia"),
+            cta,
+          }),
+        )
+        .min(1)
+        .max(8),
+    }),
+    defaults: {
+      eyebrow: "Combos and packages",
+      title: "More care in *one visit*",
+      intro: "Services that belong together, planned as a single booking at your home.",
+      items: [
+        {
+          badge: "Bridal package",
+          title: "The complete *bridal* plan",
+          text: "Pre-bridal facial, waxing, manicure, pedicure, wedding-day makeup, hair and draping in one plan.",
+          price: "From ₹24,999",
+          colour: "packages",
+          imageId: null,
+          stock: "brideFuchsia",
+          cta: { text: "See what is included", href: "/service/complete-bridal-package" },
+        },
+        {
+          badge: "Party combo",
+          title: "Party ready, *head to toe*",
+          text: "Glow facial, party makeup, hairstyle, manicure and pedicure before your function.",
+          price: "From ₹3,999",
+          colour: "makeup",
+          imageId: null,
+          stock: "glamMaroon",
+          cta: { text: "View party package", href: "/service/complete-party-package" },
+        },
+        {
+          badge: "Self-care day",
+          title: "A slow Sunday, *just for you*",
+          text: "Facial, waxing, threading, manicure and pedicure in one relaxed visit.",
+          price: "From ₹2,999",
+          colour: "body",
+          imageId: null,
+          stock: "flowerBath",
+          cta: { text: "View beauty care package", href: "/service/complete-beauty-care-package" },
+        },
+        {
+          badge: "Hair combo",
+          title: "Hair spa, then a *fresh blow-dry*",
+          text: "A deep conditioning spa with massage, finished with styling of your choice.",
+          price: "From ₹1,499",
+          colour: "hair",
+          imageId: null,
+          stock: "hairBalayage",
+          cta: { text: "View hair combo", href: "/service/hair-spa-and-styling" },
+        },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "items",
+        label: "Offers",
+        type: "repeater",
+        itemLabel: "offer",
+        max: 8,
+        fields: [
+          { name: "badge", label: "Badge", hint: "e.g. Festive offer, 20% off this week. Only promise what you will honour." },
+          { name: "title", label: "Title", hint: "Wrap words in *stars* to highlight them." },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+          { name: "price", label: "Price line", hint: "e.g. From ₹2,999. Keep it the same as the service's price." },
+          { name: "colour", label: "Colour", type: "select", options: GROUPS.map((g) => ({ value: g.slug, label: g.name })) },
+          ...photoFields(),
+          ctaFields("cta", "Button"),
+        ],
+      },
+    ],
+  },
+
+  groupShowcase: {
+    label: "Services by group",
+    description: "Six coloured tabs, each with photos and a price menu. Fills itself from the catalogue.",
+    schema: z.strictObject({ ...heading, perGroup: z.number().int().min(3).max(8) }),
+    defaults: { eyebrow: "The menu", title: "Find your *kind of care*", intro: "", perGroup: 5 },
+    fields: [...headingFields, { name: "perGroup", label: "Services per group", type: "number" }],
+  },
+
+  bridalJourney: {
+    label: "Bridal journey",
+    description: "A scroll story: the photo changes as each step passes.",
+    schema: z.strictObject({
+      ...heading,
+      steps: z
+        .array(
+          z.strictObject({ when: t(40), title: req(80, "Enter a title."), text: t(300), imageId: mediaId, stock: stock("brideGoldVeil") }),
+        )
+        .min(2)
+        .max(6),
+      cta,
+    }),
+    defaults: {
+      eyebrow: "For the bride",
+      title: "From first facial to *final pheras*",
+      intro: "A calm plan for the weeks before your wedding, all of it at home.",
+      steps: [
+        { when: "6 weeks before", title: "Start with your skin", text: "A skin consultation and first facial, so we learn what suits you with time to spare.", imageId: null, stock: "faceMassage" },
+        { when: "2 weeks before", title: "Polish and glow", text: "Body polishing, de-tan, hair spa and your pre-bridal facial.", imageId: null, stock: "flowerBath" },
+        { when: "2 days before", title: "The finishing touches", text: "Waxing, threading, manicure and pedicure, ready for mehndi.", imageId: null, stock: "brideMehndi" },
+        { when: "Wedding day", title: "Your look, in your own room", text: "Makeup, hair, draping and jewellery setting, with your family around you.", imageId: null, stock: "brideNathRed" },
+      ],
+      cta: { text: "Plan my bridal package", href: "/services/bridal-packages" },
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "steps",
+        label: "Steps",
+        type: "repeater",
+        itemLabel: "step",
+        max: 6,
+        fields: [
+          { name: "when", label: "When" },
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+          ...photoFields(),
+        ],
+      },
+      ctaFields("cta", "Button"),
+    ],
+  },
+
+  popularServices: {
+    label: "Popular services",
+    description: "Image cards for the services marked “Popular” in Admin > Services.",
+    schema: z.strictObject({ ...heading, limit: z.number().int().min(3).max(12), cta }),
+    defaults: {
+      eyebrow: "Start here",
+      title: "Popular *beauty services*",
+      intro: "Good first bookings, from a quick threading visit to a full bridal look.",
+      limit: 8,
+      cta: { text: "View All Services", href: "/services" },
+    },
+    fields: [
+      ...headingFields,
+      { name: "limit", label: "How many services", type: "number" },
+      ctaFields("cta", "Button"),
+    ],
+  },
+
+  categoryGrid: {
+    label: "All categories",
+    description: "Every published service category with photo, short text and service count, with group tabs.",
+    schema: z.strictObject({ ...heading, showTabs: z.boolean(), cta }),
+    defaults: {
+      eyebrow: "Explore everything",
+      title: "Thirty categories, *one doorstep*",
+      intro: "From a quick threading visit to a complete bridal package, find the right service in a few taps.",
+      showTabs: true,
+      cta: { text: "Browse all services", href: "/services" },
+    },
+    fields: [...headingFields, { name: "showTabs", label: "Show group tabs", type: "checkbox" }, ctaFields("cta", "Button")],
+  },
+
+  whyChoose: {
+    label: "Why choose AVNI",
+    description: "Reasons to book, with icons and a photo.",
+    schema: z.strictObject({
+      ...heading,
+      imageId: mediaId,
+      stock: stock("brideTraditional"),
+      items: z
+        .array(z.strictObject({ icon, title: req(70, "Enter a title."), text: t(260) }))
+        .min(1)
+        .max(8),
+    }),
+    defaults: {
+      eyebrow: "Why choose AVNI",
+      title: "Salon-quality care, *without leaving home*",
+      intro: "We built AVNI around one idea: beauty services should fit into your day, not the other way round.",
+      imageId: null,
+      stock: "makeupArtist",
+      items: [
+        { icon: "house", title: "Beauty services at home", text: "No travel, no waiting room. Our beautician sets up in your home and leaves it as neat as she found it." },
+        { icon: "calendar-check", title: "Convenient booking", text: "Send a request online or on WhatsApp in under a minute. We call back to confirm the time and price." },
+        { icon: "sparkles", title: "Professional beauty care", text: "Skilled beauticians, branded products from sealed packs and techniques chosen for your skin and hair." },
+        { icon: "smile", title: "A comfortable experience", text: "Relax on your own sofa, in privacy, with your family or friends around you." },
+        { icon: "gem", title: "Wide range of services", text: "Thirty categories, from threading and waxing to bridal makeup, nail art and body polishing." },
+        { icon: "heart", title: "Personalised for you", text: "Products, colours and styles are chosen after listening to you, not from a fixed menu." },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      ...photoFields(),
+      {
+        name: "items",
+        label: "Reasons",
+        type: "repeater",
+        itemLabel: "reason",
+        max: 8,
+        fields: [
+          { name: "icon", label: "Icon", type: "select", options: ICON_OPTIONS },
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+        ],
+      },
+    ],
+  },
+
+  howItWorks: {
+    label: "How it works",
+    description: "Numbered steps from choosing a service to the visit.",
+    schema: z.strictObject({
+      ...heading,
+      steps: z
+        .array(z.strictObject({ icon, title: req(60, "Enter a title."), text: t(220) }))
+        .min(2)
+        .max(6),
+      cta,
+    }),
+    defaults: {
+      eyebrow: "How it works",
+      title: "Booking takes *four simple steps*",
+      intro: "",
+      steps: [
+        { icon: "search", title: "Explore services", text: "Browse categories or search for the service you need." },
+        { icon: "heart", title: "Select your service", text: "Read what is included, the duration and the starting price." },
+        { icon: "send", title: "Submit a booking enquiry", text: "Share the date, time and address that suit you. It takes a minute." },
+        { icon: "phone-call", title: "Receive confirmation", text: "We call or WhatsApp you to confirm the beautician, time and final price." },
+      ],
+      cta: { text: "Book a Service", href: "/book" },
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "steps",
+        label: "Steps",
+        type: "repeater",
+        itemLabel: "step",
+        max: 6,
+        fields: [
+          { name: "icon", label: "Icon", type: "select", options: ICON_OPTIONS },
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+        ],
+      },
+      ctaFields("cta", "Button"),
+    ],
+  },
+
+  featuredPackages: {
+    label: "Featured packages",
+    description: "Elegant cards for services marked “Package” in Admin > Services.",
+    schema: z.strictObject({ ...heading, limit: z.number().int().min(2).max(9), cta }),
+    defaults: {
+      eyebrow: "Beauty packages",
+      title: "Packages made for *your occasion*",
+      intro: "Several services in one visit, planned around your day.",
+      limit: 4,
+      cta: { text: "See all packages", href: "/services?type=packages" },
+    },
+    fields: [...headingFields, { name: "limit", label: "How many packages", type: "number" }, ctaFields("cta", "Button")],
+  },
+
+  galleryShowcase: {
+    label: "Beauty gallery",
+    description: "A photo mosaic. Uses Admin > Gallery photos when there are any, otherwise these photos.",
+    schema: z.strictObject({
+      ...heading,
+      useLibrary: z.boolean(),
+      items: z
+        .array(z.strictObject({ imageId: mediaId, stock: stock("makeupGlam"), caption: t(80), tag: t(30) }))
+        .max(12),
+    }),
+    defaults: {
+      eyebrow: "The AVNI experience",
+      title: "Looks and rituals *we love*",
+      intro: "Facials, makeup, hair, nails and skincare, done in the comfort of home.",
+      useLibrary: true,
+      items: [
+        { imageId: null, stock: "brideFuchsia", caption: "Bridal makeup", tag: "Makeup" },
+        { imageId: null, stock: "facialBrush", caption: "Hydrating facial", tag: "Facial" },
+        { imageId: null, stock: "hairBalayage", caption: "Soft waves", tag: "Hair" },
+        { imageId: null, stock: "nailsLilac", caption: "Lilac nail art", tag: "Nails" },
+        { imageId: null, stock: "mehndiHand", caption: "Bridal mehndi look", tag: "Bridal" },
+        { imageId: null, stock: "creamTexture", caption: "Skincare", tag: "Skincare" },
+        { imageId: null, stock: "brideStanding", caption: "Lehenga draping", tag: "Draping" },
+        { imageId: null, stock: "lashExtension", caption: "Lash extensions", tag: "Lashes" },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      { name: "useLibrary", label: "Use photos from Admin > Gallery when available", type: "checkbox" },
+      {
+        name: "items",
+        label: "Photos",
+        type: "repeater",
+        itemLabel: "photo",
+        max: 12,
+        fields: [...photoFields("gallery"), { name: "caption", label: "Caption" }, { name: "tag", label: "Tag" }],
+      },
+    ],
+  },
+
+  testimonials: {
+    label: "Client testimonials",
+    description: "Reviews from Admin > Testimonials. Only add real reviews with the client's permission.",
+    schema: z.strictObject({ ...heading }),
+    defaults: {
+      eyebrow: "Kind words",
+      title: "What our *clients say*",
+      intro: "",
+    },
+    fields: headingFields,
+  },
+
+  faq: {
+    label: "Questions and answers",
+    description: "An accordion of common questions.",
+    schema: z.strictObject({
+      ...heading,
+      items: z.array(z.strictObject({ q: req(200, "Enter the question."), a: req(1200, "Enter the answer.") })).max(12),
+    }),
+    defaults: {
+      eyebrow: "Good to know",
+      title: "Questions, *answered*",
+      intro: "",
+      items: [
+        { q: "Which areas do you visit?", a: "We visit homes across the city and nearby areas. Share your locality when you book and we will confirm availability." },
+        { q: "Is the booking confirmed when I submit the form?", a: "Not yet. Your request reaches our team, and we call or WhatsApp you to confirm the beautician, time and final price." },
+        { q: "What do I need to arrange at home?", a: "A chair or bed near a power point, some light and a little space. We bring the products, towels, sheets and tools." },
+        { q: "How do you keep things hygienic?", a: "Disposable items are used once and thrown away. Metal tools are cleaned and sterilised, and products come from sealed packs." },
+        { q: "Are the prices final?", a: "Prices on the website are starting prices. The final price depends on things like hair length or the products you choose, and we tell you before the visit." },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "items",
+        label: "Questions",
+        type: "repeater",
+        itemLabel: "question",
+        max: 12,
+        fields: [
+          { name: "q", label: "Question" },
+          { name: "a", label: "Answer", type: "textarea", rows: 3 },
+        ],
+      },
+    ],
+  },
+
+  ctaBand: {
+    label: "Call to action",
+    description: "A large photo band with a headline and buttons.",
+    schema: z.strictObject({
+      eyebrow: t(80),
+      title: req(140, "Enter a title."),
+      text: t(300),
+      imageId: mediaId,
+      stock: stock("brideLehenga"),
+      cta,
+      showWhatsApp: z.boolean(),
+    }),
+    defaults: {
+      eyebrow: "Book your visit",
+      title: "Your beauty, delivered to *your doorstep*.",
+      text: "Pick a service, choose a time and relax. We will take care of the rest.",
+      imageId: null,
+      stock: "brideGoldRed",
+      cta: { text: "Explore All Services", href: "/services" },
+      showWhatsApp: true,
+    },
+    fields: [
+      { name: "eyebrow", label: "Eyebrow" },
+      { name: "title", label: "Title", type: "textarea", rows: 2, required: true },
+      { name: "text", label: "Text", wide: true },
+      ...photoFields(),
+      ctaFields("cta", "Button"),
+      { name: "showWhatsApp", label: "Show the WhatsApp button", type: "checkbox" },
+    ],
+  },
+
+  /* ================================================================ ABOUT AND OTHER PAGES */
+  pageHero: {
+    label: "Page header",
+    description: "Title, intro and a photo at the top of a page.",
+    schema: z.strictObject({ ...heading, imageId: mediaId, stock: stock("brideTraditional"), cta }),
+    defaults: {
+      eyebrow: "About AVNI",
+      title: "Beauty that *comes home* to you",
+      intro: "",
+      imageId: null,
+      stock: "brideTraditional",
+      cta: { text: "", href: "" },
+    },
+    fields: [...headingFields, ...photoFields(), ctaFields("cta", "Button")],
+  },
+
+  storySplit: {
+    label: "Text with photo",
+    description: "A story block: heading and paragraphs beside a photo.",
+    schema: z.strictObject({
+      eyebrow: t(80),
+      title: req(160, "Enter a title."),
+      text: t(3000),
+      imageId: mediaId,
+      stock: stock("facialCream"),
+      reverse: z.boolean(),
+      cta,
+    }),
+    defaults: {
+      eyebrow: "Our story",
+      title: "How the idea *began*",
+      text: "",
+      imageId: null,
+      stock: "facialCream",
+      reverse: false,
+      cta: { text: "", href: "" },
+    },
+    fields: [
+      { name: "eyebrow", label: "Eyebrow" },
+      { name: "title", label: "Title", wide: true, required: true },
+      { name: "text", label: "Text", type: "textarea", rows: 8, hint: "Leave a blank line between paragraphs." },
+      ...photoFields(),
+      { name: "reverse", label: "Photo on the left", type: "checkbox" },
+      ctaFields("cta", "Button"),
+    ],
+  },
+
+  missionVision: {
+    label: "Mission and vision",
+    description: "Two statements side by side.",
+    schema: z.strictObject({
+      eyebrow: t(80),
+      mission: req(500, "Enter the mission."),
+      vision: req(500, "Enter the vision."),
+    }),
+    defaults: {
+      eyebrow: "What drives us",
+      mission:
+        "To make professional beauty services convenient and accessible, so that anyone can enjoy good care at home without giving up quality, hygiene or comfort.",
+      vision:
+        "To become a trusted at-home beauty brand that families call for every occasion, from a monthly facial to the wedding day.",
+    },
+    fields: [
+      { name: "eyebrow", label: "Eyebrow" },
+      { name: "mission", label: "Our mission", type: "textarea", rows: 3 },
+      { name: "vision", label: "Our vision", type: "textarea", rows: 3 },
+    ],
+  },
+
+  valuesGrid: {
+    label: "Values",
+    description: "Cards with an icon, title and text.",
+    schema: z.strictObject({
+      ...heading,
+      items: z
+        .array(z.strictObject({ icon, title: req(60, "Enter a title."), text: t(260) }))
+        .min(1)
+        .max(8),
+    }),
+    defaults: {
+      eyebrow: "Our values",
+      title: "What we *stand for*",
+      intro: "",
+      items: [
+        { icon: "smile", title: "Comfort", text: "Your home, your pace. We work around your routine and your space." },
+        { icon: "calendar-check", title: "Convenience", text: "Simple booking, clear timings and no surprises on the day." },
+        { icon: "heart", title: "Care", text: "Gentle hands, clean tools and products chosen for your skin and hair." },
+        { icon: "star", title: "Customer satisfaction", text: "We listen first and ask for your feedback after every visit." },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "items",
+        label: "Cards",
+        type: "repeater",
+        itemLabel: "card",
+        max: 8,
+        fields: [
+          { name: "icon", label: "Icon", type: "select", options: ICON_OPTIONS },
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+        ],
+      },
+    ],
+  },
+
+  philosophy: {
+    label: "Statement with points",
+    description: "A large statement and a short list of promises.",
+    schema: z.strictObject({
+      eyebrow: t(80),
+      statement: req(400, "Enter the statement."),
+      points: z.array(z.strictObject({ title: req(60, "Enter a title."), text: t(240) })).max(6),
+      imageId: mediaId,
+      stock: stock("spaLotion"),
+    }),
+    defaults: {
+      eyebrow: "Our service philosophy",
+      statement: "Every visit should feel like a calm hour set aside just for you.",
+      points: [
+        { title: "Listen first", text: "We ask about your skin, hair, outfit and plans before we start." },
+        { title: "Clean, every time", text: "Fresh disposables, sterilised tools and sealed products on every visit." },
+        { title: "Honest advice", text: "If a service will not suit you, we will say so and suggest a better one." },
+        { title: "Leave it neat", text: "We cover the floor, clean up after the service and take our waste with us." },
+      ],
+      imageId: null,
+      stock: "spaLotion",
+    },
+    fields: [
+      { name: "eyebrow", label: "Eyebrow" },
+      { name: "statement", label: "Statement", type: "textarea", rows: 3 },
+      {
+        name: "points",
+        label: "Points",
+        type: "repeater",
+        itemLabel: "point",
+        max: 6,
+        fields: [
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+        ],
+      },
+      ...photoFields(),
+    ],
+  },
+
+  richText: {
+    label: "Rich text",
+    description: "Formatted text for policies and long pages.",
+    schema: z.strictObject({ eyebrow: t(80), title: t(160), html: z.string().max(60_000) }),
+    defaults: { eyebrow: "", title: "", html: "" },
+    fields: [
+      { name: "eyebrow", label: "Eyebrow" },
+      { name: "title", label: "Title", wide: true },
+      { name: "html", label: "Text", type: "richtext" },
+    ],
+  },
+};
+
+export const SECTION_TYPES = Object.keys(SECTIONS);
+
+/** Order and set used for a brand-new home page. */
+export const HOME_LAYOUT = [
+  "heroCarousel",
+  "serviceStories",
+  "popularServices",
+  "offers",
+  "groupShowcase",
+  "bridalJourney",
+  "categoryGrid",
+  "whyChoose",
+  "featuredPackages",
+  "galleryShowcase",
+  "howItWorks",
+  "testimonials",
+  "faq",
+  "ctaBand",
+];
+
+/** Validate one section's data; unknown types are refused. */
+export function parseSection(type, data) {
+  if (!Object.hasOwn(SECTIONS, type))
+    return { success: false, error: { issues: [{ path: ["type"], message: "Unknown section type." }] } };
+  return SECTIONS[type].schema.safeParse(data);
+}
+
+/** Stored data merged over defaults, validated; broken data falls back to the defaults. */
+export function normaliseSection(type, data) {
+  const def = SECTIONS[type]?.defaults;
+  if (!def) return null;
+  const r = SECTIONS[type].schema.safeParse(data && typeof data === "object" ? { ...def, ...data } : def);
+  return r.success ? r.data : def;
+}
