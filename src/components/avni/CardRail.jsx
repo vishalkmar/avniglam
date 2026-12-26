@@ -12,9 +12,16 @@ import { cn } from "@/lib/utils";
  * Cards are rendered on the server and passed in as children. With `autoScroll` the row glides on without
  * end, pauses under the mouse, on keyboard focus and off screen, and stays still for reduced motion.
  */
+/** Theme > Motion > carousel speed (CSS variable from the theme), read once when the rail mounts. */
+function themeSpeed() {
+  if (typeof window === "undefined") return 0.9;
+  const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--carousel-speed"));
+  return Number.isFinite(v) && v > 0 && v < 5 ? v : 0.9;
+}
+
 export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true, autoScroll = false }) {
   const [plugins] = useState(() =>
-    autoScroll ? [AutoScroll({ speed: 0.9, startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
+    autoScroll ? [AutoScroll({ speed: themeSpeed(), startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
   );
   const [ref, embla] = useEmblaCarousel(
     autoScroll ? { align: "start", loop: true, dragFree: true } : { align: "start", containScroll: "trimSnaps", dragFree: false },

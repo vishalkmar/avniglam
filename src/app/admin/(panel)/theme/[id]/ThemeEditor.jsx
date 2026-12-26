@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RevisionHistory } from "@/components/admin/RevisionHistory";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { ThemePreview } from "@/components/admin/theme/ThemePreview";
+import { ThemeStyleSections } from "@/components/admin/theme/ThemeStyleSections";
 import { Badge } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Feedback";
 import { Field, Input, RadioGroup, Select } from "@/components/ui/Field";
@@ -14,6 +15,7 @@ import { adminJson } from "@/lib/client/adminFetch";
 import { themeNameSchema, themeTokensSchema } from "@/lib/settings/theme";
 import { checkPairs, isHexColor } from "@/lib/theme/contrast";
 import { COLOR_TOKENS, CONTRAST_PAIRS, FONT_WHITELIST, THEME_PRESETS } from "@/lib/theme/presets";
+import { withStyleDefaults } from "@/lib/theme/tokens";
 import { cn } from "@/lib/utils";
 
 function ColorRow({ token, value, onChange, disabled }) {
@@ -112,7 +114,7 @@ export function ThemeEditor({ themeId, perms }) {
       if (!live) return;
       if (!r.ok) return setError(r.data?.error ?? "Could not load the theme.");
       const t = r.data.theme;
-      const d = { name: t.name, mode: t.mode, tokens: t.tokens };
+      const d = { name: t.name, mode: t.mode, tokens: withStyleDefaults(t.tokens) };
       setLoaded({ ...t, snapshot: JSON.stringify(d) });
       setDraft(d);
       setPreviewMode(t.mode === "DARK" ? "dark" : "light");
@@ -166,7 +168,7 @@ export function ThemeEditor({ themeId, perms }) {
     setLoaded({
       ...saved,
       isActive: activate || saved.isActive,
-      snapshot: JSON.stringify({ name: saved.name, mode: saved.mode, tokens: saved.tokens }),
+      snapshot: JSON.stringify({ name: saved.name, mode: saved.mode, tokens: withStyleDefaults(saved.tokens) }),
     });
     setSavedAt(new Date());
     toast.success(
@@ -220,7 +222,7 @@ export function ThemeEditor({ themeId, perms }) {
                 value=""
                 onChange={(e) => {
                   const p = THEME_PRESETS.find((x) => x.slug === e.target.value);
-                  if (p) setDraft((d) => ({ ...d, tokens: structuredClone(p.tokens) }));
+                  if (p) setDraft((d) => ({ ...d, tokens: withStyleDefaults(structuredClone(p.tokens)) }));
                 }}
               >
                 <option value="">Choose a preset...</option>
@@ -278,12 +280,11 @@ export function ThemeEditor({ themeId, perms }) {
             <ContrastReport colors={t.colors[palette]} />
           </section>
 
-          <section className="grid gap-4 surface-card p-5 md:grid-cols-3">
-            <h2 className="text-h4 text-primary md:col-span-3">Fonts</h2>
+          <section className="grid gap-4 surface-card p-5 md:grid-cols-2">
+            <h2 className="text-h4 text-primary md:col-span-2">Fonts</h2>
             {[
               ["display", "Headings"],
               ["body", "Body text"],
-              ["data", "Data (CAS, specs)"],
             ].map(([kind, label]) => (
               <Field key={kind} label={label}>
                 <Select
@@ -303,7 +304,7 @@ export function ThemeEditor({ themeId, perms }) {
           </section>
 
           <section className="grid gap-5 surface-card p-5 md:grid-cols-2">
-            <h2 className="text-h4 text-primary md:col-span-2">Shape and spacing</h2>
+            <h2 className="text-h4 text-primary md:col-span-2">Corners and main button</h2>
             <Field label={`Button corners: ${t.radius.button} px`}>
               <input
                 type="range"
@@ -328,15 +329,6 @@ export function ThemeEditor({ themeId, perms }) {
                 className="accent-[var(--c-primary)]"
               />
             </Field>
-            <Field label="Spacing between sections">
-              <Select
-                value={t.density}
-                onChange={(e) => setTokens((tk) => ({ ...tk, density: e.target.value }))}
-              >
-                <option value="comfortable">Comfortable (96 px)</option>
-                <option value="compact">Compact (64 px)</option>
-              </Select>
-            </Field>
             <Field label="Main button style">
               <Select
                 value={t.buttonStyle}
@@ -347,6 +339,11 @@ export function ThemeEditor({ themeId, perms }) {
               </Select>
             </Field>
           </section>
+          <ThemeStyleSections
+            t={t}
+            set={(group, patch) => setTokens((tk) => ({ ...tk, [group]: { ...tk[group], ...patch } }))}
+            setFonts={(patch) => setTokens((tk) => ({ ...tk, fonts: { ...tk.fonts, ...patch } }))}
+          />
         </fieldset>
 
         {canEdit ? (
@@ -400,7 +397,7 @@ export function ThemeEditor({ themeId, perms }) {
         entity="theme"
         entityId={themeId}
         onRestore={(data) => {
-          setDraft({ name: data.name, mode: data.mode, tokens: data.tokens });
+          setDraft({ name: data.name, mode: data.mode, tokens: withStyleDefaults(data.tokens) });
           toast.info("Older version loaded. Save to keep it.");
         }}
       />

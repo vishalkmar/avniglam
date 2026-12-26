@@ -4,7 +4,7 @@ import Link from "@/components/ui/SmartLink";
 import { cn } from "@/lib/utils";
 
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn font-medium tracking-[0.02em] " +
+  "group/btn relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn [font-weight:var(--btn-fw,500)] [text-transform:var(--btn-case,none)] tracking-[var(--btn-ls,0.02em)] " +
   "transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-standard)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 " +
@@ -39,9 +39,9 @@ const variants = {
 };
 
 const sizes = {
-  sm: "h-10 px-5 text-[0.875rem] [&_svg]:size-4",
-  md: "h-12 px-6.5 text-[0.9375rem] [&_svg]:size-[18px]",
-  lg: "h-14 px-8 text-[0.98rem] [&_svg]:size-5",
+  sm: "h-[calc(var(--btn-h,48px)-8px)] px-[calc(var(--btn-px,26px)-6px)] text-[0.875rem] [&_svg]:size-4",
+  md: "h-[var(--btn-h,48px)] px-[var(--btn-px,26px)] text-[0.9375rem] [&_svg]:size-[18px]",
+  lg: "h-[calc(var(--btn-h,48px)+8px)] px-[calc(var(--btn-px,26px)+6px)] text-[0.98rem] [&_svg]:size-5",
   icon: "size-10 p-0 [&_svg]:size-5",
 };
 

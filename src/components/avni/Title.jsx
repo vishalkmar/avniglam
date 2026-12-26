@@ -40,7 +40,7 @@ export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2
       {eyebrow ? (
         <p
           className={cn(
-            "font-script text-[1.9rem] leading-none",
+            "font-script text-eyebrow-script",
             onBand ? "text-[#FFD9A0]" : "text-accent-text",
           )}
         >

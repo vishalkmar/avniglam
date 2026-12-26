@@ -107,7 +107,7 @@ export async function BridalJourney({ data }) {
     <section className="relative isolate bg-primary text-primary-ink [overflow:clip]">
       <div className="container-site section-y">
         <div className="flex flex-col items-center gap-4 pb-10 text-center">
-          {data.eyebrow ? <p className="font-script text-[2.4rem] leading-none text-[#FFD9A0]">{data.eyebrow}</p> : null}
+          {data.eyebrow ? <p className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.25)] text-[#FFD9A0]">{data.eyebrow}</p> : null}
           <h2 className="max-w-3xl text-h2 text-white">
             <Accent text={data.title} className="text-[#FFD9A0]" />
           </h2>

@@ -22,7 +22,7 @@ export function PageHero({ data, ctx }) {
         <div className="flex flex-col gap-6">
           <Breadcrumb items={[{ label: ctx.page.title || "Page" }]} />
           {data.eyebrow ? (
-            <p className="font-script text-[2.1rem] leading-none text-accent-text">
+            <p className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.1)] text-accent-text">
               {scriptCase(data.eyebrow)}
             </p>
           ) : null}
@@ -150,7 +150,7 @@ export function Philosophy({ data }) {
       <div className="container-site grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
         <div className="flex flex-col gap-10">
           {data.eyebrow ? (
-            <p className="font-script text-[2.1rem] leading-none text-accent-text">
+            <p className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.1)] text-accent-text">
               {scriptCase(data.eyebrow)}
             </p>
           ) : null}

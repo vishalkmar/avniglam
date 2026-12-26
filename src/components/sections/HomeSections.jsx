@@ -365,7 +365,7 @@ export function CtaBand({ data, ctx }) {
       </div>
       <div className="container-site flex min-h-[460px] flex-col items-start justify-center gap-6 py-20 text-white md:min-h-[520px]">
         {data.eyebrow ? (
-          <p data-reveal className="font-script text-[2.4rem] leading-none text-[#FFD9A0]">
+          <p data-reveal className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.25)] text-[#FFD9A0]">
             {data.eyebrow}
           </p>
         ) : null}

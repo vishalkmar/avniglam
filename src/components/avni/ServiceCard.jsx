@@ -78,7 +78,7 @@ export function ServiceCard({ service, priority = false, className, variant = "c
     <article
       data-reveal
       style={groupStyle(service.category?.group)}
-      className={cn("group relative flex h-full flex-col rounded-[26px] bg-card p-2.5 shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)]", ring, className)}
+      className={cn("group relative flex h-full flex-col rounded-[26px] bg-card p-[var(--card-pad-d,10px)] shadow-[0_0_0_1px_var(--card-ring,var(--hairline)),var(--card-shadow-d,var(--sh-sm))]", ring, className)}
     >
       <Link href={href} className="shine-hover relative block aspect-[4/3.3] overflow-hidden rounded-[18px]" tabIndex={-1} aria-hidden="true">
         {photo}

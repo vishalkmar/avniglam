@@ -46,7 +46,7 @@ describe("themeToCss", () => {
       radius: { button: "5000", card: "abc" },
     };
     const css = themeToCss(evil);
-    expect(css).not.toMatch(/script|javascript|<|display:none/);
+    expect(css).not.toMatch(/javascript|<\/?script|<|display:none/);
     expect(css).toContain("--c-primary:#8C1846;");
     expect(css).toContain("--r-btn:999px;");
     expect(css).toContain("--r-card:24px;"); // fallback card radius

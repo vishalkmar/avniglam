@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** Small lotus between two gold rules. */
 export function LotusRule({ className }) {
   return (
-    <div aria-hidden="true" className={cn("flex items-center gap-4 text-accent", className)}>
+    <div aria-hidden="true" data-ornament className={cn("flex items-center gap-4 text-accent", className)}>
       <span className="h-px w-16 bg-[linear-gradient(90deg,transparent,currentColor)]" />
       <svg viewBox="0 0 48 28" className="h-6 w-10" fill="none" stroke="currentColor" strokeWidth="1.2">
         <path d="M24 26c-7-5-9-14 0-24 9 10 7 19 0 24Z" />

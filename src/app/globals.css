@@ -172,28 +172,28 @@
 /* ---------- Type scale (Design.md §3) ---------- */
 @utility text-display {
   font-family: var(--ff-display);
-  font-size: clamp(2.35rem, 1.5rem + 3.4vw, 4.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  font-weight: 500;
+  font-size: var(--fs-display, clamp(2.35rem, 1.5rem + 3.4vw, 4.6rem));
+  line-height: var(--lh-display, 1.04);
+  letter-spacing: var(--ls-display, -0.025em);
+  font-weight: var(--fw-display, 500);
   font-optical-sizing: auto;
 }
 
 @utility text-h2 {
   font-family: var(--ff-display);
-  font-size: clamp(1.9rem, 1.4rem + 2vw, 3.2rem);
-  line-height: 1.1;
-  letter-spacing: -0.022em;
-  font-weight: 500;
+  font-size: var(--fs-h2, clamp(1.9rem, 1.4rem + 2vw, 3.2rem));
+  line-height: var(--lh-h2, 1.1);
+  letter-spacing: var(--ls-h2, -0.022em);
+  font-weight: var(--fw-h2, 500);
   font-optical-sizing: auto;
 }
 
 @utility text-h3 {
   font-family: var(--ff-display);
-  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem); /* 22 -> 28 px */
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-size: var(--fs-h3, clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem)); /* 22 -> 28 px */
+  line-height: var(--lh-h3, 1.2);
+  font-weight: var(--fw-h3, 600);
+  letter-spacing: var(--ls-h3, -0.005em);
 }
 
 @utility text-h4 {
@@ -204,18 +204,29 @@
 }
 
 @utility text-lead {
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-  line-height: 1.6;
+  font-size: var(--fs-lead, clamp(1.0625rem, 1rem + 0.35vw, 1.25rem));
+  line-height: var(--lh-lead, 1.6);
+  font-weight: var(--fw-lead, 400);
+  letter-spacing: var(--ls-lead, 0);
   color: var(--c-muted);
 }
 
 @utility text-body {
   font-family: var(--ff-body);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: var(--fs-body, 1rem);
+  line-height: var(--lh-body, 1.65);
+  font-weight: var(--fw-body, 400);
+  letter-spacing: var(--ls-body, 0);
   @media (min-width: 768px) {
-    font-size: 1.0625rem;
+    font-size: var(--fs-body, 1.0625rem);
   }
+}
+
+/* Script eyebrow above section titles (theme: Typography > Script eyebrow). */
+@utility text-eyebrow-script {
+  font-size: var(--fs-eyebrow, 1.9rem);
+  line-height: var(--lh-eyebrow, 1);
+  letter-spacing: var(--ls-eyebrow, 0);
 }
 
 @utility text-small {
@@ -331,7 +342,7 @@
 
 @utility container-site {
   width: 100%;
-  max-width: calc(1240px + 48px);
+  max-width: calc(var(--container, 1240px) + 48px);
   margin-inline: auto;
   padding-inline: 16px;
   @media (min-width: 768px) {
@@ -556,7 +567,7 @@
 
 /* Serif italic accent inside headings, e.g. "Beauty at your <em>doorstep</em>" */
 @utility font-accent {
-  font-family: var(--ff-display);
+  font-family: var(--ff-accent, var(--ff-display));
   font-style: italic;
   font-weight: 500;
   color: var(--c-accent-text);
@@ -659,7 +670,7 @@
 }
 
 @utility font-script {
-  font-family: var(--font-script), cursive;
+  font-family: var(--ff-script, var(--font-script), cursive);
   font-weight: 400;
 }
 

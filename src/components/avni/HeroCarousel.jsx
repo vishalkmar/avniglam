@@ -21,6 +21,8 @@ function useShow3d(enabled) {
   useEffect(() => {
     if (!enabled || !window.matchMedia("(min-width: 1024px)").matches) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    // Theme > Decoration can switch the petals off.
+    if (getComputedStyle(document.documentElement).getPropertyValue("--decor-petals").trim() === "0") return undefined;
     const id = setTimeout(() => setOk(true), 3500);
     return () => clearTimeout(id);
   }, [enabled]);
@@ -78,8 +80,8 @@ export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) 
           {/* Photo */}
           <div className="relative isolate order-1 mx-auto w-full max-w-[330px] md:order-2 md:max-w-[460px]">
             {/* Fine gold arch lines that echo the frame; they stay beside the photo, never behind text. */}
-            <span aria-hidden="true" className="absolute -inset-4 -z-10 hidden border border-[#FFD9A0]/45 arch md:block" />
-            <span aria-hidden="true" className="absolute -inset-8 -z-10 hidden border border-[#FFD9A0]/20 arch md:block" />
+            <span aria-hidden="true" data-ornament className="absolute -inset-4 -z-10 hidden border border-[#FFD9A0]/45 arch md:block" />
+            <span aria-hidden="true" data-ornament className="absolute -inset-8 -z-10 hidden border border-[#FFD9A0]/20 arch md:block" />
             <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] frame-gold">
               {slides.map((x, i) => (
                 <Image

@@ -50,7 +50,7 @@ export function PageBanner({ crumbs, eyebrow, title, intro, image, asset, photos
       >
         <div className="flex flex-col items-start gap-5">
           <Breadcrumb items={crumbs} />
-          {eyebrow ? <p className="font-script text-[2.2rem] leading-none text-[var(--g)]">{scriptCase(eyebrow)}</p> : null}
+          {eyebrow ? <p className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.15)] text-[var(--g)]">{scriptCase(eyebrow)}</p> : null}
           <h1 id="page-title" className={cn("max-w-3xl text-display", group && "text-[#2b1822]")}>
             <Accent text={title} className="text-[var(--g)]" />
           </h1>
