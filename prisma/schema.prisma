@@ -257,7 +257,8 @@ model Page {
   title       String
   status      PublishStatus @default(DRAFT)
   seo         Json? // { title, description, ogImageId, noindex, canonical }
-  draftData   Json? // unpublished edits: { title, seo, sections[] } — shown only in preview until published
+  draftData   Json? // unpublished edits: { title, seo, style, sections[] } — shown only in preview until published
+  style       Json? // page style (lib/style/schema.js blockStyleSchema): background and text colours for the whole page
   draftAt     DateTime?
   draftById   String?
   publishedAt DateTime?

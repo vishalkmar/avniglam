@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { parseSection, SECTION_TYPES, SECTIONS } from "@/lib/sections/registry";
 import { sanitizeRichText } from "@/lib/security/sanitize";
+import { blockStyleSchema } from "@/lib/style/schema";
 
 /** Page draft payload (Phase 10 todo 16-17). Each section is validated by its own registry schema. */
 
@@ -31,6 +32,7 @@ export const pageDraftSchema = z
   .strictObject({
     title: noTags(80).refine((v) => v.length > 0, "Enter a page title."),
     seo: pageSeoSchema,
+    style: blockStyleSchema.optional(),
     sections: z.array(sectionInput).max(30, "A page can have at most 30 sections."),
   })
   .superRefine((value, ctx) => {

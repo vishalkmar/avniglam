@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RevisionHistory } from "@/components/admin/RevisionHistory";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { SortableList } from "@/components/admin/SortableList";
+import { BlockStyleEditor } from "@/components/admin/style/BlockStyleEditor";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
@@ -155,8 +156,8 @@ export function PageEditor({ pageId, perms }) {
           ) : null}
         </div>
         <p className="text-sm text-muted">
-          Drag to change the order. Hidden sections stay saved but are not shown on the website. Backgrounds
-          alternate automatically.
+          Drag to change the order. Hidden sections stay saved but are not shown on the website. Open a section to
+          change its text and photos (Content) or its colours, spacing and sizes (Style).
         </p>
         <SortableList
           disabled={!canEdit}
@@ -240,6 +241,19 @@ export function PageEditor({ pageId, perms }) {
           <p className="text-sm text-muted">No sections yet. Add the first one.</p>
         ) : null}
       </section>
+
+      <details className="group surface-card p-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+          <span className="flex flex-col">
+            <span className="text-h4 text-primary">Page style</span>
+            <span className="text-sm text-muted">Background and text colours for the whole page{content.style ? " · customised" : " · theme"}</span>
+          </span>
+          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>
+        </summary>
+        <fieldset disabled={!canEdit} className="mt-5">
+          <BlockStyleEditor kind="page" value={content.style} onChange={(style) => setContent(({ style: _s, ...c }) => (style ? { ...c, style } : c))} />
+        </fieldset>
+      </details>
 
       <section className="grid gap-4 surface-card p-5 md:grid-cols-2">
         <h2 className="text-h4 text-primary md:col-span-2">Page details and search engines</h2>

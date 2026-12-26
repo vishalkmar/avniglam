@@ -779,3 +779,88 @@
     bottom: 92px;
   }
 }
+
+/* ---------- Section and page styles (CMS phase 4, src/lib/style/css.js) ----------
+   A wrapper (.sec-wrap around one section, .page-wrap around a page) carries CSS variables and a data
+   attribute for every value the owner set. Each rule below acts only when its attribute is present, so a
+   section without a style looks exactly as designed. Page values apply to sections with the default
+   light backgrounds; a section's own value always wins (nearest variable). */
+.sec-wrap,
+.page-wrap {
+  display: block;
+}
+.sec-wrap[data-bg="color"] > *,
+.page-wrap[data-bg="color"] .sec-wrap:not([data-bg]) > :is(.bg-bg, .bg-surface, .bg-card, .bg-petal) {
+  background: var(--sec-bg) !important;
+}
+.sec-wrap[data-bg="gradient"] > *,
+.page-wrap[data-bg="gradient"] .sec-wrap:not([data-bg]) > :is(.bg-bg, .bg-surface, .bg-card, .bg-petal) {
+  background: var(--sec-gradient) !important;
+}
+.sec-wrap[data-bg="photo"] > * {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--sec-overlay, #000000) var(--sec-overlay-opacity, 0%), transparent),
+      color-mix(in srgb, var(--sec-overlay, #000000) var(--sec-overlay-opacity, 0%), transparent)
+    ),
+    var(--sec-photo) center / cover no-repeat !important;
+}
+.sec-wrap[data-pattern="dots"] > * {
+  background-image: radial-gradient(color-mix(in oklab, var(--c-accent) 26%, transparent) 1px, transparent 1.3px) !important;
+  background-size: 26px 26px !important;
+}
+.sec-wrap[data-pattern="lines"] > * {
+  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--c-accent) 14%, transparent) 0 1px, transparent 1px 14px) !important;
+}
+/* Call-to-action band and other photo sections keep their own overlay element: recolour it. */
+.sec-wrap[data-overlay] .cta-overlay {
+  background: color-mix(in srgb, var(--sec-overlay) var(--sec-overlay-opacity, 50%), transparent) !important;
+}
+:is(.sec-wrap, .page-wrap)[data-ink] > *,
+:is(.sec-wrap, .page-wrap)[data-ink] :is(p, li, dd, dt, blockquote, .text-ink) {
+  color: var(--sec-ink) !important;
+}
+:is(.sec-wrap, .page-wrap)[data-muted] :is(.text-muted, .text-lead, .measure) {
+  color: var(--sec-muted) !important;
+}
+:is(.sec-wrap, .page-wrap)[data-accent] :is(.text-accent-text, .font-script, .font-accent, em) {
+  color: var(--sec-accent) !important;
+}
+:is(.sec-wrap, .page-wrap)[data-heading] :is(h1, h2, h3, h4) {
+  color: var(--sec-heading) !important;
+}
+.sec-wrap[data-title-color] :is(h1, h2) {
+  color: var(--sec-title-color) !important;
+}
+.sec-wrap[data-pt] > * {
+  padding-top: var(--sec-pt) !important;
+}
+.sec-wrap[data-pb] > * {
+  padding-bottom: var(--sec-pb) !important;
+}
+.sec-wrap[data-width] .container-site {
+  max-width: calc(var(--sec-width) + 48px);
+}
+.sec-wrap[data-width="full"] .container-site {
+  max-width: none;
+}
+.sec-wrap[data-height] > * {
+  min-height: var(--sec-min-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sec-wrap[data-align="center"] :is(h1, h2, h3, p) {
+  text-align: center;
+  margin-inline: auto;
+}
+@media (max-width: 767px) {
+  .sec-wrap[data-hide-mobile] {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .sec-wrap[data-hide-desktop] {
+    display: none;
+  }
+}

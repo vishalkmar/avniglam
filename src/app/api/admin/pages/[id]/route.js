@@ -22,7 +22,7 @@ export const PUT = route(async (req, ctx) => {
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
   const draft = await readJson(req, pageDraftSchema, { maxBytes: 256 * 1024 });
-  await assertSectionMedia(draft.sections);
+  await assertSectionMedia(draft.sections, draft.style);
   await db.page.update({
     where: { id: page.id },
     data: { draftData: draft, draftAt: new Date(), draftById: user.id },

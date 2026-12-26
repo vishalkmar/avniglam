@@ -22,7 +22,7 @@ export const POST = route(async (req, ctx) => {
   if (!checked.success)
     throw new HttpError(400, "The draft has invalid fields. Open the page, fix them and save again.");
   const content = checked.data;
-  await assertSectionMedia(content.sections);
+  await assertSectionMedia(content.sections, content.style);
 
   await db.$transaction(async (tx) => {
     await tx.section.deleteMany({ where: { pageId: page.id } });
@@ -40,6 +40,7 @@ export const POST = route(async (req, ctx) => {
       data: {
         title: content.title,
         seo: content.seo,
+        style: content.style ?? null,
         status: "PUBLISHED",
         publishedAt: new Date(),
         draftData: null,

@@ -1,5 +1,8 @@
 import { getFeaturedServices, getPackages, getTestimonials } from "@/lib/sections/data";
 import { getSiteChrome } from "@/lib/site-chrome";
+import { getMedia } from "@/lib/site-data";
+import { styleProps } from "@/lib/style/css";
+import { cn } from "@/lib/utils";
 
 import { BridalJourney, GroupShowcaseSection, Offers, ServiceStories } from "./BridalSections";
 import {
@@ -57,6 +60,25 @@ const HAS_DATA = {
  * Renders a page's sections in order. Backgrounds alternate automatically so editors can reorder
  * freely without two tinted bands touching.
  */
+/** Library URLs for the background photos used by these styles, so the wrappers can print them. */
+async function backgroundUrls(styles) {
+  const ids = [...new Set(styles.map((s) => s?.background?.imageId).filter(Boolean))];
+  const assets = await Promise.all(ids.map((id) => getMedia(id)));
+  const map = new Map(assets.filter(Boolean).map((a) => [a.id, a.url]));
+  return (id) => map.get(id);
+}
+
+/** A page's own style around its sections (Theme → Page → Section). */
+export async function PageStyle({ style, children }) {
+  if (!style) return children;
+  const url = await backgroundUrls([style]);
+  return (
+    <div className="page-wrap" {...styleProps(style, url)}>
+      {children}
+    </div>
+  );
+}
+
 export async function SectionRenderer({ sections, year, page }) {
   const chrome = await getSiteChrome();
   const ctx = {
@@ -67,6 +89,7 @@ export async function SectionRenderer({ sections, year, page }) {
   };
   const present = await Promise.all(sections.map((s) => (HAS_DATA[s.type] ? HAS_DATA[s.type](s.data) : true)));
   const visible = sections.filter((_, i) => present[i]);
+  const url = await backgroundUrls(visible.map((s) => s.data?._style));
   let alt = 0;
   return visible.map((s, i) => {
     const Component = COMPONENTS[s.type];
@@ -74,7 +97,12 @@ export async function SectionRenderer({ sections, year, page }) {
     const tone = SELF_TONED.has(s.type) ? undefined : alt++ % 2 === 0 ? "white" : "surface";
     // The first two sections are above the fold; later ones skip layout until scrolled near.
     return (
-      <div key={s.id} className={i > 2 && !STICKY.has(s.type) ? "cv-auto" : undefined}>
+      <div
+        key={s.id}
+        id={s.data?._style?.anchor}
+        className={cn("sec-wrap", i > 2 && !STICKY.has(s.type) && "cv-auto")}
+        {...styleProps(s.data?._style, url)}
+      >
         <Component data={s.data} ctx={{ ...ctx, prev: visible[i - 1]?.type }} tone={tone} />
       </div>
     );

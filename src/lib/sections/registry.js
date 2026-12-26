@@ -5,6 +5,7 @@ import { z } from "zod";
 import { GROUPS } from "../catalogue/groups.js";
 import { safeHref } from "../settings/schemas.js";
 import { STOCK } from "../stockImages.js";
+import { sectionStyleSchema } from "../style/schema.js";
 import { ICON_KEYS, ICON_OPTIONS } from "./icons.js";
 
 /**
@@ -767,6 +768,9 @@ export const HOME_LAYOUT = [
   "faq",
   "ctaBand",
 ];
+
+// Phase 4: every section may carry its own style (background, colours, spacing, width, text sizes).
+for (const def of Object.values(SECTIONS)) def.schema = def.schema.extend({ _style: sectionStyleSchema.optional() });
 
 /** Validate one section's data; unknown types are refused. */
 export function parseSection(type, data) {

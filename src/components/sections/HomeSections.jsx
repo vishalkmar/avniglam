@@ -361,7 +361,7 @@ export function CtaBand({ data, ctx }) {
     <section className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
         <Photo imageId={data.imageId} stock={data.stock} sizes="100vw" className="object-[50%_30%]" />
-        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(28_14_19/0.88),rgb(28_14_19/0.55)_60%,rgb(28_14_19/0.35))]" />
+        <span className="cta-overlay absolute inset-0 bg-[linear-gradient(90deg,rgb(28_14_19/0.88),rgb(28_14_19/0.55)_60%,rgb(28_14_19/0.35))]" />
       </div>
       <div className="container-site flex min-h-[460px] flex-col items-start justify-center gap-6 py-20 text-white md:min-h-[520px]">
         {data.eyebrow ? (

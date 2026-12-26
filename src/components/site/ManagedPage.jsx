@@ -2,7 +2,7 @@ import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { SectionRenderer } from "@/components/sections/SectionRenderer";
+import { PageStyle, SectionRenderer } from "@/components/sections/SectionRenderer";
 import { getPreviewPage, getPublishedPage } from "@/lib/pages";
 import { isPreview } from "@/lib/preview";
 import { normaliseSection } from "@/lib/sections/registry";
@@ -23,7 +23,9 @@ async function Live({ slug, fallbackLayout }) {
     return <SectionRenderer sections={sections} year={year} page={{ title: "Home", slug }} />;
   }
   return (
-    <SectionRenderer sections={page.sections} year={year} page={{ title: page.title, slug: page.slug }} />
+    <PageStyle style={page.style}>
+      <SectionRenderer sections={page.sections} year={year} page={{ title: page.title, slug: page.slug }} />
+    </PageStyle>
   );
 }
 
@@ -34,7 +36,9 @@ async function Preview({ slug, fallbackLayout }) {
   return (
     <>
       <PreviewBanner isDraft={page.isDraft} />
-      <SectionRenderer sections={page.sections} year={year} page={{ title: page.title, slug: page.slug }} />
+      <PageStyle style={page.style}>
+        <SectionRenderer sections={page.sections} year={year} page={{ title: page.title, slug: page.slug }} />
+      </PageStyle>
     </>
   );
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { contrastGrade, contrastRatio, readableOn } from "@/lib/style/contrast";
-import { styleAttrs, styleVars } from "@/lib/style/css";
-import { blockStyleSchema, elementStylesSchema, mergeStyles } from "@/lib/style/schema";
+import { styleAttrs, styleProps, styleVars } from "@/lib/style/css";
+import { blockStyleSchema, elementStylesSchema, mergeStyles, sectionStyleSchema } from "@/lib/style/schema";
 
 describe("style schema", () => {
   it("accepts a full section style and refuses free CSS, bad colours and unknown keys", () => {
@@ -11,7 +11,7 @@ describe("style schema", () => {
       text: { color: "#FFFFFF" },
       spacing: { top: "lg", bottom: "md" },
       width: "wide",
-      type: { title: { font: "display", size: "5xl", sizeMobile: "3xl", weight: 500, color: "#FFE0B0" } },
+      type: { title: { font: "display", desktop: 64, mobile: 36, weight: 500, color: "#FFE0B0" } },
       card: { radius: "lg", shadow: "md", imageRatio: "4:5", columns: { mobile: 1, desktop: 4 } },
       hide: { mobile: false },
     };
@@ -23,8 +23,8 @@ describe("style schema", () => {
   });
 
   it("element styles are keyed by safe slot paths", () => {
-    expect(elementStylesSchema.safeParse({ "slides.k3.title": { size: "4xl" } }).success).toBe(true);
-    expect(elementStylesSchema.safeParse({ "a b<script>": { size: "4xl" } }).success).toBe(false);
+    expect(elementStylesSchema.safeParse({ "slides.k3.title": { desktop: 40 } }).success).toBe(true);
+    expect(elementStylesSchema.safeParse({ "a b<script>": { desktop: 40 } }).success).toBe(false);
   });
 
   it("merges levels: later wins, undefined never erases, nested objects merge", () => {
@@ -37,13 +37,17 @@ describe("style schema", () => {
 describe("style to CSS variables", () => {
   it("writes only variables from scales, skips anything invalid", () => {
     const v = styleVars(
-      { background: { color: "#8C1846", gradient: { from: "#000000", to: "#ffffff", angle: 90 } }, spacing: { top: "lg" }, type: { title: { size: "5xl", weight: 600 } } },
+      { background: { color: "#8C1846", gradient: { from: "#000000", to: "#ffffff", angle: 90 } }, spacing: { top: "lg" }, type: { title: { desktop: 64, mobile: 36, weight: 600 }, body: { desktop: 18 } } },
       () => undefined,
     );
     expect(v["--sec-bg"]).toBe("#8C1846");
     expect(v["--sec-gradient"]).toBe("linear-gradient(90deg,#000000,#ffffff)");
     expect(v["--sec-pt"]).toMatch(/^clamp\(/);
-    expect(v["--title-weight"]).toBe("600");
+    // A section's title size overrides the theme's own heading variables inside the section.
+    expect(v["--fw-h2"]).toBe("600");
+    expect(v["--fs-h2"]).toMatch(/^clamp\(2\.25rem, .*, 4rem\)$/);
+    expect(v["--fs-display"]).toBe(v["--fs-h2"]);
+    expect(v["--fs-body"]).toBe("1.125rem");
     expect(styleVars({ background: { color: "javascript:alert(1)" }, spacing: { top: "huge" } })).toEqual({});
   });
 
@@ -60,6 +64,31 @@ describe("style to CSS variables", () => {
       "data-card-hover": "zoom",
       "data-align": "center",
     });
+    expect(styleAttrs({ background: { imageId: "c1", overlay: { color: "#000000", opacity: 40 } }, text: { color: "#ffffff" }, spacing: { top: "sm" }, width: "wide" })).toEqual({
+      "data-bg": "photo",
+      "data-overlay": "",
+      "data-ink": "",
+      "data-pt": "",
+      "data-width": "wide",
+    });
+    expect(styleProps(undefined)).toEqual({});
+  });
+});
+
+describe("section style", () => {
+  it("takes an anchor of safe words only", () => {
+    expect(sectionStyleSchema.safeParse({ anchor: "our-story" }).success).toBe(true);
+    expect(sectionStyleSchema.safeParse({ anchor: "Our Story!" }).success).toBe(false);
+    expect(sectionStyleSchema.safeParse({ anchor: "x\"><script>" }).success).toBe(false);
+  });
+
+  it("every section type accepts a style and still refuses unknown keys", async () => {
+    const { parseSection, SECTIONS } = await import("@/lib/sections/registry");
+    for (const [type, def] of Object.entries(SECTIONS)) {
+      const ok = parseSection(type, { ...def.defaults, _style: { background: { color: "#000000" }, text: { color: "#FFFFFF" } } });
+      expect(ok.success, type).toBe(true);
+      expect(parseSection(type, { ...def.defaults, _style: { css: "x" } }).success, type).toBe(false);
+    }
   });
 });
 
@@ -71,5 +100,14 @@ describe("contrast", () => {
     expect(contrastGrade("#eeeeee", "#ffffff")).toBe("fail");
     expect(readableOn("#8C1846")).toBe("#ffffff");
     expect(readableOn("#FDEADF")).toBe("#1a1014");
+  });
+});
+
+describe("page style in the page draft", () => {
+  it("accepts a page background and text colours; refuses anything else", async () => {
+    const { pageDraftSchema } = await import("@/lib/validation/pages");
+    const base = { title: "Home", seo: { title: "", description: "", noindex: false }, sections: [] };
+    expect(pageDraftSchema.safeParse({ ...base, style: { background: { color: "#FDEADF" }, text: { color: "#2B1822" } } }).success).toBe(true);
+    expect(pageDraftSchema.safeParse({ ...base, style: { background: { color: "url(x)" } } }).success).toBe(false);
   });
 });

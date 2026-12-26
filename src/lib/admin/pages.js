@@ -21,6 +21,7 @@ export async function loadPageForEditor(id) {
       description: page.seo?.description ?? "",
       noindex: Boolean(page.seo?.noindex),
     },
+    ...(page.style ? { style: page.style } : {}),
     sections: page.sections.map((s) => ({
       id: s.id,
       type: s.type,
@@ -31,12 +32,14 @@ export async function loadPageForEditor(id) {
   return { page, live, draft: page.draftData ?? null };
 }
 
-/** Every image referenced by the sections must exist and have alt text (Phase 7 todo 11). */
-export async function assertSectionMedia(sections) {
+/** Every image referenced by the sections (and the page background) must exist and have alt text. */
+export async function assertSectionMedia(sections, pageStyle) {
+  if (pageStyle?.background?.imageId) await assertUsableMedia(pageStyle.background.imageId, "image");
   for (const s of sections) {
     for (const key of ["imageId"]) {
       if (s.data?.[key]) await assertUsableMedia(s.data[key], "image");
     }
+    if (s.data?._style?.background?.imageId) await assertUsableMedia(s.data._style.background.imageId, "image");
     // Downloads section: every file must be a live PDF.
     for (const item of s.type === "downloads" ? (s.data?.items ?? []) : []) {
       if (item.mediaId) await assertUsableMedia(item.mediaId, "pdf");

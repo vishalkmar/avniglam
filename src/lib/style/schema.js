@@ -28,10 +28,13 @@ export const FONT_ROLES = ["display", "body", "script", "accent"];
 const step = (list) => z.enum(list);
 const mediaId = z.string().regex(/^c[a-z0-9]{20,32}$/, "Choose a photo from the library.");
 
+const px = (min, max) => z.number().int().min(min).max(max);
+
+/** One text role. Sizes in px: `desktop` and optional `mobile` (the size grows smoothly in between). */
 export const textStyleSchema = z.strictObject({
   font: step(FONT_ROLES).optional(),
-  size: step(FONT_SIZES).optional(),
-  sizeMobile: step(FONT_SIZES).optional(),
+  desktop: px(10, 120).optional(),
+  mobile: px(10, 120).optional(),
   weight: z.union(WEIGHTS.map((w) => z.literal(w))).optional(),
   lineHeight: step(LINE_HEIGHTS).optional(),
   tracking: step(TRACKING).optional(),
@@ -80,6 +83,16 @@ export const blockStyleSchema = z.strictObject({
   type: z.strictObject({ title: textStyleSchema.optional(), body: textStyleSchema.optional(), eyebrow: textStyleSchema.optional() }).optional(),
   card: cardStyleSchema.optional(),
   hide: z.strictObject({ mobile: z.boolean().optional(), desktop: z.boolean().optional() }).optional(),
+  height: z.enum(["auto", "short", "medium", "tall", "screen"]).optional(),
+});
+
+/** A section's style: the block style plus an anchor id for menu links (/about#team). */
+export const sectionStyleSchema = blockStyleSchema.extend({
+  anchor: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+){0,5}$/, "Use lowercase words joined by hyphens, like our-team.")
+    .optional(),
 });
 
 /** Element overrides inside a section, keyed by slot path ("slides.k3f9.title"). */
