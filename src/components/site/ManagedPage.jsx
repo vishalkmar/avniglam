@@ -7,6 +7,7 @@ import { getPreviewPage, getPublishedPage } from "@/lib/pages";
 import { isPreview } from "@/lib/preview";
 import { normaliseSection } from "@/lib/sections/registry";
 import { currentYear } from "@/lib/site-chrome";
+import { getMedia } from "@/lib/site-data";
 
 import { PreviewBanner } from "./PreviewBanner";
 
@@ -63,10 +64,12 @@ export async function ManagedPage({ slug, fallbackLayout = null }) {
 export async function managedMetadata(slug, canonical) {
   const page = await getPublishedPage(slug);
   const seo = page?.seo ?? {};
+  const share = seo.ogImageId ? await getMedia(seo.ogImageId) : null;
   return {
     ...(seo.title ? { title: { absolute: seo.title } } : {}),
     ...(seo.description ? { description: seo.description } : {}),
     alternates: { canonical },
     ...(seo.noindex ? { robots: { index: false } } : {}),
+    ...(share ? { openGraph: { images: [share.url] } } : {}),
   };
 }

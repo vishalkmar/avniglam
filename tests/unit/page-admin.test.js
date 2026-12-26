@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { createSession } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { parseSection, SECTIONS } from "@/lib/sections/registry";
+import { pageCreateSchema, pageSlugSchema } from "@/lib/validation/pageAdmin";
+
+import { makeUser } from "../helpers.js";
+
+/** Phase 10: create, copy, rename (with redirect), unpublish, delete and restore pages; new section types. */
+
+const cookieJar = { access: "" };
+vi.mock("next/headers", async (orig) => ({
+  ...(await orig()),
+  cookies: async () => ({ get: (name) => (name.endsWith("gi_at") ? { value: cookieJar.access } : undefined) }),
+}));
+async function as(role) {
+  const { user } = await makeUser({ role });
+  await db.adminUser.update({ where: { id: user.id }, data: { mfaSetupAt: new Date() } });
+  cookieJar.access = (await createSession(user)).accessToken;
+}
+const ORIGIN = "http://localhost:3000";
+const req = (method, body) => new Request(`${ORIGIN}/api/admin/pages`, { method, headers: { "content-type": "application/json", origin: ORIGIN }, body: body ? JSON.stringify(body) : undefined });
+const ctx = (id) => ({ params: Promise.resolve({ id }) });
+const stamp = Date.now().toString(36);
+
+describe("page addresses", () => {
+  it("lowercase words only; fixed site addresses are refused", () => {
+    expect(pageSlugSchema.safeParse("bridal-offers").success).toBe(true);
+    expect(pageSlugSchema.safeParse("legal-refunds").success).toBe(true);
+    for (const bad of ["services", "contact", "admin", "home", "Bridal Offers", "a/b", "../x", ""]) expect(pageSlugSchema.safeParse(bad).success, bad).toBe(false);
+    expect(pageCreateSchema.safeParse({ title: "<b>x</b>", slug: "x" }).success).toBe(false);
+  });
+});
+
+describe("pages API", () => {
+  it("creates a blank page unpublished, copies a page, renames with a redirect, unpublishes, deletes and restores", async () => {
+    await as("SUPER_ADMIN");
+    const list = await import("@/app/api/admin/pages/route");
+    const one = await import("@/app/api/admin/pages/[id]/route");
+
+    const created = await list.POST(req("POST", { title: "Bridal offers", slug: `offers-${stamp}`, addToMenu: true }));
+    expect(created.status).toBe(201);
+    const { id } = await created.json();
+    const page = await db.page.findUnique({ where: { id }, include: { sections: true } });
+    expect(page.status).toBe("DRAFT");
+    expect(page.sections.map((s) => s.type).sort()).toEqual(["pageHero", "richText"]);
+    const menu = await db.menuItem.findFirst({ where: { href: `/offers-${stamp}` } });
+    expect(menu).toMatchObject({ location: "HEADER", isVisible: false });
+
+    expect((await list.POST(req("POST", { title: "Again", slug: `offers-${stamp}` }))).status).toBe(400);
+
+    const copy = await (await list.POST(req("POST", { title: "Copy", slug: `copy-${stamp}`, from: id }))).json();
+    expect((await db.section.count({ where: { pageId: copy.id } }))).toBe(page.sections.length);
+
+    const renamed = await one.PATCH(req("PATCH", { slug: `bridal-${stamp}` }), ctx(id));
+    expect(renamed.status).toBe(200);
+    expect(await db.redirect.findUnique({ where: { fromPath: `/offers-${stamp}` } })).toMatchObject({ toPath: `/bridal-${stamp}` });
+    expect((await db.menuItem.findUnique({ where: { id: menu.id } })).href).toBe(`/bridal-${stamp}`);
+    expect((await one.PATCH(req("PATCH", { slug: "legal-x" }), ctx(id))).status).toBe(400);
+
+    await db.page.update({ where: { id }, data: { status: "PUBLISHED" } });
+    expect((await one.PATCH(req("PATCH", { unpublish: true }), ctx(id))).status).toBe(200);
+    expect((await db.page.findUnique({ where: { id } })).status).toBe("DRAFT");
+
+    expect((await one.DELETE(req("DELETE"), ctx(id))).status).toBe(200);
+    const gone = await db.page.findUnique({ where: { id } });
+    expect(gone.deletedAt).not.toBeNull();
+    expect(gone.slug).not.toBe(`bridal-${stamp}`);
+
+    const trash = await import("@/app/api/admin/trash/route");
+    const restored = await trash.POST(new Request(`${ORIGIN}/api/admin/trash`, { method: "POST", headers: { "content-type": "application/json", origin: ORIGIN }, body: JSON.stringify({ type: "page", id }) }));
+    expect(restored.status).toBe(200);
+    expect(await db.page.findUnique({ where: { id } })).toMatchObject({ deletedAt: null, slug: `bridal-${stamp}`, status: "DRAFT" });
+  });
+
+  it("the home page can be neither renamed, unpublished nor deleted; an editor cannot delete without rights", async () => {
+    await as("SUPER_ADMIN");
+    const one = await import("@/app/api/admin/pages/[id]/route");
+    const home = await db.page.upsert({ where: { slug: "home" }, update: {}, create: { slug: "home", title: "Home", status: "PUBLISHED" } });
+    expect((await one.PATCH(req("PATCH", { slug: "start" }), ctx(home.id))).status).toBe(400);
+    expect((await one.PATCH(req("PATCH", { unpublish: true }), ctx(home.id))).status).toBe(400);
+    expect((await one.DELETE(req("DELETE"), ctx(home.id))).status).toBe(400);
+    await as("VIEWER");
+    const list = await import("@/app/api/admin/pages/route");
+    expect((await list.POST(req("POST", { title: "Nope", slug: `nope-${stamp}` }))).status).toBe(403);
+  });
+});
+
+describe("building block sections", () => {
+  it("defaults are valid; video links are YouTube or Vimeo only; team starts empty (no invented people)", () => {
+    for (const t of ["featureGrid", "video", "team", "priceList", "banner", "spacer", "divider", "quote", "mapBlock", "contactStrip"])
+      expect(parseSection(t, SECTIONS[t].defaults).success, t).toBe(true);
+    expect(parseSection("video", { ...SECTIONS.video.defaults, url: "https://www.youtube.com/watch?v=abc123DEF" }).success).toBe(true);
+    expect(parseSection("video", { ...SECTIONS.video.defaults, url: "https://evil.example/x.mp4" }).success).toBe(false);
+    expect(SECTIONS.team.defaults.items).toEqual([]);
+    expect(parseSection("banner", { ...SECTIONS.banner.defaults, cta: { text: "x", href: "javascript:alert(1)" } }).success).toBe(false);
+  });
+
+  it("rich text takes an optional library photo, placed right by default; old rows without it still parse", () => {
+    const old = parseSection("richText", { eyebrow: "", title: "", html: "<p>x</p>" });
+    expect(old.success).toBe(true);
+    expect(old.data.imagePlace).toBe("right");
+    expect(old.data.imageId).toBe(null);
+    expect(parseSection("richText", { ...SECTIONS.richText.defaults, imagePlace: "middle" }).success).toBe(false);
+    expect(parseSection("richText", { ...SECTIONS.richText.defaults, imageId: "not-an-id" }).success).toBe(false);
+  });
+
+  it("video links become privacy-friendly embeds", async () => {
+    const { videoSource } = await import("@/components/sections/LiteVideo");
+    expect(videoSource("https://youtu.be/abc123DEF").embed).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/abc123DEF/);
+    expect(videoSource("https://vimeo.com/123456").embed).toMatch(/^https:\/\/player\.vimeo\.com\/video\/123456/);
+    expect(videoSource("https://example.com/x")).toBeNull();
+  });
+});

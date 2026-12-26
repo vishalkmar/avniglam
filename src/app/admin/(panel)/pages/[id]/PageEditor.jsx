@@ -3,6 +3,7 @@
 import { Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { MediaPicker } from "@/components/admin/media/MediaPicker";
 import { RevisionHistory } from "@/components/admin/RevisionHistory";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { SortableList } from "@/components/admin/SortableList";
@@ -14,10 +15,12 @@ import { useToast } from "@/components/ui/Feedback";
 import { Checkbox, Field, Input, Textarea } from "@/components/ui/Field";
 import { Alert, Skeleton } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
+import { loadMedia } from "@/lib/client/mediaLookup";
 import { pagePublicPath } from "@/lib/pagePath";
 import { normaliseSection, SECTIONS } from "@/lib/sections/registry";
 import { cn } from "@/lib/utils";
 
+import { PageSettings } from "./PageSettings";
 import { SectionDrawer } from "./SectionDrawer";
 
 let seq = 0;
@@ -25,6 +28,32 @@ const key = () => `s${Date.now().toString(36)}${(seq++).toString(36)}`;
 const withKeys = (content) => ({ ...content, sections: content.sections.map((s) => ({ ...s, key: key() })) });
 const strip = (content) => ({ ...content, sections: content.sections.map(({ key: _k, ...s }) => s) });
 const publicPath = pagePublicPath;
+
+/** The photo shown when the page is shared (part of the page SEO, published with it). */
+function ShareImage({ value, onChange, disabled }) {
+  const [asset, setAsset] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (value) loadMedia(value).then((a) => live && setAsset(a));
+    return () => {
+      live = false;
+    };
+  }, [value]);
+  return (
+    <fieldset disabled={disabled} className="md:col-span-2">
+      <MediaPicker
+        label="Photo when the page is shared (WhatsApp, Facebook)"
+        hint="Optional. Without one, the site's default share photo is used."
+        folder="pages"
+        value={value ? asset : null}
+        onChange={(a) => {
+          setAsset(a);
+          onChange(a?.id ?? null);
+        }}
+      />
+    </fieldset>
+  );
+}
 
 function summary(s) {
   const d = s.data ?? {};
@@ -255,6 +284,8 @@ export function PageEditor({ pageId, perms }) {
         </fieldset>
       </details>
 
+      <PageSettings page={page} perms={perms} onChanged={(p) => setPage((old) => ({ ...old, slug: p.slug, status: p.status }))} />
+
       <section className="grid gap-4 surface-card p-5 md:grid-cols-2">
         <h2 className="text-h4 text-primary md:col-span-2">Page details and search engines</h2>
         <fieldset disabled={!canEdit} className="contents">
@@ -293,6 +324,7 @@ export function PageEditor({ pageId, perms }) {
             onChange={(e) => setContent((c) => ({ ...c, seo: { ...c.seo, noindex: e.target.checked } }))}
           />
         </fieldset>
+        <ShareImage value={content.seo.ogImageId ?? null} disabled={!canEdit} onChange={(ogImageId) => setContent((c) => ({ ...c, seo: { ...c.seo, ogImageId } }))} />
       </section>
 
       {canEdit ? (

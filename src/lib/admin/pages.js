@@ -20,6 +20,7 @@ export async function loadPageForEditor(id) {
       title: page.seo?.title ?? "",
       description: page.seo?.description ?? "",
       noindex: Boolean(page.seo?.noindex),
+      ogImageId: page.seo?.ogImageId ?? null,
     },
     ...(page.style ? { style: page.style } : {}),
     sections: page.sections.map((s) => ({
@@ -35,11 +36,16 @@ export async function loadPageForEditor(id) {
 /** Every image referenced by the sections (and the page background) must exist and have alt text. */
 export async function assertSectionMedia(sections, pageStyle) {
   if (pageStyle?.background?.imageId) await assertUsableMedia(pageStyle.background.imageId, "image");
+  // (the share photo is checked by the caller with the SEO fields)
   for (const s of sections) {
     for (const key of ["imageId"]) {
       if (s.data?.[key]) await assertUsableMedia(s.data[key], "image");
     }
     if (s.data?._style?.background?.imageId) await assertUsableMedia(s.data._style.background.imageId, "image");
+    // Photos inside cards and people (feature grid, team, ...).
+    for (const item of Array.isArray(s.data?.items) ? s.data.items : []) {
+      if (item?.imageId) await assertUsableMedia(item.imageId, "image");
+    }
     // Downloads section: every file must be a live PDF.
     for (const item of s.type === "downloads" ? (s.data?.items ?? []) : []) {
       if (item.mediaId) await assertUsableMedia(item.mediaId, "pdf");

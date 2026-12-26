@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { managedMetadata, ManagedPage } from "@/components/site/ManagedPage";
-import { isNestedPageSlug, PAGE_SLUG, publishedPageSlugs } from "@/lib/pages";
+import { findRedirect } from "@/lib/catalogue/data";
+import { getPublishedPage, isNestedPageSlug, PAGE_SLUG, publishedPageSlugs } from "@/lib/pages";
 
 /**
  * Admin-managed pages: /about and any page added later
@@ -27,5 +28,10 @@ export async function generateMetadata({ params }) {
 export default async function CompanyPage({ params }) {
   const { page } = await params;
   if (!PAGE_SLUG.test(page) || page === "home" || isNestedPageSlug(page)) notFound();
+  // A page whose address changed sends visitors to the new one (Admin > Pages keeps a redirect).
+  if (!(await getPublishedPage(page))) {
+    const to = await findRedirect(`/${page}`);
+    if (to) permanentRedirect(to);
+  }
   return <ManagedPage slug={page} />;
 }

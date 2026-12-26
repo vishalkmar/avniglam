@@ -43,7 +43,7 @@ export const TRASH_TYPES = {
     model: "page",
     label: (r) => r.title,
     select: { id: true, title: true, slug: true, deletedAt: true },
-    tags: [],
+    tags: [TAGS.pages],
   },
   media: {
     resource: "media",

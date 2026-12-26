@@ -1,85 +1,62 @@
-import { ChevronRight, FileText } from "lucide-react";
-import Link from "next/link";
+import { FileText } from "lucide-react";
 import { Suspense } from "react";
 
 import { EmptyState, PageHeader } from "@/components/admin/EmptyState";
-import { Badge } from "@/components/ui/Card";
-import { IconBox, Skeleton } from "@/components/ui/Static";
+import { Skeleton } from "@/components/ui/Static";
 import { requirePermissionPage } from "@/lib/auth/guard";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { pagePublicPath } from "@/lib/pagePath";
 
+import { PagesList } from "./PagesList";
+
 export const metadata = { title: "Pages" };
 
-const when = (d) =>
-  d
-    ? new Intl.DateTimeFormat("en-IN", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Asia/Kolkata",
-      }).format(d)
-    : "Never";
+/** First library photo used in a page's sections, for its card. */
+function firstImageId(sections) {
+  let found = null;
+  const walk = (v) => {
+    if (found || !v || typeof v !== "object") return;
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (typeof v.imageId === "string") found = v.imageId;
+    Object.values(v).forEach(walk);
+  };
+  sections.forEach((s) => walk(s.data));
+  return found;
+}
 
 async function List() {
-  await requirePermissionPage("read", "pages", "/admin/pages");
-  const pages = await db.page.findMany({
+  const user = await requirePermissionPage("read", "pages", "/admin/pages");
+  const rows = await db.page.findMany({
     where: { deletedAt: null },
-    orderBy: { slug: "asc" },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      status: true,
-      publishedAt: true,
-      draftAt: true,
-      _count: { select: { sections: true } },
-    },
+    orderBy: [{ slug: "asc" }],
+    select: { id: true, slug: true, title: true, status: true, publishedAt: true, draftAt: true, sections: { orderBy: { order: "asc" }, select: { data: true } } },
   });
-  if (!pages.length)
-    return (
-      <EmptyState
-        icon={FileText}
-        title="No pages yet"
-        text="Run the database seed to create the home page."
-      />
-    );
-  return (
-    <ul className="flex flex-col gap-3">
-      {pages.map((p) => (
-        <li key={p.id}>
-          <Link
-            href={`/admin/pages/${p.id}`}
-            className="lift flex items-center gap-4 surface-card p-4 transition-colors "
-          >
-            <IconBox icon={FileText} />
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-                {p.title}
-                <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>
-                  {p.status === "PUBLISHED" ? "Published" : "Not published"}
-                </Badge>
-                {p.draftAt ? <Badge tone="accent">Unpublished changes</Badge> : null}
-              </p>
-              <p className="text-sm text-muted">
-                <span className="font-data">{pagePublicPath(p.slug)}</span> · {p._count.sections} sections ·
-                published {when(p.publishedAt)}
-              </p>
-            </div>
-            <ChevronRight aria-hidden="true" className="size-5 text-muted" />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  if (!rows.length) return <EmptyState icon={FileText} title="No pages yet" text="Run the database seed to create the home page." />;
+  const thumbIds = rows.map((p) => firstImageId(p.sections));
+  const media = await db.mediaAsset.findMany({ where: { id: { in: thumbIds.filter(Boolean) }, deletedAt: null }, select: { id: true, url: true } });
+  const url = new Map(media.map((m) => [m.id, m.url.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_fill,w_480,h_270/")]));
+  const pages = rows
+    .map((p, i) => ({
+      id: p.id,
+      title: p.title,
+      status: p.status,
+      publishedAt: p.publishedAt,
+      draftAt: p.draftAt,
+      path: pagePublicPath(p.slug),
+      sections: p.sections.length,
+      legal: p.slug.startsWith("legal-"),
+      thumb: url.get(thumbIds[i]) ?? null,
+      home: p.slug === "home",
+    }))
+    .sort((a, b) => Number(b.home) - Number(a.home) || a.title.localeCompare(b.title));
+  return <PagesList pages={pages} canCreate={can(user, "create", "pages")} />;
 }
 
 export default function PagesIndex() {
   return (
     <>
-      <PageHeader
-        title="Pages"
-        description="Website pages built from sections. Open a page to change its text, photos and sections."
-      />
+      <PageHeader title="Pages" description="Website pages built from sections. Open a page to change its text, photos and sections, or create a new one." />
       <Suspense fallback={<Skeleton className="h-40" />}>
         <List />
       </Suspense>

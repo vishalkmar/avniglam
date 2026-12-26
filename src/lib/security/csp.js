@@ -13,8 +13,8 @@
 const THIRD_PARTY = {
   script: ["https://challenges.cloudflare.com", "https://www.googletagmanager.com", "https://www.clarity.ms"],
   connect: ["https://challenges.cloudflare.com", "https://www.google-analytics.com", "https://*.google-analytics.com", "https://*.clarity.ms", "https://api.cloudinary.com"],
-  img: ["https://res.cloudinary.com", "https://www.google-analytics.com", "https://*.clarity.ms"],
-  frame: ["https://challenges.cloudflare.com", "https://www.google.com"],
+  img: ["https://res.cloudinary.com", "https://i.ytimg.com", "https://www.google-analytics.com", "https://*.clarity.ms"],
+  frame: ["https://challenges.cloudflare.com", "https://www.google.com", "https://www.youtube-nocookie.com", "https://player.vimeo.com"],
 };
 
 const join = (directives) =>

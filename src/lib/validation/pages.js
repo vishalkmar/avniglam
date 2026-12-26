@@ -19,6 +19,7 @@ export const pageSeoSchema = z.strictObject({
   title: noTags(70),
   description: noTags(170),
   noindex: z.boolean().default(false),
+  ogImageId: z.string().regex(/^c[a-z0-9]{20,32}$/).nullable().default(null), // photo shown when the page is shared
 });
 
 const sectionInput = z.strictObject({

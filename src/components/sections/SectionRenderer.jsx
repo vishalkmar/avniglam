@@ -5,6 +5,7 @@ import { styleProps } from "@/lib/style/css";
 import { cn } from "@/lib/utils";
 
 import { BridalJourney, GroupShowcaseSection, Offers, ServiceStories } from "./BridalSections";
+import { BannerStrip, ContactStrip, Divider, FeatureGrid, MapBlock, PriceList, QuoteSection, Spacer, TeamSection, VideoSection } from "./ExtraSections";
 import {
   CategoryGridSection,
   CtaBand,
@@ -41,10 +42,20 @@ const COMPONENTS = {
   valuesGrid: ValuesGrid,
   philosophy: Philosophy,
   richText: RichText,
+  featureGrid: FeatureGrid,
+  video: VideoSection,
+  team: TeamSection,
+  priceList: PriceList,
+  banner: BannerStrip,
+  spacer: Spacer,
+  divider: Divider,
+  quote: QuoteSection,
+  mapBlock: MapBlock,
+  contactStrip: ContactStrip,
 };
 
 /** Sections that draw their own background; the rest alternate ivory / blush down the page. */
-const SELF_TONED = new Set(["heroCarousel", "serviceStories", "offers", "bridalJourney", "pageHero", "howItWorks", "featuredPackages", "ctaBand", "philosophy"]);
+const SELF_TONED = new Set(["banner", "spacer", "divider", "heroCarousel", "serviceStories", "offers", "bridalJourney", "pageHero", "howItWorks", "featuredPackages", "ctaBand", "philosophy"]);
 
 /** Sticky scenes must stay laid out, or the scroll animation has nothing to follow. */
 const STICKY = new Set(["bridalJourney", "featuredPackages"]);

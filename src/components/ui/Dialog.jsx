@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 function useNativeDialog(open, onClose) {
   const ref = useRef(null);
   const returnFocus = useRef(null);
+  const quietClose = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -24,12 +25,28 @@ function useNativeDialog(open, onClose) {
     } else if (!open && dialog.open) {
       dialog.close();
     }
+    // When the screen is hidden or left (Next keeps old routes hidden), a modal left open would keep the
+    // whole page inert, so close it; it opens again if the screen comes back with open still true.
+    // The close is "quiet": it must not call onClose (the owner still wants it open).
+    return () => {
+      if (dialog.open) {
+        quietClose.current = true;
+        dialog.close();
+        document.documentElement.style.overflow = "";
+      }
+    };
   }, [open]);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     const handleClose = () => {
+      if (quietClose.current) {
+        quietClose.current = false;
+        // Reopened straight away (dev double effects): nothing to do. Really closed: give focus back.
+        if (!dialog.open && returnFocus.current instanceof HTMLElement) returnFocus.current.focus();
+        return;
+      }
       document.documentElement.style.overflow = "";
       if (returnFocus.current instanceof HTMLElement) returnFocus.current.focus();
       onClose?.();

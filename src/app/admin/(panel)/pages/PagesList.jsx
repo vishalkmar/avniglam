@@ -1,0 +1,79 @@
+"use client";
+
+import { ChevronRight, FileText, Plus, Scale } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Card";
+
+import { NewPageDialog } from "./NewPageDialog";
+
+const when = (d) => (d ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(d)) : "never");
+
+function PageCard({ p }) {
+  return (
+    <Link href={`/admin/pages/${p.id}`} className="lift group flex h-full flex-col overflow-hidden surface-card">
+      <span className="relative block aspect-[16/9] bg-surface">
+        {p.thumb ? (
+          // eslint-disable-next-line @next/next/no-img-element -- small library thumbnail (Cloudinary URL)
+          <img src={p.thumb} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+        ) : (
+          <span className="absolute inset-0 flex items-center justify-center text-muted">
+            {p.legal ? <Scale aria-hidden="true" className="size-8" strokeWidth={1.2} /> : <FileText aria-hidden="true" className="size-8" strokeWidth={1.2} />}
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col gap-2 p-4">
+        <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+          {p.title}
+          <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>{p.status === "PUBLISHED" ? "Published" : "Not published"}</Badge>
+          {p.draftAt ? <Badge tone="accent">Unpublished changes</Badge> : null}
+        </span>
+        <span className="text-sm text-muted">
+          <span className="font-data">{p.path}</span> · {p.sections} sections
+        </span>
+        <span className="mt-auto flex items-center justify-between text-[0.8125rem] text-muted">
+          Published {when(p.publishedAt)}
+          <ChevronRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** Admin > Pages: page cards in two groups and a New page button. */
+export function PagesList({ pages, canCreate }) {
+  const [open, setOpen] = useState(false);
+  const main = pages.filter((p) => !p.legal);
+  const legal = pages.filter((p) => p.legal);
+  return (
+    <div className="flex flex-col gap-8">
+      {canCreate ? (
+        <div>
+          <Button onClick={() => setOpen(true)}>
+            <Plus aria-hidden="true" /> New page
+          </Button>
+        </div>
+      ) : null}
+      {[
+        ["Website pages", main],
+        ["Legal pages", legal],
+      ].map(([label, list]) =>
+        list.length ? (
+          <section key={label} className="flex flex-col gap-3">
+            <h2 className="text-h4 text-primary">{label}</h2>
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <PageCard p={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null,
+      )}
+      {open ? <NewPageDialog open={open} onClose={() => setOpen(false)} pages={pages} /> : null}
+    </div>
+  );
+}

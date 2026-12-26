@@ -85,16 +85,26 @@ export async function getPreviewPage(slug) {
   };
 }
 
-/** Pages served under their own folder (/legal/privacy is the page "legal-privacy"), never at /<slug>. */
-export const isNestedPageSlug = (slug) => slug.startsWith("legal-");
-
-/** URL-safe page slug: lowercase words joined by single hyphens (also guards the [page] route). */
-export const PAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+){0,6}$/;
+export { isNestedPageSlug, PAGE_SLUG } from "./pages-shared.js";
+import { isNestedPageSlug, PAGE_SLUG } from "./pages-shared.js";
 
 /**
  * Slugs of the published company pages served by the [page] route (home has its own route).
  * Build-time only; at least one slug is always returned because Cache Components requires it.
  */
+/** Published legal pages ("privacy" for legal-privacy), for /legal/<name>. At least one is returned. */
+export async function publishedLegalSlugs() {
+  const fallback = ["privacy", "terms", "cancellation", "cookies"];
+  if (noDatabase()) return fallback;
+  try {
+    const rows = await db.page.findMany({ where: { status: "PUBLISHED", deletedAt: null, slug: { startsWith: "legal-" } }, select: { slug: true } });
+    const slugs = rows.map((r) => r.slug.slice(6)).filter((s) => PAGE_SLUG.test(s));
+    return slugs.length ? slugs : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function publishedPageSlugs() {
   if (noDatabase()) return starterPageSlugs().filter((s) => !isNestedPageSlug(s));
   try {

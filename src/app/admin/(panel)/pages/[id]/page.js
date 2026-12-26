@@ -26,7 +26,7 @@ async function Content({ params }) {
       <PageHeader title={page.title} description={`Address: ${pagePublicPath(page.slug)}`} />
       <PageEditor
         pageId={id}
-        perms={{ update: can(user, "update", "pages"), publish: can(user, "publish", "pages") }}
+        perms={{ update: can(user, "update", "pages"), publish: can(user, "publish", "pages"), create: can(user, "create", "pages"), delete: can(user, "delete", "pages") }}
       />
     </>
   );

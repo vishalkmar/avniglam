@@ -739,12 +739,224 @@ export const SECTIONS = {
   richText: {
     label: "Rich text",
     description: "Formatted text for policies and long pages.",
-    schema: z.strictObject({ eyebrow: t(80), title: t(160), html: z.string().max(60_000) }),
-    defaults: { eyebrow: "", title: "", html: "" },
+    schema: z.strictObject({
+      eyebrow: t(80),
+      title: t(160),
+      html: z.string().max(60_000),
+      imageId: mediaId,
+      imagePlace: z.enum(["top", "left", "right"]).default("right"),
+    }),
+    defaults: { eyebrow: "", title: "", html: "", imageId: null, imagePlace: "right" },
     fields: [
       { name: "eyebrow", label: "Eyebrow" },
       { name: "title", label: "Title", wide: true },
       { name: "html", label: "Text", type: "richtext" },
+      { name: "imageId", label: "Photo (optional)", type: "media", folder: "pages", hint: "Shown beside or above the text." },
+      {
+        name: "imagePlace",
+        label: "Photo place",
+        type: "select",
+        options: [
+          { value: "right", label: "Right of the text" },
+          { value: "left", label: "Left of the text" },
+          { value: "top", label: "Above the text" },
+        ],
+      },
+    ],
+  },
+
+  /* ================================================================ BUILDING BLOCKS (phase 10) */
+  featureGrid: {
+    label: "Photo and text grid",
+    description: "Cards with a photo, a title, a short text and an optional link, in two to four columns.",
+    schema: z.strictObject({
+      ...heading,
+      columns: z.number().int().min(2).max(4),
+      items: z.array(z.strictObject({ imageId: mediaId, title: req(80, "Enter a title."), text: t(300), href: safeHref })).max(12),
+    }),
+    defaults: {
+      eyebrow: "At your home",
+      title: "Care for *every occasion*",
+      intro: "",
+      columns: 3,
+      items: [
+        { imageId: null, title: "Bridal looks", text: "Makeup, hair and draping on the day, in your own room.", href: "/services/bridal-packages" },
+        { imageId: null, title: "Facials and skin", text: "Gold, Korean and hydrating facials with sealed products.", href: "/services/facial" },
+        { imageId: null, title: "Hands and feet", text: "Manicures, pedicures and nail art with sterilised tools.", href: "/services/manicure" },
+      ],
+    },
+    fields: [
+      ...headingFields,
+      { name: "columns", label: "Columns on desktop (2 to 4)", type: "number" },
+      {
+        name: "items",
+        label: "Cards",
+        type: "repeater",
+        itemLabel: "card",
+        max: 12,
+        fields: [
+          { name: "imageId", label: "Photo", type: "media", folder: "pages" },
+          { name: "title", label: "Title" },
+          { name: "text", label: "Text", type: "textarea", rows: 2 },
+          { name: "href", label: "Link (optional)" },
+        ],
+      },
+    ],
+  },
+
+  video: {
+    label: "Video",
+    description: "A YouTube or Vimeo video. It loads only when the visitor presses play.",
+    schema: z.strictObject({
+      ...heading,
+      url: z
+        .string()
+        .trim()
+        .max(200)
+        .refine((v) => v === "" || /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|vimeo\.com\/)[\w-]+/.test(v), "Paste a YouTube or Vimeo link."),
+      imageId: mediaId,
+    }),
+    defaults: { eyebrow: "", title: "", intro: "", url: "", imageId: null },
+    fields: [...headingFields, { name: "url", label: "Video link", hint: "e.g. https://www.youtube.com/watch?v=..." }, { name: "imageId", label: "Cover photo (optional)", type: "media", folder: "pages" }],
+  },
+
+  team: {
+    label: "Team",
+    description: "Photos and names of your beauticians. Add real people only, with their permission.",
+    schema: z.strictObject({
+      ...heading,
+      items: z.array(z.strictObject({ imageId: mediaId, name: req(60, "Enter a name."), role: t(60), text: t(240) })).max(12),
+    }),
+    defaults: { eyebrow: "Our team", title: "The people who *come to you*", intro: "", items: [] },
+    fields: [
+      ...headingFields,
+      {
+        name: "items",
+        label: "People",
+        type: "repeater",
+        itemLabel: "person",
+        max: 12,
+        fields: [
+          { name: "imageId", label: "Photo", type: "media", folder: "pages" },
+          { name: "name", label: "Name" },
+          { name: "role", label: "Role, e.g. Bridal makeup artist" },
+          { name: "text", label: "Short note", type: "textarea", rows: 2 },
+        ],
+      },
+    ],
+  },
+
+  priceList: {
+    label: "Price list",
+    description: "A simple menu of services and starting prices, in groups.",
+    schema: z.strictObject({
+      ...heading,
+      groups: z
+        .array(z.strictObject({ title: req(60, "Enter a group name."), items: z.array(z.strictObject({ name: req(80, "Enter a name."), price: t(30), note: t(120) })).max(30) }))
+        .max(8),
+      note: t(300),
+    }),
+    defaults: {
+      eyebrow: "Price list",
+      title: "Starting *prices*",
+      intro: "",
+      groups: [
+        {
+          title: "Facials",
+          items: [
+            { name: "Basic Facial", price: "₹599", note: "" },
+            { name: "Gold Facial", price: "₹1,199", note: "" },
+            { name: "Korean Facial", price: "₹1,999", note: "" },
+          ],
+        },
+        {
+          title: "Makeup",
+          items: [
+            { name: "Party Makeup", price: "₹1,999", note: "" },
+            { name: "Bridal Makeup", price: "₹9,999", note: "" },
+          ],
+        },
+      ],
+      note: "Starting prices. The final price is confirmed before your visit.",
+    },
+    fields: [
+      ...headingFields,
+      {
+        name: "groups",
+        label: "Groups",
+        type: "repeater",
+        itemLabel: "group",
+        max: 8,
+        fields: [
+          { name: "title", label: "Group name" },
+          {
+            name: "items",
+            label: "Services",
+            type: "repeater",
+            itemLabel: "service",
+            max: 30,
+            fields: [
+              { name: "name", label: "Service" },
+              { name: "price", label: "Price, e.g. ₹599" },
+              { name: "note", label: "Note (optional)" },
+            ],
+          },
+        ],
+      },
+      { name: "note", label: "Note under the list", wide: true },
+    ],
+  },
+
+  banner: {
+    label: "Banner strip",
+    description: "A short coloured strip with one line of text and a button, e.g. a seasonal offer.",
+    schema: z.strictObject({ text: req(160, "Enter the text."), cta }),
+    defaults: { text: "Book your bridal trial early for the wedding season.", cta: { text: "Book on WhatsApp", href: "/book" } },
+    fields: [{ name: "text", label: "Text", wide: true }, ctaFields("cta", "Button")],
+  },
+
+  spacer: {
+    label: "Spacer",
+    description: "Empty space between two sections.",
+    schema: z.strictObject({ size: z.enum(["small", "medium", "large"]) }),
+    defaults: { size: "medium" },
+    fields: [{ name: "size", label: "Height", type: "select", options: [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }] }],
+  },
+
+  divider: {
+    label: "Divider",
+    description: "A thin line or a lotus ornament between two sections.",
+    schema: z.strictObject({ kind: z.enum(["line", "lotus", "dots"]) }),
+    defaults: { kind: "lotus" },
+    fields: [{ name: "kind", label: "Look", type: "select", options: [{ value: "line", label: "Gold line" }, { value: "lotus", label: "Lotus ornament" }, { value: "dots", label: "Three dots" }] }],
+  },
+
+  quote: {
+    label: "Quote",
+    description: "One large sentence with who said it.",
+    schema: z.strictObject({ text: req(300, "Enter the quote."), author: t(80) }),
+    defaults: { text: "Where elegance meets beauty.", author: "Avni Glam" },
+    fields: [{ name: "text", label: "Quote", type: "textarea", rows: 3 }, { name: "author", label: "Who said it" }],
+  },
+
+  mapBlock: {
+    label: "Map",
+    description: "Your address from Business details with a map that loads when the visitor asks.",
+    schema: z.strictObject({ ...heading }),
+    defaults: { eyebrow: "Find us", title: "Where we *are*", intro: "" },
+    fields: [...headingFields],
+  },
+
+  contactStrip: {
+    label: "Contact strip",
+    description: "Call, WhatsApp and email buttons from Business details.",
+    schema: z.strictObject({ ...heading, showPhone: z.boolean(), showWhatsApp: z.boolean(), showEmail: z.boolean() }),
+    defaults: { eyebrow: "", title: "Book your visit *today*", intro: "Call or message us; we reply quickly.", showPhone: true, showWhatsApp: true, showEmail: true },
+    fields: [
+      ...headingFields,
+      { name: "showPhone", label: "Call button", type: "checkbox" },
+      { name: "showWhatsApp", label: "WhatsApp button", type: "checkbox" },
+      { name: "showEmail", label: "Email button", type: "checkbox" },
     ],
   },
 };
@@ -812,6 +1024,13 @@ const EXTRAS = {
     fields: [
       { name: "showMarquee", label: "Moving line of words under the photos", type: "checkbox" },
       { name: "marquee", label: "Words in the moving line", type: "tags", hint: "Empty: the photo tags are used." },
+    ],
+  },
+  missionVision: {
+    schema: { missionTitle: t(60).default("Our mission"), visionTitle: t(60).default("Our vision") },
+    fields: [
+      { name: "missionTitle", label: "First card title" },
+      { name: "visionTitle", label: "Second card title" },
     ],
   },
   testimonials: { schema: { limit: z.number().int().min(1).max(12).default(6) }, fields: [{ name: "limit", label: "How many reviews", type: "number" }] },

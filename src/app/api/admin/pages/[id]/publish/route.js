@@ -4,6 +4,8 @@ import { requirePermission } from "@/lib/auth/guard";
 import { invalidate, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { assertSameOrigin, HttpError, json, route } from "@/lib/http";
+import { assertUsableMedia } from "@/lib/media/service";
+import { pagePublicPath } from "@/lib/pagePath";
 import { saveRevision } from "@/lib/revisions";
 import { pageDraftSchema } from "@/lib/validation/pages";
 
@@ -23,6 +25,7 @@ export const POST = route(async (req, ctx) => {
     throw new HttpError(400, "The draft has invalid fields. Open the page, fix them and save again.");
   const content = checked.data;
   await assertSectionMedia(content.sections, content.style);
+  if (content.seo.ogImageId) await assertUsableMedia(content.seo.ogImageId, "image");
 
   await db.$transaction(async (tx) => {
     await tx.section.deleteMany({ where: { pageId: page.id } });
@@ -48,13 +51,15 @@ export const POST = route(async (req, ctx) => {
         draftById: null,
       },
     });
+    // An old redirect from this address (left by a renamed or deleted page) would hide the live page.
+    await tx.redirect.deleteMany({ where: { fromPath: pagePublicPath(page.slug) } });
     await saveRevision(
       { entity: "page", entityId: page.id, data: content, authorId: user.id, note: "Published" },
       tx,
     );
   });
 
-  invalidate(TAGS.page(page.slug), TAGS.pages);
+  invalidate(TAGS.page(page.slug), TAGS.pages, TAGS.redirects);
   await audit({
     actorId: user.id,
     action: "page.publish",
