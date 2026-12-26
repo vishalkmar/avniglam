@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Palette, Plus } from "lucide-react";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/admin/EmptyState";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Static";
 import { requirePermissionPage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
+import { getGroups } from "@/lib/catalogue/groups-server";
 
 import { CategoriesManager } from "./CategoriesManager";
 
@@ -17,16 +18,21 @@ async function Content() {
     <>
       <PageHeader
         title="Categories"
-        description="Service categories grouped into the six groups. Drag to change the order they appear in on the website."
+        description="Service categories in their groups, as on the website. Drag to change the order. The layout of every category page is in Pages > Fixed pages > Category pages."
         actions={
-          can(user, "create", "categories") ? (
-            <Button href="/admin/categories/new" size="sm">
-              <Plus aria-hidden="true" /> New category
+          <>
+            <Button href="/admin/settings/groups" size="sm" variant="secondary">
+              <Palette aria-hidden="true" /> Edit groups
             </Button>
-          ) : null
+            {can(user, "create", "categories") ? (
+              <Button href="/admin/categories/new" size="sm">
+                <Plus aria-hidden="true" /> New category
+              </Button>
+            ) : null}
+          </>
         }
       />
-      <CategoriesManager canEdit={can(user, "update", "categories")} />
+      <CategoriesManager canEdit={can(user, "update", "categories")} groups={(await getGroups()).map(({ key, name, text, tint, soft }) => ({ key, name, text, tint, soft }))} />
     </>
   );
 }

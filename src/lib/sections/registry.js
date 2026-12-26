@@ -1073,9 +1073,62 @@ export const SECTIONS = {
       { name: "showGroups", label: "Links to the service groups", type: "checkbox" },
     ],
   },
+
+  /* Category template (one layout for every /services/<category> page; each category can hide blocks or add its own). */
+  categoryBanner: {
+    label: "Category banner",
+    templates: ["category"],
+    description: "Category name, intro, photos, booking buttons and the starting price.",
+    schema: z.strictObject({ showBook: z.boolean().default(true), showWhatsApp: z.boolean().default(true), showCount: z.boolean().default(true), showFrom: z.boolean().default(true) }),
+    defaults: { showBook: true, showWhatsApp: true, showCount: true, showFrom: true },
+    fields: [
+      { name: "showBook", label: "Book button", type: "checkbox" },
+      { name: "showWhatsApp", label: "Ask on WhatsApp button", type: "checkbox" },
+      { name: "showCount", label: "Number of services", type: "checkbox" },
+      { name: "showFrom", label: "\"Starting from\" price badge", type: "checkbox", hint: "Each category can also turn it off on its own page." },
+    ],
+  },
+  categoryServices: {
+    label: "Category services",
+    templates: ["category"],
+    description: "Every service in the category, with search and tabs.",
+    schema: z.strictObject({ showTabs: z.boolean().default(true), showSearch: z.boolean().default(true) }),
+    defaults: { showTabs: true, showSearch: true },
+    fields: [
+      { name: "showSearch", label: "Search box", type: "checkbox" },
+      { name: "showTabs", label: "All / Popular / Packages tabs", type: "checkbox" },
+    ],
+  },
+  categoryGuide: {
+    label: "Category extra text",
+    templates: ["category"],
+    description: "The category's \"Extra text\" (Admin > Categories). Shows only where it is filled.",
+    schema: z.strictObject({}),
+    defaults: {},
+    fields: [],
+  },
+  categoryFaq: {
+    label: "Category questions",
+    templates: ["category"],
+    description: "The category's questions (Admin > Categories). Titles are in Site texts.",
+    schema: z.strictObject({}),
+    defaults: {},
+    fields: [],
+  },
+  categoryRelated: {
+    label: "Related categories",
+    templates: ["category"],
+    description: "Other categories, same group first.",
+    schema: z.strictObject({ limit: z.coerce.number().int().min(2).max(12).default(6) }),
+    defaults: { limit: 6 },
+    fields: [{ name: "limit", label: "How many (2 to 12)", type: "number" }],
+  },
 };
 
 export const SECTION_TYPES = Object.keys(SECTIONS);
+
+/** Top-level rich text fields of a section type (cleaned with the allow-list before they are stored). */
+export const richTextFields = (type) => (SECTIONS[type]?.fields ?? []).filter((f) => f.type === "richtext").map((f) => f.name);
 
 /** Page templates a section type is limited to, or null when it can go on any page. */
 export const templatesOf = (type) => SECTIONS[type]?.templates ?? null;

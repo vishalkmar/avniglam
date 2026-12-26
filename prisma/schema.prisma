@@ -352,6 +352,7 @@ model ServiceCategory {
   intro     String        @default("") // paragraph on the category page
   guide     String        @default("") // optional long text (sanitised rich text)
   faqs      Json? // [{ q, a }]
+  content   Json? // this page only (lib/catalogue/categoryContent.js): banner texts, photos, colours, hidden and extra blocks
   imageId   String?
   order     Int           @default(0)
   status    PublishStatus @default(PUBLISHED)

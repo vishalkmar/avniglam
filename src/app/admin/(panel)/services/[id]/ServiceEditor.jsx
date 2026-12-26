@@ -193,9 +193,10 @@ function groups({ categories, isNew, canPublish }) {
 }
 
 /** Service editor. */
-export function ServiceEditor({ serviceId, categories, perms }) {
+export function ServiceEditor({ serviceId, categories, perms, presetCategory = "" }) {
   const isNew = !serviceId;
-  const [loaded, setLoaded] = useState(isNew ? { service: EMPTY, path: null } : null);
+  // "New service" from a category's Services tab starts in that category.
+  const [loaded, setLoaded] = useState(isNew ? { service: { ...EMPTY, categoryId: presetCategory }, path: null } : null);
   const [error, setError] = useState("");
 
   useEffect(() => {

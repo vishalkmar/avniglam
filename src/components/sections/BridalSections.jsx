@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import Link from "@/components/ui/SmartLink";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { groupBySlug, GROUPS } from "@/lib/catalogue/groups";
+import { getGroups } from "@/lib/catalogue/groups-server";
 import { getSitePhotos } from "@/lib/site-photos";
 import { headEl } from "@/lib/style/element";
 import { cn } from "@/lib/utils";
@@ -54,10 +55,11 @@ export async function ServiceStories({ data }) {
 
 /** Offer banners written by the owner in Admin > Pages > Home > Offers. */
 export async function Offers({ data }) {
+  const groups = await getGroups();
   const items = await Promise.all(
     data.items.map(async (o) => {
       const p = await resolvePhoto(o.imageId, o.stock);
-      const g = groupBySlug(o.colour) ?? GROUPS[0];
+      const g = groups.find((x) => x.slug === o.colour) ?? groups.find((x) => x.key === "FACE_SKIN");
       return { badge: o.badge, title: o.title, text: o.text, price: o.price, cta: o.cta, tint: g.tint, soft: g.soft, image: { src: p.src, alt: p.alt } };
     }),
   );
@@ -75,8 +77,8 @@ export async function Offers({ data }) {
 
 /** Six coloured tabs with photos and a price menu, filled from the catalogue. */
 export async function GroupShowcaseSection({ data, tone }) {
-  const [{ services }, photos] = await Promise.all([getCatalogue(), getSitePhotos()]);
-  const groups = GROUPS.map((g) => {
+  const [{ services }, photos, list] = await Promise.all([getCatalogue(), getSitePhotos(), getGroups()]);
+  const groups = list.map((g) => {
     const list = services
       .filter((s) => s.category.group === g.key)
       .sort((a, b) => Number(b.featured) - Number(a.featured));

@@ -77,8 +77,8 @@ export function starterCategory(slug) {
   const own = services.filter((s) => s.category.slug === slug);
   const also = services.filter((s) => s.category.slug !== slug && s.categorySlugs.includes(slug));
   const rest = categories.filter((x) => x.slug !== slug).map((x) => ({ ...x, _count: { services: x.count } }));
-  const related = [...rest.filter((x) => x.group === c.group), ...rest.filter((x) => x.group !== c.group)].slice(0, 6);
-  return { ...c, guide: "", faqs: [], seo: {}, services: [...own, ...also], related };
+  const related = [...rest.filter((x) => x.group === c.group), ...rest.filter((x) => x.group !== c.group)].slice(0, 12);
+  return { ...c, guide: "", faqs: [], seo: {}, content: null, services: [...own, ...also], related };
 }
 
 export function starterService(slug) {

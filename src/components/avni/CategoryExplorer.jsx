@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import { CategoryCard } from "./CategoryCard";
 
 /** Picks from each group in turn, so a short view still shows the whole range. */
-function firstOfEach(categories, max) {
-  const lanes = GROUPS.map((g) => categories.filter((c) => c.group === g.key));
+function firstOfEach(categories, max, groups) {
+  const lanes = groups.map((g) => categories.filter((c) => c.group === g.key));
   const out = [];
   for (let row = 0; out.length < max && lanes.some((l) => l[row]); row++)
     for (const l of lanes) if (l[row] && out.length < max) out.push(l[row]);
@@ -19,13 +19,13 @@ function firstOfEach(categories, max) {
 }
 
 /** All categories with group tabs; cards re-flow smoothly when a tab changes. */
-export function CategoryExplorer({ categories, showTabs = true }) {
+export function CategoryExplorer({ categories, showTabs = true, groups = GROUPS }) {
   const [group, setGroup] = useState("ALL");
   const reduce = useReducedMotion();
   const [all, setAll] = useState(false);
   const matching = group === "ALL" ? categories : categories.filter((c) => c.group === group);
-  const list = group === "ALL" && !all ? firstOfEach(categories, 10) : matching;
-  const tabs = [{ key: "ALL", name: "All" }, ...GROUPS.filter((g) => categories.some((c) => c.group === g.key))];
+  const list = group === "ALL" && !all ? firstOfEach(categories, 10, groups) : matching;
+  const tabs = [{ key: "ALL", name: "All" }, ...groups.filter((g) => categories.some((c) => c.group === g.key))];
 
   return (
     <div className="flex flex-col gap-8">

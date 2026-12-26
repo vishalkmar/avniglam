@@ -16,6 +16,7 @@ import Link from "@/components/ui/SmartLink";
 import { Accordion } from "@/components/ui/Tabs";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS, groupStyle } from "@/lib/catalogue/groups";
+import { getGroups } from "@/lib/catalogue/groups-server";
 import { getFeaturedServices, getGalleryItems, getPackages, getServicesBySlugs, getTestimonials } from "@/lib/sections/data";
 import { iconFor } from "@/lib/sections/icons";
 import { imageForService } from "@/lib/stockImages";
@@ -98,7 +99,7 @@ export async function PopularServices({ data, tone: t }) {
 
 /* ------------------------------------------------------------------ categories */
 export async function CategoryGridSection({ data, tone: t }) {
-  const { categories } = await getCatalogue();
+  const [{ categories }, groups] = await Promise.all([getCatalogue(), getGroups()]);
   if (!categories.length) return null;
   return (
     <section id="categories" className={cn("section-y", tone(t))}>
@@ -113,6 +114,7 @@ export async function CategoryGridSection({ data, tone: t }) {
         </div>
         <CategoryExplorer
           showTabs={data.showTabs}
+          groups={groups.map(({ key, name }) => ({ key, name }))}
           categories={categories.map((c) => ({
             slug: c.slug,
             name: c.name,

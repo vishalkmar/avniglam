@@ -10,8 +10,8 @@ import { ServiceEditor } from "./ServiceEditor";
 
 export const metadata = { title: "Service" };
 
-async function Content({ params }) {
-  const { id } = await params;
+async function Content({ params, searchParams }) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const isNew = id === "new";
   if (!isNew && !/^c[a-z0-9]{20,32}$/.test(id)) notFound();
   const user = await requirePermissionPage(isNew ? "create" : "read", "services", `/admin/services/${id}`);
@@ -24,6 +24,7 @@ async function Content({ params }) {
     <ServiceEditor
       serviceId={isNew ? null : id}
       categories={categories}
+      presetCategory={isNew && categories.some((c) => c.id === sp?.category) ? sp.category : ""}
       perms={{
         update: can(user, isNew ? "create" : "update", "services"),
         publish: can(user, "publish", "services"),
@@ -34,11 +35,11 @@ async function Content({ params }) {
   );
 }
 
-export default function ServicePage({ params }) {
+export default function ServicePage({ params, searchParams }) {
   return (
     <div className="mx-auto max-w-5xl">
       <Suspense fallback={<Skeleton className="h-96" />}>
-        <Content params={params} />
+        <Content params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

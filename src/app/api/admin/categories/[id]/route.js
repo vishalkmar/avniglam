@@ -1,6 +1,7 @@
 import {
   assertMediaRefs,
   assertSlugFree,
+  categoryContentForSave,
   categoryEditorShape,
   categoryPath,
   invalidateCatalogue,
@@ -46,7 +47,8 @@ export const PUT = route(async (req, ctx) => {
   if (needsPublish(before.status, data.status) && !can(user, "publish", "categories"))
     await denyAccess(user, { action: "publish", resource: "categories", message: "Only a publisher can change whether this category is live." });
   await assertSlugFree("serviceCategory", data.slug, before.id);
-  await assertMediaRefs([{ path: "imageId", id: data.imageId, kind: "image" }]);
+  const { content, refs } = categoryContentForSave(data.content);
+  await assertMediaRefs([{ path: "imageId", id: data.imageId, kind: "image" }, ...refs]);
   const guide = sanitizeRichText(data.guide);
   const groupChanged = data.group !== before.group;
   const last = groupChanged
@@ -60,12 +62,12 @@ export const PUT = route(async (req, ctx) => {
   await db.$transaction(async (tx) => {
     await tx.serviceCategory.update({
       where: { id: before.id },
-      data: { ...data, guide, ...(groupChanged ? { order: (last._max.order ?? -1) + 1 } : {}) },
+      data: { ...data, guide, content, ...(groupChanged ? { order: (last._max.order ?? -1) + 1 } : {}) },
     });
     if (data.slug !== before.slug)
       moved = await recordRedirects(tx, [[categoryPath(before.slug), categoryPath(data.slug)]]);
     await saveRevision(
-      { entity: "category", entityId: before.id, data: { ...data, guide }, authorId: user.id },
+      { entity: "category", entityId: before.id, data: { ...data, guide, content }, authorId: user.id },
       tx,
     );
   });

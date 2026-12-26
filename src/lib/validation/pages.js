@@ -2,7 +2,7 @@ import "./zodConfig.js";
 
 import { z } from "zod";
 
-import { parseSection, SECTION_TYPES, SECTIONS } from "@/lib/sections/registry";
+import { parseSection, richTextFields, SECTION_TYPES } from "@/lib/sections/registry";
 import { sanitizeRichText } from "@/lib/security/sanitize";
 import { blockStyleSchema } from "@/lib/style/schema";
 
@@ -55,7 +55,7 @@ export const pageDraftSchema = z
     sections: value.sections.map((s) => {
       const data = parseSection(s.type, s.data).data;
       // Rich text is cleaned on the server with an allow-list before it is stored (Phase 6 todo 10).
-      for (const field of SECTIONS[s.type].richText ?? []) data[field] = sanitizeRichText(data[field] ?? "");
+      for (const field of richTextFields(s.type)) data[field] = sanitizeRichText(data[field] ?? "");
       return { ...s, data };
     }),
   }));

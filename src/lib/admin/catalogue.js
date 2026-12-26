@@ -1,8 +1,11 @@
 import "server-only";
 
 import { invalidate, TAGS } from "@/lib/cache";
+import { readCategoryContent } from "@/lib/catalogue/categoryContent";
 import { db } from "@/lib/db";
 import { HttpError } from "@/lib/http";
+import { richTextFields } from "@/lib/sections/registry";
+import { sanitizeRichText } from "@/lib/security/sanitize";
 
 /**
  * Shared server logic for the service catalogue admin: media checks, slug conflicts, 301 redirects
@@ -80,6 +83,24 @@ export function invalidateCatalogue({ serviceSlugs = [], categorySlugs = [], red
 
 /* ------------------------------------------------------------------ categories */
 
+/** A category's own page settings ready to store: rich text cleaned, every photo listed for the media check. */
+export function categoryContentForSave(content) {
+  const extra = content.extra.map((b) => {
+    const data = { ...b.data };
+    for (const field of richTextFields(b.type)) data[field] = sanitizeRichText(data[field] ?? "");
+    return { ...b, data };
+  });
+  const refs = [
+    { path: "content.photo2", id: content.photo2, kind: "image" },
+    { path: "content.photo3", id: content.photo3, kind: "image" },
+    ...extra.flatMap((b, i) => [
+      { path: `content.extra.${i}`, id: b.data.imageId, kind: "image" },
+      ...(Array.isArray(b.data.items) ? b.data.items : []).map((it) => ({ path: `content.extra.${i}`, id: it?.imageId, kind: "image" })),
+    ]),
+  ];
+  return { content: { ...content, extra }, refs };
+}
+
 export function categoryEditorShape(c) {
   return {
     name: c.name,
@@ -92,6 +113,7 @@ export function categoryEditorShape(c) {
     imageId: c.imageId,
     status: c.status,
     seo: { title: "", description: "", noindex: false, ...(c.seo ?? {}) },
+    content: readCategoryContent(c.content),
   };
 }
 

@@ -12,11 +12,55 @@ export const isNestedPageSlug = (slug) => slug.startsWith("legal-");
  * `layout` is today's design, used to seed the page and whenever the row is missing (fresh or no database).
  */
 export const TEMPLATES = {
-  services: { title: "All services", label: "All services page", path: "/services", slot: "servicesBrowser", layout: ["servicesBrowser", "sharedCta"] },
-  categories: { title: "Beauty categories", label: "Categories page", path: "/categories", slot: "categoryGroups", layout: ["templateBanner", "categoryGroups", "sharedCta"] },
-  contact: { title: "Contact", label: "Contact page", path: "/contact", slot: "contactDetails", layout: ["templateBanner", "contactDetails"] },
-  faq: { title: "FAQ", label: "FAQ page", path: "/faq", slot: "faqList", layout: ["templateBanner", "faqList", "sharedCta"] },
-  "not-found": { title: "Page not found", label: "Page not found (404)", path: "/not-found", slot: "notFoundBody", layout: ["notFoundBody"] },
+  services: {
+    title: "All services",
+    label: "All services page",
+    path: "/services",
+    slot: "servicesBrowser",
+    layout: ["servicesBrowser", "sharedCta"],
+  },
+  categories: {
+    title: "Beauty categories",
+    label: "Categories page",
+    path: "/categories",
+    slot: "categoryGroups",
+    layout: ["templateBanner", "categoryGroups", "sharedCta"],
+  },
+  contact: {
+    title: "Contact",
+    label: "Contact page",
+    path: "/contact",
+    slot: "contactDetails",
+    layout: ["templateBanner", "contactDetails"],
+  },
+  faq: {
+    title: "FAQ",
+    label: "FAQ page",
+    path: "/faq",
+    slot: "faqList",
+    layout: ["templateBanner", "faqList", "sharedCta"],
+  },
+  category: {
+    title: "Category page",
+    label: "Category pages (all categories)",
+    path: null, // previewed on a real category (the editor is given one)
+    slot: "categoryServices",
+    layout: [
+      "categoryBanner",
+      "categoryServices",
+      "categoryGuide",
+      "categoryFaq",
+      "categoryRelated",
+      "sharedCta",
+    ],
+  },
+  "not-found": {
+    title: "Page not found",
+    label: "Page not found (404)",
+    path: "/not-found",
+    slot: "notFoundBody",
+    layout: ["notFoundBody"],
+  },
 };
 
 export const TEMPLATE_KEYS = Object.keys(TEMPLATES);
@@ -28,10 +72,12 @@ export const isTemplateSlug = (slug) => Object.hasOwn(TEMPLATES, slug);
  */
 export function templateProblem(slug, sections, templatesOf) {
   const t = TEMPLATES[slug];
-  if (t && !sections.some((s) => s.type === t.slot)) return `This page needs its main block. Hide it instead of removing it.`;
+  if (t && !sections.some((s) => s.type === t.slot))
+    return `This page needs its main block. Hide it instead of removing it.`;
   for (const s of sections) {
     const allowed = templatesOf(s.type);
-    if (allowed && !allowed.includes(slug)) return `A block on this page belongs to another page template. Remove it.`;
+    if (allowed && !allowed.includes(slug))
+      return `A block on this page belongs to another page template. Remove it.`;
   }
   return null;
 }

@@ -1,8 +1,26 @@
+import { GROUPS } from "@/lib/catalogue/groups";
+import { ICON_OPTIONS } from "@/lib/sections/icons";
 /**
  * Admin form layout for each settings key. Validation comes from src/lib/settings/schemas.js.
  * Hints are written for the site owner, not for developers.
  */
 export const SETTINGS_FIELDS = {
+  groups: {
+    description: "The six groups the categories sit in: name, line of text, icon, colours and order. Empty fields keep the built-in value. Colours change every card, banner and button of that group.",
+    fields: GROUPS.map((g) => ({
+      name: g.key,
+      label: g.name,
+      type: "group",
+      fields: [
+        { name: "name", label: "Name", maxLength: 40, placeholder: g.name },
+        { name: "order", label: "Order (0 comes first)", type: "number" },
+        { name: "text", label: "Line of text", maxLength: 200, wide: true, placeholder: g.text },
+        { name: "icon", label: "Icon", type: "select", options: [{ value: "", label: `As now (${g.icon})` }, ...ICON_OPTIONS] },
+        { name: "tint", label: `Strong colour (now ${g.tint})`, type: "color", hint: "Buttons and prices. Keep it dark enough for white text." },
+        { name: "soft", label: `Soft colour (now ${g.soft})`, type: "color", hint: "Banner and panel backgrounds." },
+      ],
+    })),
+  },
   business: {
     description:
       "Brand and contact details shown in the top bar, footer, contact page, booking forms and structured data for Google.",

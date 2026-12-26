@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { groupColorsCss } from "@/lib/catalogue/groups";
 import { buildCsp, buildReportOnlyCsp, makeNonce } from "@/lib/security/csp";
 import { sanitizeRichText } from "@/lib/security/sanitize";
 import { jsonLd } from "@/lib/seo/jsonLd";
@@ -73,6 +74,14 @@ describe("structured data and links", () => {
   });
 });
 
+describe("group colour CSS", () => {
+  it("prints only #rrggbb values, so it cannot break out of its <style> tag", () => {
+    const css = groupColorsCss({ FACE_SKIN: { tint: "red;}</style><script>alert(1)</script>", soft: "#FDEADF" }, HAIR: { tint: "#123456" } });
+    expect(css).toBe(":root{--grp-face-skin-soft:#FDEADF;--grp-hair:#123456;}");
+    expect(groupColorsCss({})).toBe("");
+  });
+});
+
 describe("dangerouslySetInnerHTML is only used with escaped or sanitised content", () => {
   const files = [];
   const walk = (dir) => {
@@ -94,6 +103,7 @@ describe("dangerouslySetInnerHTML is only used with escaped or sanitised content
           /^jsonLd\(/.test(expr) ||
           /^themeToCss\(/.test(expr) ||
           (expr === "css" && /themeToCss\(/.test(src)) ||
+          (expr === "groupCss" && /getGroupColorsCss\(/.test(src)) ||
           (/^(html|guide)$/.test(expr) && /sanitizeRichText\(/.test(src));
         if (!ok) problems.push(`${file}: ${expr}`);
       }

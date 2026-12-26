@@ -25,6 +25,9 @@ async function Content({ params }) {
         update: can(user, isNew ? "create" : "update", "categories"),
         publish: can(user, "publish", "categories"),
         delete: can(user, "delete", "categories"),
+        createService: can(user, "create", "services"),
+        updateService: can(user, "update", "services"),
+        deleteService: can(user, "delete", "services"),
       }}
     />
   );

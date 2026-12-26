@@ -9,7 +9,7 @@ import { PAGE_SLUG } from "../pages-shared.js";
  * Addresses used by fixed parts of the site can never be taken by a page.
  */
 export const RESERVED_SLUGS = new Set([
-  "home", "admin", "api", "services", "service", "categories", "contact", "faq", "book", "legal",
+  "home", "admin", "api", "services", "service", "categories", "category", "contact", "faq", "book", "legal",
   "journal", "newsletter", "sitemap", "robots", "search", "not-found", "images", "_next",
 ]);
 

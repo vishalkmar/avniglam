@@ -14,6 +14,7 @@ import Link from "@/components/ui/SmartLink";
 import { Accordion } from "@/components/ui/Tabs";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS, groupStyle } from "@/lib/catalogue/groups";
+import { getGroups } from "@/lib/catalogue/groups-server";
 import { getFaqs } from "@/lib/content/data";
 import { getSharedCta } from "@/lib/pages";
 import { iconFor } from "@/lib/sections/icons";
@@ -92,9 +93,9 @@ export async function TemplateBanner({ data, ctx }) {
 
 /** /services: category list beside the cards, with search and type tabs. */
 export async function ServicesBrowserSection({ data }) {
-  const [{ categories, services }, t] = await Promise.all([getCatalogue(), getT()]);
+  const [{ categories, services }, t, groups] = await Promise.all([getCatalogue(), getT(), getGroups()]);
   const lean = categories.map(({ slug, name, group }) => ({ slug, name, group }));
-  const opts = { categories: lean, services, showSearch: data.showSearch, showTabs: data.showTabs };
+  const opts = { categories: lean, services, showSearch: data.showSearch, showTabs: data.showTabs, groups: groups.map(({ key, name }) => ({ key, name })) };
   return (
     <section className="bg-bg pt-8 pb-16 md:pt-10 md:pb-24" aria-labelledby="page-title">
       <div className="container-site">
@@ -111,8 +112,8 @@ export async function ServicesBrowserSection({ data }) {
 
 /** /categories: every category in its group, with a jump bar. */
 export async function CategoryGroups({ data }) {
-  const [{ categories }, t] = await Promise.all([getCatalogue(), getT()]);
-  const groups = GROUPS.map((g) => ({
+  const [{ categories }, t, all] = await Promise.all([getCatalogue(), getT(), getGroups()]);
+  const groups = all.map((g) => ({
     ...g,
     categories: categories.filter((c) => c.group === g.key),
   })).filter((g) => g.categories.length);

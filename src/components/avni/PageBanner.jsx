@@ -15,12 +15,12 @@ export function PhotoCollage({ asset, photos, className, children }) {
       </div>
       {second ? (
         <div className="parallax-y absolute bottom-0 left-0 size-36 overflow-hidden rounded-full border-[6px] border-[var(--g-soft)] shadow-lg [--py:14px] sm:size-44">
-          <AnyImage stock={second} sizes="180px" />
+          <AnyImage asset={second.url ? second : null} stock={second.url ? null : second} sizes="180px" />
         </div>
       ) : null}
       {third ? (
         <div className="parallax-y absolute top-4 -right-2 hidden h-36 w-28 overflow-hidden rounded-[999px] border-[6px] border-[var(--g-soft)] shadow-lg [--py:-16px] sm:block">
-          <AnyImage stock={third} sizes="120px" />
+          <AnyImage asset={third.url ? third : null} stock={third.url ? null : third} sizes="120px" />
         </div>
       ) : null}
       {children}
@@ -32,12 +32,12 @@ export function PhotoCollage({ asset, photos, className, children }) {
  * Page header for fixed routes: breadcrumb, script eyebrow, serif H1, intro, optional photo collage.
  * With `group` the header takes that service group's colour.
  */
-export function PageBanner({ crumbs, eyebrow, title, intro, image, asset, photos, group, children, aside, compact = false }) {
+export function PageBanner({ crumbs, eyebrow, title, intro, image, asset, photos, group, colors, children, aside, compact = false }) {
   const list = photos ?? (image ? [image] : []);
   const hasImage = Boolean(asset || list.length);
   return (
     <section
-      style={groupStyle(group)}
+      style={colors ? { ...groupStyle(group), ...colors } : groupStyle(group)}
       className={cn("relative isolate overflow-hidden", group ? "bg-[var(--g-soft)] text-[#2b1822]" : "bg-petal")}
       aria-labelledby="page-title"
     >

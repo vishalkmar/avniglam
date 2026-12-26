@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS } from "@/lib/catalogue/groups";
+import { getGroups } from "@/lib/catalogue/groups-server";
 import { getMedia, getMenu, getSetting } from "@/lib/site-data";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -37,7 +38,7 @@ export async function getSiteChrome() {
     getMenu("FOOTER_SERVICES"),
     getMenu("FOOTER_LEGAL"),
   ]);
-  const catalogue = await getCatalogue();
+  const [catalogue, GROUPS] = await Promise.all([getCatalogue(), getGroups()]);
   // Mega menu: the admin's group order and labels (Menus > Services mega menu), categories from the catalogue.
   const groups = (megaMenu.length ? megaMenu : GROUPS.map((g) => ({ label: g.name, href: `/categories#${g.slug}` })))
     .map((item) => {

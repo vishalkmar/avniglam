@@ -2,6 +2,8 @@ import "../validation/zodConfig.js";
 
 import { z } from "zod";
 
+import { GROUPS } from "../catalogue/groups.js";
+import { ICON_KEYS } from "../sections/icons.js";
 import { isValidRange } from "../security/ipMatch.js";
 
 /**
@@ -288,6 +290,26 @@ export const enquiriesSchema = z.strictObject({
   ),
 });
 
+/** Service groups as the owner names, colours and orders them (empty = the built-in value in catalogue/groups.js). */
+const groupHex = z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/, "Use a colour like #8C1846, or leave empty.").default("");
+export const groupsSchema = z.strictObject(
+  Object.fromEntries(
+    GROUPS.map((g, i) => [
+      g.key,
+      z
+        .strictObject({
+          name: noTags(z.string().trim().max(40)).default(""),
+          text: noTags(z.string().trim().max(200)).default(""),
+          icon: z.union([z.literal(""), z.enum(ICON_KEYS)]).default(""),
+          tint: groupHex,
+          soft: groupHex,
+          order: z.coerce.number().int().min(0).max(20).default(i),
+        })
+        .default({ name: "", text: "", icon: "", tint: "", soft: "", order: i }),
+    ]),
+  ),
+);
+
 /** key -> { schema, resource (role matrix), label } */
 export const SETTINGS = {
   business: { schema: businessSchema, resource: "business", label: "Business details" },
@@ -302,10 +324,12 @@ export const SETTINGS = {
   uploads: { schema: uploadsSchema, resource: "security", label: "Upload limits" },
   enquiries: { schema: enquiriesSchema, resource: "security", label: "Enquiries and spam" },
   abuse: { schema: abuseSchema, resource: "security", label: "Rate limits and blocked IPs" },
+  groups: { schema: groupsSchema, resource: "categories", label: "Service groups" },
 };
 
 /** Real defaults (docs/Content.md, Memory.md). Used by the seed and whenever a key is missing. */
 export const SETTING_DEFAULTS = {
+  groups: Object.fromEntries(GROUPS.map((g, i) => [g.key, { name: "", text: "", icon: "", tint: "", soft: "", order: i }])),
   business: {
     name: "Avni Glam",
     legalName: "Avni Glam",

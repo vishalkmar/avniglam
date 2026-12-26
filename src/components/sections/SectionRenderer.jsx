@@ -5,6 +5,7 @@ import { styleProps } from "@/lib/style/css";
 import { cn } from "@/lib/utils";
 
 import { BridalJourney, GroupShowcaseSection, Offers, ServiceStories } from "./BridalSections";
+import { CategoryBanner, CategoryFaq, CategoryGuide, CategoryRelated, CategoryServices } from "./CategorySections";
 import {
   BannerStrip,
   ContactStrip,
@@ -79,6 +80,11 @@ const COMPONENTS = {
   contactDetails: ContactDetails,
   faqList: FaqList,
   notFoundBody: NotFoundBody,
+  categoryBanner: CategoryBanner,
+  categoryServices: CategoryServices,
+  categoryGuide: CategoryGuide,
+  categoryFaq: CategoryFaq,
+  categoryRelated: CategoryRelated,
 };
 
 /** Sections that draw their own background; the rest alternate ivory / blush down the page. */
@@ -143,13 +149,14 @@ export async function PageStyle({ style, children }) {
   );
 }
 
-export async function SectionRenderer({ sections, year, page }) {
+export async function SectionRenderer({ sections, year, page, extra }) {
   const chrome = await getSiteChrome();
   const ctx = {
     business: chrome.business,
     contact: chrome.contact,
     year,
     page: page ?? { title: "", slug: "" },
+    ...extra, // e.g. { category } on category pages
   };
   const present = await Promise.all(
     sections.map((s) => (HAS_DATA[s.type] ? HAS_DATA[s.type](s.data) : true)),

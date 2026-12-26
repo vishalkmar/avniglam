@@ -47,6 +47,7 @@ export function ServicesBrowserView({
   params = NO_PARAMS,
   showSearch = true,
   showTabs = true,
+  groups = GROUPS,
 }) {
   const tx = useT();
   const router = useRouter();
@@ -126,7 +127,7 @@ export function ServicesBrowserView({
           {tx("services.allCategories")}{" "}
           <span className="text-[0.78rem] tabular-nums">{services.length}</span>
         </button>
-        {GROUPS.map((g) => {
+        {groups.map((g) => {
           const list = categories.filter((c) => c.group === g.key);
           if (!list.length) return null;
           return (
@@ -208,7 +209,7 @@ export function ServicesBrowserView({
                 <option value="">
                   {tx("services.allCategories")} ({services.length})
                 </option>
-                {GROUPS.map((g) => (
+                {groups.map((g) => (
                   <optgroup key={g.key} label={g.name}>
                     {categories
                       .filter((c) => c.group === g.key)

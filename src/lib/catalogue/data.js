@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheFailure, tag, TAGS } from "@/lib/cache";
+import { readCategoryContent } from "@/lib/catalogue/categoryContent";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { noDatabase, starterCatalogue, starterCategory, starterService } from "@/lib/starter";
@@ -111,6 +112,7 @@ export async function getCategoryPage(slug) {
           guide: true,
           faqs: true,
           seo: true,
+          content: true,
           image: imageSelect,
           services: { where: PUBLISHED, select: cardSelect },
           linked: { where: PUBLISHED, select: cardSelect },
@@ -138,8 +140,9 @@ export async function getCategoryPage(slug) {
       return {
         ...rest,
         faqs: Array.isArray(category.faqs) ? category.faqs : [],
+        content: readCategoryContent(category.content),
         services,
-        related: [...sameGroup, ...others].slice(0, 6),
+        related: [...sameGroup, ...others].slice(0, 12),
       };
     },
     null,

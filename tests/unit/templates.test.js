@@ -16,7 +16,7 @@ vi.mock("next/headers", async (orig) => ({
   cookies: async () => ({ get: (name) => (name.endsWith("gi_at") ? { value: cookieJar.access } : undefined) }),
 }));
 async function asAdmin() {
-  const { user } = await makeUser({ role: "SUPER_ADMIN" });
+  const { user } = await makeUser({ role: "EDITOR" });
   await db.adminUser.update({ where: { id: user.id }, data: { mfaSetupAt: new Date() } });
   cookieJar.access = (await createSession(user)).accessToken;
 }

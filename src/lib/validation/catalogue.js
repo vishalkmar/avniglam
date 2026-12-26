@@ -2,6 +2,7 @@ import "./zodConfig.js";
 
 import { z } from "zod";
 
+import { categoryContentSchema, EMPTY_CATEGORY_CONTENT } from "../catalogue/categoryContent.js";
 import { GROUP_KEYS } from "../catalogue/groups.js";
 
 /**
@@ -69,6 +70,7 @@ export const categorySchema = z.strictObject({
   imageId: mediaRef,
   status: z.enum(STATUSES).default("PUBLISHED"),
   seo: seoSchema,
+  content: categoryContentSchema.default(EMPTY_CATEGORY_CONTENT),
 });
 
 const lineList = (maxItems, maxLen, label) =>

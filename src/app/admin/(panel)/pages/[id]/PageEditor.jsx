@@ -62,7 +62,7 @@ function summary(s) {
 }
 
 /** Page editor (Phase 10 todo 16-17): sections, page SEO, draft / publish / preview / history. */
-export function PageEditor({ pageId, perms }) {
+export function PageEditor({ pageId, perms, previewPath }) {
   const toast = useToast();
   const [page, setPage] = useState(null);
   const [content, setContent] = useState(null);
@@ -141,7 +141,7 @@ export function PageEditor({ pageId, perms }) {
     if (dirty && !(await saveDraft({ quiet: true }))) return;
     const r = await adminJson("/api/admin/preview", {
       method: "POST",
-      json: { path: publicPath(page.slug) },
+      json: { path: previewPath ?? publicPath(page.slug) },
     });
     if (!r.ok) return toast.error(r.data?.error ?? "Could not open the preview.");
     window.open(r.data.url, "_blank", "noopener");
@@ -165,7 +165,7 @@ export function PageEditor({ pageId, perms }) {
         </Badge>
         {pending ? <Badge tone="accent">Unpublished changes</Badge> : null}
         <a
-          href={publicPath(page.slug)}
+          href={previewPath ?? publicPath(page.slug)}
           target="_blank"
           rel="noopener noreferrer"
           className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"

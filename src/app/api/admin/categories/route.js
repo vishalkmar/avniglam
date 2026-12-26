@@ -1,4 +1,4 @@
-import { assertMediaRefs, assertSlugFree, invalidateCatalogue } from "@/lib/admin/catalogue";
+import { assertMediaRefs, assertSlugFree, categoryContentForSave, invalidateCatalogue } from "@/lib/admin/catalogue";
 import { audit } from "@/lib/audit";
 import { denyAccess, requirePermission } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
@@ -22,12 +22,17 @@ export const GET = route(async () => {
       status: true,
       order: true,
       updatedAt: true,
+      image: { select: { url: true } },
       _count: { select: { services: { where: { deletedAt: null } } } },
     },
   });
   return json({
     ok: true,
-    categories: rows.map(({ _count, ...c }) => ({ ...c, serviceCount: _count.services })),
+    categories: rows.map(({ _count, image, ...c }) => ({
+      ...c,
+      serviceCount: _count.services,
+      thumb: image?.url ? image.url.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_fill,w_96,h_96/") : null,
+    })),
   });
 });
 
@@ -39,7 +44,8 @@ export const POST = route(async (req) => {
   if (data.status === "PUBLISHED" && !can(user, "publish", "categories"))
     await denyAccess(user, { action: "publish", resource: "categories", message: "You can save it as a draft; publishing needs a publisher." });
   await assertSlugFree("serviceCategory", data.slug);
-  await assertMediaRefs([{ path: "imageId", id: data.imageId, kind: "image" }]);
+  const { content, refs } = categoryContentForSave(data.content);
+  await assertMediaRefs([{ path: "imageId", id: data.imageId, kind: "image" }, ...refs]);
   const last = await db.serviceCategory.aggregate({
     where: { group: data.group, deletedAt: null },
     _max: { order: true },
@@ -47,7 +53,7 @@ export const POST = route(async (req) => {
 
   const category = await db.$transaction(async (tx) => {
     const c = await tx.serviceCategory.create({
-      data: { ...data, guide: sanitizeRichText(data.guide), order: (last._max.order ?? -1) + 1 },
+      data: { ...data, content, guide: sanitizeRichText(data.guide), order: (last._max.order ?? -1) + 1 },
     });
     await saveRevision(
       {
