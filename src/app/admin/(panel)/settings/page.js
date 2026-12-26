@@ -3,12 +3,14 @@ import {
   Building2,
   ChevronRight,
   Construction,
+  FolderTree,
   Globe,
   Images,
   Inbox,
   PanelBottom,
   PanelTop,
   Search,
+  Settings2,
   Share2,
   ShieldBan,
   Upload,
@@ -18,6 +20,7 @@ import { Suspense } from "react";
 
 import { PageHeader } from "@/components/admin/EmptyState";
 import { SETTINGS_FIELDS } from "@/components/admin/settings/fields";
+import { SETTINGS_GROUPS, SETTINGS_LABELS } from "@/components/admin/settings/navigation";
 import { IconBox, Skeleton } from "@/components/ui/Static";
 import { requirePermissionPage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
@@ -28,6 +31,7 @@ import { CachePurge } from "./CachePurge";
 export const metadata = { title: "Settings" };
 
 const ICONS = {
+  groups: FolderTree,
   business: Building2,
   photos: Images,
   topbar: PanelTop,
@@ -47,17 +51,26 @@ async function Cards() {
   const keys = Object.keys(SETTINGS).filter((k) => can(user, "read", SETTINGS[k].resource));
   return (
     <div className="flex flex-col gap-6">
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {keys.map((key) => (
+      {SETTINGS_GROUPS.map((group) => {
+        const visible = group.keys.filter((key) => keys.includes(key));
+        if (!visible.length) return null;
+        return (
+          <section key={group.title} className="flex flex-col gap-4">
+            <header>
+              <h2 className="text-base font-semibold">{group.title}</h2>
+              <p className="mt-1 text-sm text-muted">{group.description}</p>
+            </header>
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {visible.map((key) => (
           <li key={key}>
             <Link
               href={`/admin/settings/${key}`}
-              className="lift flex h-full items-start gap-4 surface-card p-5 transition-colors "
+              className="flex h-full items-start gap-3 rounded-card border border-line bg-card p-5 transition-colors hover:border-primary/40 hover:bg-blush/30"
             >
-              <IconBox icon={ICONS[key]} />
-              <span className="flex flex-1 flex-col gap-1">
+              <IconBox icon={ICONS[key] ?? Settings2} className="size-9 bg-surface bg-none text-muted" />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex items-center justify-between font-semibold text-ink">
-                  {SETTINGS[key].label}
+                  {SETTINGS_LABELS[key] ?? SETTINGS[key].label}
                   <ChevronRight aria-hidden="true" className="size-4 text-muted" />
                 </span>
                 <span className="text-sm text-muted">{SETTINGS_FIELDS[key].description}</span>
@@ -69,6 +82,9 @@ async function Cards() {
           </li>
         ))}
       </ul>
+          </section>
+        );
+      })}
       {can(user, "update", "security") ? <CachePurge /> : null}
     </div>
   );
@@ -79,7 +95,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Business & site settings"
-        description="Company details and the parts of the website that appear on every page."
+        description="Update your logo, contact details, social links and website preferences."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Cards />

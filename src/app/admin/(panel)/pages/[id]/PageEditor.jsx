@@ -269,9 +269,22 @@ export function PageEditor({ pageId, perms, previewPath }) {
       {error ? <Alert tone="error">{error}</Alert> : null}
       {!canEdit ? <Alert tone="info">Your role can view this page but not change it.</Alert> : null}
 
+      {page.slug === "contact" ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-card p-5">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold">Contact information</h2>
+            <p className="mt-1 text-sm text-muted">Phone, email, WhatsApp, address and hours are shared across the website.</p>
+          </div>
+          <Button href="/admin/settings/business" variant="secondary" size="sm">Edit contact details</Button>
+        </div>
+      ) : null}
+
       <section className="flex flex-col gap-4 surface-card p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-h4 text-primary">Sections</h2>
+          <div>
+            <h2 className="text-h4 text-ink">Page content</h2>
+            <p className="mt-1 text-xs text-muted">{content.sections.length} sections · Open a section to edit its content</p>
+          </div>
           {canEdit ? (
             <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
               <Plus aria-hidden="true" /> Add section
@@ -279,8 +292,7 @@ export function PageEditor({ pageId, perms, previewPath }) {
           ) : null}
         </div>
         <p className="text-sm text-muted">
-          Drag to change the order. Hidden sections stay saved but are not shown on the website. Open a
-          section to change its text and photos (Content) or its colours, spacing and sizes (Style).
+          Sections appear in this order on the website. Drag the handle to reorder, or use the eye icon to show and hide a section.
         </p>
         <SortableList
           disabled={!canEdit}
@@ -295,16 +307,16 @@ export function PageEditor({ pageId, perms, previewPath }) {
                     {SECTIONS[s.type].label}
                     {!s.isVisible ? <Badge>Hidden</Badge> : null}
                   </p>
-                  <p className="truncate text-[0.8125rem] text-muted">{summary(s)}</p>
+                  <p className="mt-1 line-clamp-2 text-[0.8125rem] text-muted">{summary(s)}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
-                    size="icon"
-                    variant="ghost"
+                    size="sm"
+                    variant="secondary"
                     aria-label={`Edit ${SECTIONS[s.type].label}`}
                     onClick={() => setEditing(s)}
                   >
-                    <Pencil aria-hidden="true" />
+                    <Pencil aria-hidden="true" /> Edit
                   </Button>
                   {canEdit ? (
                     <>

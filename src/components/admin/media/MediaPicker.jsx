@@ -55,22 +55,24 @@ export function MediaPicker({ label, value, onChange, accept = "image", folder =
 
   return (
     <Field label={label} hint={hint} error={error}>
-      <div className="flex items-center gap-3 rounded-btn bg-card shadow-[0_0_0_1px_var(--hairline),var(--sh-xs)] p-2.5">
+      <div className="admin-media-field">
         {value ? (
           <>
             <AssetThumb asset={value} className="size-16 shrink-0 rounded" />
-            <div className="min-w-0 flex-1 text-sm">
+            <div className="admin-media-info text-sm">
               <p className="truncate font-medium">{value.originalName || value.alt || "Selected file"}</p>
               <p className="truncate text-muted">
                 {value.type === "IMAGE" ? `Alt: ${value.alt}` : formatBytes(value.bytes)}
               </p>
             </div>
+            <div className="admin-media-actions">
             <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
               Change
             </Button>
             <Button size="icon" variant="ghost" aria-label={`Remove ${label}`} onClick={() => onChange(null)}>
               <X aria-hidden="true" />
             </Button>
+            </div>
           </>
         ) : (
           <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
@@ -95,7 +97,7 @@ export function MediaPicker({ label, value, onChange, accept = "image", folder =
           </>
         }
       >
-        <div className="flex flex-col gap-6">
+        {open ? <div className="flex flex-col gap-6">
           <MediaUploader
             accept={accept}
             folder={folder}
@@ -121,7 +123,7 @@ export function MediaPicker({ label, value, onChange, accept = "image", folder =
             </div>
           ) : null}
           <MediaBrowser accept={accept} onOpen={select} selectedId={selected?.id} reloadKey={reloadKey} />
-        </div>
+        </div> : null}
       </Dialog>
     </Field>
   );

@@ -241,7 +241,7 @@ export function AdminShell({ user, children }) {
   const [drawer, setDrawer] = useState(false);
 
   return (
-    <div className="min-h-dvh bg-surface text-[0.9375rem]">
+    <div className="min-h-dvh bg-bg text-sm">
       <a
         href="#admin-main"
         className="sr-only z-[60] rounded-btn bg-primary px-4 py-2 text-primary-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -266,7 +266,7 @@ export function AdminShell({ user, children }) {
       </Drawer>
 
       <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-hairline bg-[color-mix(in_oklab,var(--c-card)_85%,transparent)] px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-card px-4 sm:px-6">
           <button
             type="button"
             onClick={() => setDrawer(true)}
@@ -286,7 +286,7 @@ export function AdminShell({ user, children }) {
         <main
           id="admin-main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1280px] px-4 py-6 outline-none sm:px-6 lg:py-8"
+          className="mx-auto min-w-0 w-full max-w-[1440px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>

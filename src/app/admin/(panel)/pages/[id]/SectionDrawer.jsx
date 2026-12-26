@@ -76,16 +76,16 @@ export function SectionForm({ section, onApply, onCancel, readOnly, onLive, canc
         ))}
       </div>
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <fieldset disabled={readOnly} className={cn("flex flex-col gap-5", tab !== "content" && "hidden")}>
+      <fieldset disabled={readOnly} className={cn("min-w-0 flex flex-col gap-5", tab !== "content" && "hidden")}>
         <p className="text-sm text-muted">{def.description}</p>
         <ElementStylesContext.Provider value={elCtx}>
           <FormBuilder form={form} fields={def.fields} columns={1} />
         </ElementStylesContext.Provider>
       </fieldset>
       <fieldset disabled={readOnly} className={cn(tab !== "style" && "hidden")}>
-        <BlockStyleEditor value={style} onChange={setStyle} cards={CARD_SECTIONS[section.type] ?? null} />
+        {tab === "style" ? <BlockStyleEditor value={style} onChange={setStyle} cards={CARD_SECTIONS[section.type] ?? null} /> : null}
       </fieldset>
-      <div className="sticky bottom-0 -mx-5 flex justify-end gap-2 border-t border-line bg-card px-5 py-3">
+      <div className="admin-section-actions">
         <Button variant="ghost" onClick={onCancel}>
           {cancelLabel}
         </Button>
@@ -102,7 +102,7 @@ export function SectionDrawer({ section, onApply, onClose, readOnly }) {
       open={Boolean(section)}
       onClose={onClose}
       title={section ? `Edit: ${SECTIONS[section.type].label}` : ""}
-      className="w-[min(640px,calc(100%-24px))]"
+      className="w-[min(720px,100%)]"
     >
       {section ? (
         <SectionForm

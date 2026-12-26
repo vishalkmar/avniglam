@@ -6,6 +6,7 @@ import { FormBuilder, useZodForm } from "@/components/admin/FormBuilder";
 import { RevisionHistory } from "@/components/admin/RevisionHistory";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { SETTINGS_FIELDS } from "@/components/admin/settings/fields";
+import { settingsSections } from "@/components/admin/settings/navigation";
 import { useToast } from "@/components/ui/Feedback";
 import { Alert, Skeleton } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
@@ -47,9 +48,17 @@ function Editor({ settingKey, initial, media, updatedAt, canEdit }) {
       {error ? <Alert tone="error">{error}</Alert> : null}
       <fieldset
         disabled={!canEdit}
-        className="surface-card p-6 disabled:opacity-80"
+        className="min-w-0 overflow-hidden rounded-card border border-line bg-card disabled:opacity-80"
       >
-        <FormBuilder form={form} fields={cfg.fields} mediaCache={media} />
+        {settingsSections(settingKey, cfg.fields).map((section) => (
+          <section key={section.title} className="admin-settings-section">
+            <header>
+              <h2>{section.title === "Details" ? SETTINGS[settingKey].label : section.title}</h2>
+              {section.description ? <p>{section.description}</p> : null}
+            </header>
+            <FormBuilder form={form} fields={section.fields} mediaCache={media} />
+          </section>
+        ))}
       </fieldset>
       {canEdit ? (
         <SaveBar

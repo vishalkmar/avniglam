@@ -232,12 +232,12 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
   if (type === "group") {
     const obj = value ?? {};
     return (
-      <fieldset className="flex flex-col gap-3 surface-card p-4">
-        <legend className="px-1 text-label text-ink">{def.label}</legend>
+      <fieldset className="admin-form-group admin-form-container flex flex-col gap-3">
+        <legend>{def.label}</legend>
         {def.hint ? <p className="-mt-1 text-[0.8125rem] text-muted">{def.hint}</p> : null}
-        <div className={cn("grid gap-4", def.columns !== 1 && "md:grid-cols-2")}>
+        <div className="admin-form-grid" data-columns={def.columns ?? 2}>
           {def.fields.map((sub) => (
-            <div key={sub.name} className={sub.wide ? "md:col-span-2" : ""}>
+            <div key={sub.name} className={isWide(sub) ? "admin-form-wide" : ""}>
               <FieldControl
                 def={sub}
                 value={obj[sub.name]}
@@ -267,26 +267,15 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
       onChange(next);
     };
     return (
-      <fieldset className="flex flex-col gap-3 surface-card p-4">
-        <legend className="px-1 text-label text-ink">{def.label}</legend>
+      <fieldset className="admin-form-group flex flex-col gap-3">
+        <legend>{def.label} <span className="ml-1 text-xs font-normal text-muted">({list.length})</span></legend>
         {def.hint ? <p className="-mt-1 text-[0.8125rem] text-muted">{def.hint}</p> : null}
         {list.length === 0 ? <p className="text-sm text-muted">None added.</p> : null}
         {list.map((item, i) => (
-          <div key={i} className="flex items-start gap-3 rounded-btn bg-surface shadow-[inset_0_0_0_1px_var(--hairline)] p-3">
-            <div className="grid flex-1 gap-3 md:grid-cols-2">
-              {def.fields.map((sub) => (
-                <FieldControl
-                  key={sub.name}
-                  def={sub}
-                  value={item[sub.name]}
-                  onChange={(v) => onChange(list.map((it, j) => (j === i ? { ...it, [sub.name]: v } : it)))}
-                  errors={errors}
-                  path={`${path}.${i}.${sub.name}`}
-                  mediaCache={mediaCache}
-                />
-              ))}
-            </div>
-            <div className="mt-6 flex flex-col gap-1">
+          <div key={i} className="admin-repeat-item">
+            <div className="admin-repeat-toolbar">
+              <span className="min-w-0 truncate text-xs font-semibold capitalize">{def.itemLabel ?? "Item"} {i + 1}</span>
+              <div className="flex shrink-0 items-center gap-0.5">
               {def.sortable !== false ? (
                 <>
                   <Button
@@ -328,6 +317,23 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
               >
                 <Trash2 aria-hidden="true" />
               </Button>
+              </div>
+            </div>
+            <div className="admin-form-container p-4">
+              <div className="admin-form-grid" data-columns={def.columns ?? 2}>
+                {def.fields.map((sub) => (
+                  <div key={sub.name} className={isWide(sub) ? "admin-form-wide" : ""}>
+                    <FieldControl
+                      def={sub}
+                      value={item[sub.name]}
+                      onChange={(v) => onChange(list.map((it, j) => (j === i ? { ...it, [sub.name]: v } : it)))}
+                      errors={errors}
+                      path={`${path}.${i}.${sub.name}`}
+                      mediaCache={mediaCache}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ))}
@@ -409,11 +415,12 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
 export function FormBuilder({ form, fields, columns = 2, className, mediaCache }) {
   const { values, set, errors } = form;
   return (
-    <div className={cn("grid gap-5", columns === 2 && "md:grid-cols-2", className)}>
+    <div className={cn("admin-form-container", className)}>
+      <div className="admin-form-grid" data-columns={columns}>
       {fields.map((f) => {
-        const wide = f.wide || ["richtext", "textarea", "group", "repeater", "media"].includes(f.type);
+        const wide = isWide(f);
         return (
-          <div key={f.name} className={wide ? "md:col-span-2" : ""}>
+          <div key={f.name} className={wide ? "admin-form-wide" : ""}>
             <FieldControl
               def={f}
               value={values[f.name]}
@@ -425,6 +432,11 @@ export function FormBuilder({ form, fields, columns = 2, className, mediaCache }
           </div>
         );
       })}
+      </div>
     </div>
   );
+}
+
+function isWide(field) {
+  return field.wide || ["richtext", "textarea", "group", "repeater", "media", "services"].includes(field.type);
 }

@@ -58,6 +58,7 @@ export function VisualEditor({ page, pages, items, perms }) {
   const [selected, setSelected] = useState(null);
   const [side, setSide] = useState(null); // { kind: "chrome", part } | { kind: "item", item }
   const [device, setDevice] = useState("desktop");
+  const [panel, setPanel] = useState("content");
   const [path, setPath] = useState(page.path ?? items?.[0]?.path ?? "/");
   const [adding, setAdding] = useState(false);
   const [past, setPast] = useState([]);
@@ -460,9 +461,16 @@ export function VisualEditor({ page, pages, items, perms }) {
         </Alert>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-[240px_1fr_360px]">
+      <div className="admin-editor-switcher" role="group" aria-label="Editor workspace">
+        {[["blocks", "Sections"], ["content", "Edit content"], ["preview", "Preview page"]].map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={panel === value} onClick={() => setPanel(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="admin-visual-layout" data-panel={panel}>
         {/* Blocks */}
-        <aside aria-label="Blocks" className="flex min-h-0 flex-col border-r border-line bg-card">
+        <aside aria-label="Blocks" className="admin-editor-blocks flex min-h-0 flex-col border-r border-line bg-card">
           <p className="px-4 pt-3 pb-2 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">
             {page.title}
           </p>
@@ -480,7 +488,7 @@ export function VisualEditor({ page, pages, items, perms }) {
                 >
                   <button
                     type="button"
-                    onClick={() => setSelected(i)}
+                    onClick={() => { setSelected(i); setPanel("content"); }}
                     aria-current={selected === i ? "true" : undefined}
                     className={cn(
                       "min-w-0 flex-1 truncate px-2 py-2 text-left text-sm",
@@ -567,7 +575,7 @@ export function VisualEditor({ page, pages, items, perms }) {
         </aside>
 
         {/* Canvas */}
-        <main className="flex min-h-0 justify-center overflow-auto bg-surface p-3">
+        <main className="admin-editor-canvas flex min-h-0 justify-center overflow-auto bg-surface p-3">
           {nonce ? (
             <iframe
               ref={frame}
@@ -582,7 +590,7 @@ export function VisualEditor({ page, pages, items, perms }) {
         </main>
 
         {/* Inspector */}
-        <aside aria-label="Inspector" className="min-h-0 overflow-y-auto border-l border-line bg-card p-5">
+        <aside aria-label="Inspector" className="admin-editor-inspector min-h-0 overflow-y-auto border-l border-line bg-card p-5">
           {side?.kind === "chrome" ? (
             <div className="flex flex-col gap-3">
               <h2 className="text-h4 text-primary">{side.part === "header" ? "Header" : "Footer"}</h2>

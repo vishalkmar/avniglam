@@ -59,7 +59,7 @@ export function StylableField({ path, children, isButton = false }) {
   const styled = Boolean(value);
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
+      <div className="admin-stylable-label relative">
         {children}
         <button
           type="button"
