@@ -105,7 +105,7 @@ export function RichTextEditor({ value, onChange, label, hint, minHeight = 200, 
     const href = safeHref(input);
     if (!href)
       return window.alert(
-        "That link is not allowed. Use https://, mailto:, tel: or a page path like /products.",
+        "That link is not allowed. Use https://, mailto:, tel: or a page path like /services.",
       );
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
   }

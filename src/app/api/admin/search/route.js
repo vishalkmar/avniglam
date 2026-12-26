@@ -1,4 +1,3 @@
-import { enquiryScope } from "@/lib/admin/enquiries";
 import { requireAdmin } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
@@ -17,7 +16,6 @@ export const GET = route(async (req) => {
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 80);
   if (q.length < 2) return json({ ok: true, groups: [] });
   const live = { deletedAt: null };
-  const enquiryWhere = can(user, "read", "enquiries") ? await enquiryScope(user) : {};
 
   const jobs = [
     can(user, "read", "services") &&
@@ -56,40 +54,6 @@ export const GET = route(async (req) => {
         .then((r) => ({
           group: "Pages",
           items: r.map((p) => ({ title: p.title, meta: p.slug, href: `/admin/pages/${p.id}` })),
-        })),
-    can(user, "read", "insights") &&
-      db.post
-        .findMany({
-          where: { ...live, OR: [{ title: like(q) }, { slug: like(q) }] },
-          take: TAKE,
-          select: { id: true, title: true, status: true },
-        })
-        .then((r) => ({
-          group: "Articles",
-          items: r.map((p) => ({
-            title: p.title,
-            meta: p.status.toLowerCase(),
-            href: `/admin/insights/${p.id}`,
-          })),
-        })),
-    can(user, "read", "enquiries") &&
-      db.enquiry
-        .findMany({
-          where: {
-            ...enquiryWhere,
-            OR: [{ name: like(q) }, { area: like(q) }, { email: like(q) }, { phone: like(q) }],
-          },
-          orderBy: { createdAt: "desc" },
-          take: TAKE,
-          select: { id: true, name: true, area: true, type: true },
-        })
-        .then((r) => ({
-          group: "Bookings",
-          items: r.map((e) => ({
-            title: e.area ? `${e.name}, ${e.area}` : e.name,
-            meta: e.type.toLowerCase(),
-            href: `/admin/enquiries/${e.id}`,
-          })),
         })),
     can(user, "read", "media") &&
       db.mediaAsset

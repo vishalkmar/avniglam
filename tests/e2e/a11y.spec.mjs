@@ -33,7 +33,6 @@ const ADMIN = [
   "/admin/enquiries",
   "/admin/settings",
   "/admin/redirects",
-  "/admin/insights",
   "/admin/faqs",
   "/admin/trash",
 ];

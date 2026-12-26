@@ -55,7 +55,6 @@ const TARGETS = [
   ["@/app/api/admin/redirects/route", "POST"],
   ["@/app/api/admin/gallery/route", "PUT"],
   ["@/app/api/admin/faqs/route", "PUT"],
-  ["@/app/api/admin/posts/route", "POST"],
 ];
 
 beforeAll(async () => {

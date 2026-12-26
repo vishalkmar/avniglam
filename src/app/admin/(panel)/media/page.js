@@ -8,7 +8,7 @@ import { cloudinaryEnabled } from "@/lib/cloudinary";
 
 import { MediaLibrary } from "./MediaLibrary";
 
-export const metadata = { title: "Media" };
+export const metadata = { title: "Photo library" };
 
 async function Content() {
   const user = await requirePermissionPage("read", "media", "/admin/media");
@@ -24,7 +24,7 @@ export default function MediaPage() {
   return (
     <>
       <PageHeader
-        title="Media"
+        title="Photo library"
         description="Photos, logos and PDF documents used across the website. Upload once, use anywhere."
       />
       <Suspense fallback={<Skeleton className="h-96" />}>

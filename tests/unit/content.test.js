@@ -137,48 +137,6 @@ describe("FAQ and testimonials", () => {
   });
 });
 
-describe("journal admin", () => {
-  it("publishes now, schedules for later (hidden until then) and sanitises the body", async () => {
-    await as("EDITOR");
-    const list = await import("@/app/api/admin/posts/route");
-    const item = await import("@/app/api/admin/posts/[id]/route");
-    const body = `<h2>Section</h2><p>${"word ".repeat(30)}</p><script>alert(1)</script><p onclick="x()">ok</p>`;
-    const base = {
-      title: `Post ${stamp}`,
-      slug: `post-${stamp}`,
-      excerpt: "Summary",
-      body,
-      category: "Skincare",
-    };
-
-    const draft = await list.POST(req("POST", { ...base }));
-    expect(draft.status).toBe(201);
-    const { id } = await draft.json();
-    const saved = await db.post.findUnique({ where: { id } });
-    expect(saved.body).not.toMatch(/script|onclick/);
-    expect(saved.publishedAt).toBeNull();
-
-    const later = new Date(Date.now() + 3 * 86_400_000).toISOString();
-    expect(
-      (await item.PUT(req("PUT", { ...base, status: "PUBLISHED", publishAt: later }), ctx(id))).status,
-    ).toBe(200);
-    const shape = await (await item.GET(req("GET"), ctx(id))).json();
-    expect(shape.post.publishAt).toBe(later);
-    expect(shape.live).toBe(false);
-
-    expect(
-      (await item.PUT(req("PUT", { ...base, status: "PUBLISHED", publishAt: "" }), ctx(id))).status,
-    ).toBe(200);
-    expect((await db.post.findUnique({ where: { id } })).publishedAt.getTime()).toBeLessThanOrEqual(Date.now());
-  });
-
-  it("a viewer cannot write articles", async () => {
-    await as("VIEWER");
-    const list = await import("@/app/api/admin/posts/route");
-    expect((await list.POST(req("POST", { title: "x" }))).status).toBe(403);
-  });
-});
-
 describe("newsletter", () => {
   beforeEach(() => {
     __resetMemoryLimits();

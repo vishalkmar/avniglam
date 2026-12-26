@@ -104,7 +104,7 @@ export function WeekBars({ data, title, unit }) {
   );
 }
 
-/** Ranked horizontal bars (top products). The value is printed in text ink beside every bar. */
+/** Ranked horizontal bars (top services). The value is printed in text ink beside every bar. */
 export function RankBars({ data, title, unit }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (

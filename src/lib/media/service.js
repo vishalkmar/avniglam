@@ -216,7 +216,7 @@ export async function assetUsage(id) {
       label: `Service gallery: ${g.service.name}`,
       href: `/admin/services/${g.service.id}`,
     })),
-    ...posts.map((p) => ({ label: `Journal cover: ${p.title}`, href: `/admin/insights/${p.id}` })),
+    ...posts.map((p) => ({ label: `Journal cover: ${p.title}`, href: "/admin/trash" })),
     ...galleryItems.map((g) => ({ label: `Gallery: ${g.caption || "photo"}`, href: null })),
     ...sections.map((s) => ({ label: `Page section: ${s.title}`, href: `/admin/pages/${s.pageId}` })),
     ...settings.map((s) => ({ label: `Site settings: ${s.key}`, href: "/admin/settings" })),

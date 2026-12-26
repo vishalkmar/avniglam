@@ -78,7 +78,7 @@ export default function PagesIndex() {
     <>
       <PageHeader
         title="Pages"
-        description="Website pages built from sections. Company pages (About, Why us, Quality) are added in the next phase."
+        description="Website pages built from sections. Open a page to change its text, photos and sections."
       />
       <Suspense fallback={<Skeleton className="h-40" />}>
         <List />

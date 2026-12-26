@@ -6,7 +6,7 @@ import { can } from "@/lib/auth/permissions";
 
 import { RedirectsManager } from "./RedirectsManager";
 
-export const metadata = { title: "Redirects" };
+export const metadata = { title: "SEO redirects" };
 
 async function Content() {
   const user = await requirePermissionPage("read", "seo", "/admin/redirects");

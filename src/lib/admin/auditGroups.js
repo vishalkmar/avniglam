@@ -6,7 +6,7 @@ export const AUDIT_GROUPS = [
   { value: "user", label: "Users" },
   { value: "preview", label: "Preview" },
   { value: "page", label: "Pages" },
-  { value: "product", label: "Products" },
+  { value: "service", label: "Services" },
   { value: "category", label: "Categories" },
   { value: "media", label: "Media" },
   { value: "enquiry", label: "Enquiries" },

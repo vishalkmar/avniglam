@@ -122,7 +122,7 @@ export function RedirectsManager({ canEdit }) {
   return (
     <>
       <PageHeader
-        title="Redirects"
+        title="SEO redirects"
         description="Old addresses and where they now go. Changing a service, category or article URL adds one here automatically."
         actions={
           canEdit ? (

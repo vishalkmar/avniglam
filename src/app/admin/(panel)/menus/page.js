@@ -7,7 +7,7 @@ import { can } from "@/lib/auth/permissions";
 
 import { MenuBuilder } from "./MenuBuilder";
 
-export const metadata = { title: "Menus" };
+export const metadata = { title: "Header & footer menus" };
 
 async function Content() {
   const user = await requirePermissionPage("read", "menus", "/admin/menus");
@@ -18,8 +18,8 @@ export default function MenusPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Menus"
-        description="Links in the header, the products mega menu and the footer. Drag to reorder; hidden links stay saved but are not shown."
+        title="Header & footer menus"
+        description="Links in the header, the Beauty Categories menu and the footer. Drag to reorder; hidden links stay saved but are not shown."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Content />

@@ -21,7 +21,7 @@ export default function ThemePage() {
   return (
     <>
       <PageHeader
-        title="Theme"
+        title="Theme & colours"
         description="Colours, fonts and shapes for the whole website. Prepare a theme, preview it, then make it live — no developer needed."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>

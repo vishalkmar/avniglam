@@ -16,7 +16,7 @@ import { Alert } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
 
 const ROLE_OPTIONS = [
-  { value: "EDITOR", label: "Editor — edits pages, products and enquiries" },
+  { value: "EDITOR", label: "Editor — edits pages, services and photos" },
   { value: "VIEWER", label: "Viewer — read only" },
   { value: "SUPER_ADMIN", label: "Super admin — everything, including users and security" },
 ];

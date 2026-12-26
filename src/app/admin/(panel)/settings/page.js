@@ -76,7 +76,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
+        title="Business & site settings"
         description="Company details and the parts of the website that appear on every page."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>

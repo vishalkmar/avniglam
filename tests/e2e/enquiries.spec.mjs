@@ -55,7 +55,7 @@ test("contact page: one form, checked, then WhatsApp with the details", async ({
   expect(url).toContain("Bridal makeup");
 });
 
-test("admin: bell shows new enquiries, inbox filters, detail changes status and keeps a timeline", async ({
+test("admin: inbox filters, detail changes status and keeps a timeline", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -63,10 +63,8 @@ test("admin: bell shows new enquiries, inbox filters, detail changes status and 
     data: { type: "CALLBACK", name: `Bell ${stamp}`, phone: "9810012345", email: `bell-${stamp}@example.in` },
   });
   await signInWithOtp(page, editor.email, editor.password);
-  const bell = page.getByTestId("enquiry-bell");
-  await expect(bell).toHaveAccessibleName(/\d+ new enquir/);
-  await bell.click();
-  await page.getByRole("link", { name: "Open the inbox" }).click();
+  // The inbox is no longer in the menu (booking is on WhatsApp) but stays reachable by address.
+  await page.goto("/admin/enquiries");
   await expect(page.getByRole("heading", { name: "Bookings & enquiries", level: 1 })).toBeVisible();
   await page.getByLabel(/Search name, phone/).fill(`Bell ${stamp}`);
   await expect(page.getByRole("row")).toHaveCount(2);

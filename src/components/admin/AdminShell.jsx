@@ -12,7 +12,6 @@ import { adminFetch } from "@/lib/client/adminFetch";
 import { cn } from "@/lib/utils";
 
 import { AdminSearch } from "./AdminSearch";
-import { EnquiryBell } from "./EnquiryBell";
 import { IdleGuard } from "./IdleGuard";
 import { NAV_GROUPS, SEGMENT_LABELS } from "./nav";
 import { StepUpDialog } from "./StepUpDialog";
@@ -286,7 +285,6 @@ export function AdminShell({ user, children }) {
           <IdleGuard />
           <StepUpDialog />
           <AdminSearch />
-          {can(user, "read", "enquiries") ? <EnquiryBell /> : null}
           <UserMenu user={user} />
         </header>
         <main

@@ -4,10 +4,8 @@ import {
   FolderTree,
   GalleryHorizontalEnd,
   Images,
-  Inbox,
   LayoutDashboard,
   ListTree,
-  Mail,
   Palette,
   Quote,
   ScrollText,
@@ -20,49 +18,48 @@ import {
 } from "lucide-react";
 
 /**
- * Admin navigation. `resource` ties each item to the role matrix (items a role cannot read are hidden).
- * `phase` marks sections that are not built yet: shown greyed out with "Soon", never as a dead link.
+ * Admin navigation (docs/cms/03-Design.md §1). `resource` ties each item to the role matrix (items a role
+ * cannot read are hidden). Only areas that serve this website are listed: booking happens on WhatsApp
+ * and no email is sent, so the journal, emails and enquiry inbox are not here.
  */
 export const NAV_GROUPS = [
   {
     label: "Overview",
-    items: [
-      { href: "/admin", label: "Dashboard", icon: LayoutDashboard, resource: "dashboard", exact: true },
-    ],
-  },
-  {
-    label: "Content",
-    items: [
-      { href: "/admin/pages", label: "Pages", icon: FileText, resource: "pages" },
-      { href: "/admin/services", label: "Services", icon: Sparkles, resource: "services" },
-      { href: "/admin/categories", label: "Categories", icon: FolderTree, resource: "categories" },
-      { href: "/admin/media", label: "Media", icon: Images, resource: "media" },
-      { href: "/admin/gallery", label: "Gallery", icon: GalleryHorizontalEnd, resource: "media" },
-      { href: "/admin/faqs", label: "FAQ", icon: CircleHelp, resource: "pages" },
-      { href: "/admin/testimonials", label: "Testimonials", icon: Quote, resource: "pages" },
-    ],
-  },
-  {
-    label: "Bookings",
-    items: [{ href: "/admin/enquiries", label: "Bookings & enquiries", icon: Inbox, resource: "enquiries" }],
+    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, resource: "dashboard", exact: true }],
   },
   {
     label: "Website",
     items: [
-      { href: "/admin/menus", label: "Menus", icon: ListTree, resource: "menus" },
-      { href: "/admin/theme", label: "Theme", icon: Palette, resource: "theme" },
-      { href: "/admin/settings", label: "Settings", icon: Settings, resource: "siteSettings" },
-      { href: "/admin/redirects", label: "Redirects", icon: Search, resource: "seo" },
-      { href: "/admin/emails", label: "Emails", icon: Mail, resource: "siteSettings" },
+      { href: "/admin/pages", label: "Pages", icon: FileText, resource: "pages" },
+      { href: "/admin/menus", label: "Header & footer menus", icon: ListTree, resource: "menus" },
+      { href: "/admin/theme", label: "Theme & colours", icon: Palette, resource: "theme" },
+      { href: "/admin/faqs", label: "FAQ", icon: CircleHelp, resource: "pages" },
+      { href: "/admin/testimonials", label: "Reviews", icon: Quote, resource: "pages" },
     ],
   },
   {
-    label: "Administration",
+    label: "Catalogue",
     items: [
+      { href: "/admin/services", label: "Services", icon: Sparkles, resource: "services" },
+      { href: "/admin/categories", label: "Categories", icon: FolderTree, resource: "categories" },
+    ],
+  },
+  {
+    label: "Media",
+    items: [
+      { href: "/admin/media", label: "Photo library", icon: Images, resource: "media" },
+      { href: "/admin/gallery", label: "Gallery", icon: GalleryHorizontalEnd, resource: "media" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { href: "/admin/settings", label: "Business & site settings", icon: Settings, resource: "siteSettings" },
+      { href: "/admin/redirects", label: "SEO redirects", icon: Search, resource: "seo" },
       { href: "/admin/users", label: "Users", icon: Users, resource: "users" },
-      { href: "/admin/audit", label: "Audit log", icon: ScrollText, resource: "audit" },
-      { href: "/admin/trash", label: "Trash", icon: Trash2, resource: "dashboard" },
       { href: "/admin/security", label: "My security", icon: ShieldCheck, resource: null },
+      { href: "/admin/audit", label: "Activity log", icon: ScrollText, resource: "audit" },
+      { href: "/admin/trash", label: "Trash", icon: Trash2, resource: "dashboard" },
     ],
   },
 ];
@@ -76,6 +73,8 @@ export const SEGMENT_LABELS = {
   forbidden: "No access",
   components: "Components",
   faqs: "FAQ",
-  insights: "Journal",
+  testimonials: "Reviews",
+  audit: "Activity log",
   enquiries: "Bookings",
+  emails: "Emails",
 };

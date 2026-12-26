@@ -86,8 +86,8 @@ export function AdminSearch() {
             aria-expanded={flat.length > 0}
             aria-controls={listId}
             aria-activedescendant={flat.length ? `${listId}-${active}` : undefined}
-            aria-label="Search products, pages, enquiries, media and more"
-            placeholder="Product, CAS number, page, customer, file…"
+            aria-label="Search services, categories, pages, photos and users"
+            placeholder="Service, category, page, photo…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {

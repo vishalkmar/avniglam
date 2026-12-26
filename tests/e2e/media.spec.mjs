@@ -44,8 +44,8 @@ async function signIn(page) {
 
 test("upload by picker and drag-drop, add alt text and focal point, link guard", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("navigation", { name: "Admin" }).first().getByRole("link", { name: "Media" }).click();
-  await expect(page.getByRole("heading", { name: "Media", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Admin" }).first().getByRole("link", { name: "Photo library" }).click();
+  await expect(page.getByRole("heading", { name: "Photo library", level: 1 })).toBeVisible();
 
   // 1. File picker
   await page

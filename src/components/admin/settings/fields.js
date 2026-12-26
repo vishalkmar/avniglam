@@ -121,11 +121,11 @@ export const SETTINGS_FIELDS = {
         name: "ctaHref",
         label: "Button link",
         required: true,
-        hint: "A page path like /contact#quote, or a full https:// link.",
+        hint: "A page path like /contact, /book or a full https:// link.",
       },
       { name: "showCall", label: "Show a Call button next to it", type: "checkbox" },
       { name: "sticky", label: "Keep the header visible while scrolling", type: "checkbox" },
-      { name: "showSearch", label: "Show product search", type: "checkbox" },
+      { name: "showSearch", label: "Show service search", type: "checkbox" },
       {
         name: "floatingCall",
         label: "Floating Call button on phones",

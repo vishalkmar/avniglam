@@ -57,7 +57,7 @@ test("super admin: shell, users, invite, audit log", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Good to see you/ })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Admin" }).first();
   await expect(nav.getByRole("link", { name: "Users" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Audit log" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Activity log" })).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin-dashboard-1280.png`, fullPage: true });
 
   await nav.getByRole("link", { name: "Users" }).click();
@@ -84,7 +84,7 @@ test("super admin: shell, users, invite, audit log", async ({ page }) => {
   await page.keyboard.press("Escape");
 
   // Audit log shows the invite
-  await nav.getByRole("link", { name: "Audit log" }).click();
+  await nav.getByRole("link", { name: "Activity log" }).click();
   await page.getByRole("combobox", { name: "Areas" }).selectOption("user");
   await expect(page.getByText("user.invite").first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin-audit-1280.png`, fullPage: true });
@@ -100,7 +100,7 @@ test("viewer: read-only navigation, users area forbidden", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Admin" }).first();
   await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Audit log" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Activity log" })).toHaveCount(0);
 
   await page.goto("/admin/users");
   await page.waitForURL(/\/admin\/forbidden/);

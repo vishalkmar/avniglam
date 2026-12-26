@@ -21,7 +21,6 @@ export const MEDIA_FOLDERS = [
   { value: "pages", label: "Pages and banners" },
   { value: "gallery", label: "Gallery" },
   { value: "logos", label: "Logos" },
-  { value: "insights", label: "Journal" },
   { value: "documents", label: "Documents (price lists, PDFs)" },
 ];
 export const FOLDER_VALUES = MEDIA_FOLDERS.map((f) => f.value);
