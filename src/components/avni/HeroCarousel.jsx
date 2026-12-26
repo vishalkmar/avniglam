@@ -34,7 +34,7 @@ function useShow3d(enabled) {
  * Hero carousel: a wine-coloured stage with a gold arch frame. Photos cross-fade, the text rises in.
  * Slides come from Admin > Pages > Home. The headline on show is always the page's one H1.
  */
-export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) {
+export function HeroCarousel({ slides, autoplay = true, show3d = true, trust, badge = { text: "Beauty at home · Bridal · Skin · Hair · ", center: "Avni" }, showInset = true }) {
   const t = useT();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoplay);
@@ -101,7 +101,7 @@ export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) 
                 />
               ))}
             </div>
-            {n > 1 ? (
+            {n > 1 && showInset ? (
               <button
                 type="button"
                 onClick={() => go(index + 1)}
@@ -111,12 +111,11 @@ export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) 
                 <Image key={inset.image.src} src={inset.image.src} alt="" fill sizes="160px" className="object-cover object-[50%_20%]" />
               </button>
             ) : null}
-            <RoundSeal
-              text="Beauty at home · Bridal · Skin · Hair · "
-              className="absolute -top-2 -right-3 size-24 bg-[#FFE9B8] text-[#7A1038] md:top-6 md:-right-10 md:size-32"
-            >
-              <span className="font-script text-[1.5rem] md:text-[2rem]">Avni</span>
-            </RoundSeal>
+            {badge?.text ? (
+              <RoundSeal text={badge.text} className="absolute -top-2 -right-3 size-24 bg-[#FFE9B8] text-[#7A1038] md:top-6 md:-right-10 md:size-32">
+                {badge.center ? <span className="font-script text-[1.5rem] md:text-[2rem]">{badge.center}</span> : null}
+              </RoundSeal>
+            ) : null}
           </div>
 
           {/* Text */}

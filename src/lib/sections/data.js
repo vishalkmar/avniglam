@@ -67,6 +67,26 @@ export async function getFeaturedServices(limit = 8) {
   );
 }
 
+/** Services chosen by hand, in the chosen order (home sections with "The ones I choose"). */
+export async function getServicesBySlugs(slugs = [], { withIncludes = false } = {}) {
+  "use cache";
+  tag(TAGS.services, TAGS.categories, TAGS.media);
+  const order = (rows) => slugs.map((s) => rows.find((r) => r.slug === s)).filter(Boolean);
+  if (!slugs.length) return [];
+  return safe(
+    "chosen",
+    async () =>
+      order(
+        await db.service.findMany({
+          where: { ...PUBLISHED, slug: { in: slugs }, category: PUBLISHED },
+          select: withIncludes ? { ...cardSelect, includes: true } : cardSelect,
+        }),
+      ),
+    [],
+    () => order(starterCatalogue().services),
+  );
+}
+
 /** Services marked "Package" (featured packages section). Popular packages first. */
 export async function getPackages(limit = 6) {
   "use cache";
@@ -89,7 +109,7 @@ export async function getPackages(limit = 6) {
   );
 }
 
-export async function getTestimonials() {
+export async function getTestimonials(limit = 6) {
   "use cache";
   tag(TAGS.testimonials);
   return safe(
@@ -98,7 +118,7 @@ export async function getTestimonials() {
       db.testimonial.findMany({
         where: { isVisible: true },
         orderBy: { order: "asc" },
-        take: 6,
+        take: Math.min(12, Math.max(1, limit)),
         select: { id: true, quote: true, name: true, role: true, company: true, city: true },
       }),
     [],

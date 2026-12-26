@@ -33,7 +33,6 @@ export const TEXT_DEFAULTS = {
   "btn.bookWhatsapp": T("buttons", "Floating WhatsApp button", "Book on WhatsApp", 30),
   "btn.home": T("buttons", "Go home button", "Go to the home page", 40),
   "btn.contactUs": T("buttons", "Contact us button", "Contact us", 30),
-  "btn.stillQuestion": T("buttons", "FAQ section button", "Still have a question?", 40),
   "btn.allCategories": T("buttons", "All categories link", "All categories", 30),
   "btn.browseAll": T("buttons", "Browse all services link", "Browse all services", 40),
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { MediaPicker } from "./media/MediaPicker";
 import { RichTextEditor } from "./RichTextEditor";
+import { ServicePicker } from "./ServicePicker";
 import { StylableField } from "./style/ElementStyle";
 import { ColorField } from "./style/StyleFields";
 
@@ -203,6 +204,9 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
       </fieldset>
     );
   }
+  if (type === "services")
+    return <ServicePicker label={def.label} hint={def.hint} value={Array.isArray(value) ? value : []} onChange={onChange} max={def.max ?? 12} onlyPackages={def.onlyPackages} />;
+
   if (type === "color")
     return (
       <div className="flex flex-col gap-1">
@@ -283,7 +287,7 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
               ))}
             </div>
             <div className="mt-6 flex flex-col gap-1">
-              {def.sortable ? (
+              {def.sortable !== false ? (
                 <>
                   <Button
                     size="icon"
@@ -304,6 +308,17 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
                     <ArrowDown aria-hidden="true" />
                   </Button>
                 </>
+              ) : null}
+              {list.length < (def.max ?? 10) ? (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Duplicate ${def.itemLabel ?? "item"} ${i + 1}`}
+                  title="Duplicate"
+                  onClick={() => onChange([...list.slice(0, i + 1), structuredClone(item), ...list.slice(i + 1)])}
+                >
+                  <Copy aria-hidden="true" />
+                </Button>
               ) : null}
               <Button
                 size="icon"

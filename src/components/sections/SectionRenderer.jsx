@@ -1,4 +1,4 @@
-import { getFeaturedServices, getPackages, getTestimonials } from "@/lib/sections/data";
+import { getFeaturedServices, getPackages, getServicesBySlugs, getTestimonials } from "@/lib/sections/data";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { getMedia } from "@/lib/site-data";
 import { styleProps } from "@/lib/style/css";
@@ -51,9 +51,9 @@ const STICKY = new Set(["bridalJourney", "featuredPackages"]);
 
 /** Data sections render nothing without data; drop them first so the background rhythm stays right. */
 const HAS_DATA = {
-  popularServices: async (d) => (await getFeaturedServices(d.limit)).length > 0,
-  featuredPackages: async (d) => (await getPackages(d.limit)).length > 0,
-  testimonials: async () => (await getTestimonials()).length > 0,
+  popularServices: async (d) => (d.pick === "chosen" && d.services?.length ? (await getServicesBySlugs(d.services)).length : (await getFeaturedServices(d.limit)).length) > 0,
+  featuredPackages: async (d) => (d.pick === "chosen" && d.services?.length ? (await getServicesBySlugs(d.services)).length : (await getPackages(d.limit)).length) > 0,
+  testimonials: async (d) => (await getTestimonials(d.limit)).length > 0,
 };
 
 /**

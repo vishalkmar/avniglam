@@ -16,7 +16,7 @@ import Link from "@/components/ui/SmartLink";
 import { Accordion } from "@/components/ui/Tabs";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS, groupStyle } from "@/lib/catalogue/groups";
-import { getFeaturedServices, getGalleryItems, getPackages, getTestimonials } from "@/lib/sections/data";
+import { getFeaturedServices, getGalleryItems, getPackages, getServicesBySlugs, getTestimonials } from "@/lib/sections/data";
 import { iconFor } from "@/lib/sections/icons";
 import { imageForService } from "@/lib/stockImages";
 import { el, headEl } from "@/lib/style/element";
@@ -54,12 +54,21 @@ export async function HeroCarouselSection({ data }) {
       </div>
     </div>
   ) : null;
-  return <HeroCarousel slides={slides} autoplay={data.autoplay} show3d={data.show3d} trust={trust} />;
+  return (
+    <HeroCarousel
+      slides={slides}
+      autoplay={data.autoplay}
+      show3d={data.show3d}
+      trust={trust}
+      badge={data.showBadge === false ? null : { text: data.badgeText, center: data.badgeCenter }}
+      showInset={data.showInset !== false}
+    />
+  );
 }
 
 /* ------------------------------------------------------------------ popular services */
 export async function PopularServices({ data, tone: t }) {
-  const services = await getFeaturedServices(data.limit);
+  const services = data.pick === "chosen" && data.services?.length ? await getServicesBySlugs(data.services) : await getFeaturedServices(data.limit);
   if (!services.length) return null;
   return (
     <section className={cn("section-y overflow-hidden", tone(t))}>
@@ -127,14 +136,12 @@ export function WhyChoose({ data, tone: t }) {
           <div className="relative aspect-[4/5] overflow-hidden arch frame-gold shadow-lg">
             <Photo imageId={data.imageId} stock={data.stock} sizes="(max-width: 1024px) 90vw, 40vw" />
           </div>
-          <div className="absolute -bottom-6 -left-2 flex items-center gap-3 rounded-card bg-card px-5 py-4 shadow-lg ring-1 ring-hairline sm:-left-8">
-            <span className="font-display text-[2.6rem] leading-none text-primary">30</span>
-            <span className="text-[0.8rem] leading-tight text-muted">
-              beauty categories,
-              <br />
-              all at home
-            </span>
-          </div>
+          {data.showBadge !== false && (data.badgeNumber || data.badgeText) ? (
+            <div className="absolute -bottom-6 -left-2 flex items-center gap-3 rounded-card bg-card px-5 py-4 shadow-lg ring-1 ring-hairline sm:-left-8">
+              {data.badgeNumber ? <span className="font-display text-[2.6rem] leading-none text-primary">{data.badgeNumber}</span> : null}
+              {data.badgeText ? <span className="max-w-[9rem] text-[0.8rem] leading-tight text-muted">{data.badgeText}</span> : null}
+            </div>
+          ) : null}
         </div>
         <div className="flex flex-col gap-10">
           <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
@@ -198,7 +205,7 @@ export function HowItWorks({ data }) {
 
 /* ------------------------------------------------------------------ packages */
 export async function FeaturedPackages({ data }) {
-  const packages = await getPackages(data.limit);
+  const packages = data.pick === "chosen" && data.services?.length ? await getServicesBySlugs(data.services, { withIncludes: true }) : await getPackages(data.limit);
   if (!packages.length) return null;
   return (
     <section className="relative section-y bg-band text-band-ink [overflow:clip]">
@@ -298,7 +305,7 @@ export async function GalleryShowcase({ data, tone: t }) {
     );
   }
   if (!items.length) return null;
-  const tags = [...new Set(items.map((i) => i.tag).filter(Boolean))];
+  const tags = data.showMarquee === false ? [] : data.marquee?.length ? data.marquee : [...new Set(items.map((i) => i.tag).filter(Boolean))];
   return (
     <section className={cn("section-y overflow-hidden", tone(t))}>
       <div className="container-site flex flex-col gap-10">
@@ -338,7 +345,7 @@ export async function GalleryShowcase({ data, tone: t }) {
 
 /* ------------------------------------------------------------------ testimonials */
 export async function Testimonials({ data, tone: t }) {
-  const items = await getTestimonials();
+  const items = await getTestimonials(data.limit);
   if (!items.length) return null;
   return (
     <section className={cn("section-y", tone(t))}>
@@ -351,18 +358,19 @@ export async function Testimonials({ data, tone: t }) {
 }
 
 /* ------------------------------------------------------------------ FAQ */
-export async function Faq({ data, tone: t }) {
+export function Faq({ data, tone: t }) {
   if (!data.items.length) return null;
-  const tx = await getT();
   return (
     <section className={cn("section-y", tone(t))}>
       <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           <div className="mt-8 hidden lg:block">
-            <Button href="/contact" variant="outline">
-              {tx("btn.stillQuestion")}
-            </Button>
+            {data.buttonText && data.buttonHref ? (
+              <Button href={data.buttonHref} variant="outline">
+                {data.buttonText}
+              </Button>
+            ) : null}
           </div>
         </div>
         <Accordion items={data.items.map((it, i) => ({ id: String(i), title: it.q, content: <p className="text-muted">{it.a}</p> }))} />

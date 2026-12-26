@@ -769,6 +769,67 @@ export const HOME_LAYOUT = [
   "ctaBand",
 ];
 
+/* ---------------------------------------------------------------- phase 9: home page extras */
+const optHex = z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/, "Use a colour like #8C1846, or leave empty.").default("");
+const slugList = (max) => z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(max).default([]);
+const chooser = (what) => ({
+  pick: z.enum(["auto", "chosen"]).default("auto"),
+  services: slugList(12),
+});
+const chooserFields = (what, onlyPackages = false) => [
+  { name: "pick", label: `Which ${what}`, type: "select", options: [{ value: "auto", label: `The ones marked "${what === "packages" ? "Package" : "Popular"}" in Services` }, { value: "chosen", label: "The ones I choose below" }] },
+  { name: "services", label: `Chosen ${what}`, type: "services", onlyPackages, hint: "Used when \"The ones I choose\" is selected. Drag order with the arrows." },
+];
+const EXTRAS = {
+  heroCarousel: {
+    schema: { showBadge: z.boolean().default(true), badgeText: t(60).default("Beauty at home · Bridal · Skin · Hair · "), badgeCenter: t(16).default("Avni"), showInset: z.boolean().default(true) },
+    fields: [
+      { name: "showBadge", label: "Round badge on the photo", type: "checkbox" },
+      { name: "badgeText", label: "Badge: text around the circle" },
+      { name: "badgeCenter", label: "Badge: word in the middle" },
+      { name: "showInset", label: "Small round photo of the next slide", type: "checkbox" },
+    ],
+  },
+  serviceStories: {
+    schema: { circleSize: z.enum(["small", "medium", "large"]).default("medium"), ringColor: optHex },
+    fields: [
+      { name: "circleSize", label: "Circle size", type: "select", options: [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }] },
+      { name: "ringColor", label: "Ring colour", type: "color", hint: "Empty: the gold and rani gradient." },
+    ],
+  },
+  popularServices: { schema: chooser("services"), fields: chooserFields("services") },
+  featuredPackages: { schema: chooser("packages"), fields: chooserFields("packages", true) },
+  whyChoose: {
+    schema: { showBadge: z.boolean().default(true), badgeNumber: t(12).default("30"), badgeText: t(60).default("beauty categories, all at home") },
+    fields: [
+      { name: "showBadge", label: "Number badge on the photo", type: "checkbox" },
+      { name: "badgeNumber", label: "Badge number" },
+      { name: "badgeText", label: "Badge text" },
+    ],
+  },
+  galleryShowcase: {
+    schema: { showMarquee: z.boolean().default(true), marquee: z.array(t(30)).max(12).default([]) },
+    fields: [
+      { name: "showMarquee", label: "Moving line of words under the photos", type: "checkbox" },
+      { name: "marquee", label: "Words in the moving line", type: "tags", hint: "Empty: the photo tags are used." },
+    ],
+  },
+  testimonials: { schema: { limit: z.number().int().min(1).max(12).default(6) }, fields: [{ name: "limit", label: "How many reviews", type: "number" }] },
+  faq: {
+    schema: { buttonText: t(40).default("Still have a question?"), buttonHref: safeHref.default("/contact") },
+    fields: [
+      { name: "buttonText", label: "Button text", hint: "Empty hides the button." },
+      { name: "buttonHref", label: "Button link" },
+    ],
+  },
+};
+for (const [type, x] of Object.entries(EXTRAS)) {
+  const def = SECTIONS[type];
+  def.schema = def.schema.extend(x.schema);
+  def.defaults = { ...def.defaults, ...Object.fromEntries(Object.entries(x.schema).map(([k, s]) => [k, s.parse(undefined)])) };
+  def.fields = [...def.fields, ...x.fields];
+}
+
 // Phase 4: every section may carry its own style (background, colours, spacing, width, text sizes).
 // Phase 5: and a style per element (_el), keyed by the field path in the section form.
 for (const def of Object.values(SECTIONS)) def.schema = def.schema.extend({ _style: sectionStyleSchema.optional(), _el: elementStylesSchema.optional() });

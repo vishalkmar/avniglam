@@ -6,7 +6,6 @@
  "src/components/enquiry/ContactForm.jsx :: WhatsApp enquiry",
  "src/components/enquiry/FormSecurity.jsx :: Leave this field empty",
  "src/components/enquiry/FormSecurity.jsx :: Security check",
- "src/components/sections/BridalSections.jsx :: Popular categories",
  "src/components/site/MaintenanceGate.jsx :: Maintenance mode is on. Visitors see the maintenance notice; you see the site because you are signed in.",
  "src/components/site/PreviewBanner.jsx :: Exit preview",
  "src/components/site/SearchDialog.jsx :: Search results",
