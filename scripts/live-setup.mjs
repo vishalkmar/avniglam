@@ -74,7 +74,10 @@ if (!admin.SEED_ADMIN_EMAIL) stop(`${ADMIN}: SEED_ADMIN_EMAIL is still empty. Wr
 
 // Migrations need the direct (non-pooled) address; on Neon it is the same host without "-pooler".
 url.hostname = url.hostname.replace("-pooler.", ".");
-const env = { ...process.env, ...live, ...admin, DIRECT_URL: url.href, SHADOW_DATABASE_URL: url.href };
+// migrate deploy never uses the shadow database, but Prisma refuses one that equals the main database.
+const shadow = new URL(url.href);
+shadow.pathname = "/unused_shadow";
+const env = { ...process.env, ...live, ...admin, DIRECT_URL: url.href, SHADOW_DATABASE_URL: shadow.href };
 const run = (title, args) => {
   console.log(`\n${title}`);
   const r = spawnSync(process.execPath, args, { stdio: "inherit", env });
