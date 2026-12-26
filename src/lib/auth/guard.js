@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 
 import { audit } from "@/lib/audit";
@@ -89,6 +90,9 @@ export async function requireAdmin({ role = "VIEWER", allowSetup = false } = {})
  * @param {{ role?: string, allowSetup?: boolean, next?: string }} [opts]
  */
 export async function requireAdminPage({ role = "VIEWER", allowSetup = false, next = "/admin" } = {}) {
+  // Admin screens are always drawn per request: say so before the session check reads the clock, so Next
+  // never tries to prerender them (next dev warned "new Date() while prerendering" on /admin/services/new).
+  await connection();
   const user = await getAdmin();
   if (!user) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   if (!allowSetup && setupPending(user)) redirect("/admin/setup");

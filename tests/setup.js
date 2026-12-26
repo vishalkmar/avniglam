@@ -7,9 +7,11 @@ import { TEST_DB_URL } from "./db-config.js";
 process.env.DATABASE_URL = TEST_DB_URL;
 process.env.DIRECT_URL = TEST_DB_URL;
 
-// next/server `after()` needs a request scope; in unit tests run the callback immediately.
+// next/server `after()` and `connection()` need a request scope; in unit tests run the callback
+// immediately and let page guards go on (they call connection() to mark admin screens per-request).
 vi.mock("next/server", async (orig) => ({
   ...(await orig()),
+  connection: async () => {},
   after: (fn) =>
     Promise.resolve()
       .then(fn)
