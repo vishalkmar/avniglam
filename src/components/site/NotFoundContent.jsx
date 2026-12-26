@@ -6,10 +6,11 @@ import { Container, Section } from "@/components/ui/Layout";
 import Link from "@/components/ui/SmartLink";
 import { IconBox } from "@/components/ui/Static";
 import { getMenu } from "@/lib/site-data";
+import { getT } from "@/lib/texts/server";
 
 /** 404 body: search plus the service groups. Used inside and outside the site layout. */
 export async function NotFoundContent() {
-  const families = await getMenu("MEGA");
+  const [families, t] = await Promise.all([getMenu("MEGA"), getT()]);
   return (
     <Section tone="surface">
       <Container className="flex flex-col gap-10">
@@ -17,24 +18,21 @@ export async function NotFoundContent() {
           <IconBox icon={FileSearch} size="lg" />
           <p className="text-eyebrow">
             <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-accent" />
-            Error 404
+            {t("404.eyebrow")}
           </p>
-          <h1 className="text-display">This page is not here.</h1>
-          <p className="text-lead">
-            The link may be old or mistyped. Search for the service you need, or start from one of the groups
-            below.
-          </p>
+          <h1 className="text-display">{t("404.title")}</h1>
+          <p className="text-lead">{t("404.text")}</p>
           <SearchLauncher />
           <div className="flex flex-wrap gap-3">
-            <Button href="/">Go to the home page</Button>
+            <Button href="/">{t("btn.home")}</Button>
             <Button href="/contact" variant="secondary">
-              Contact us
+              {t("btn.contactUs")}
             </Button>
           </div>
         </div>
         {families.length ? (
           <div className="flex flex-col gap-4">
-            <h2 className="text-h3">Browse by group</h2>
+            <h2 className="text-h3">{t("404.groups")}</h2>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {families.map((f) => (
                 <li key={f.id}>

@@ -28,6 +28,7 @@ export const TAGS = {
   testimonials: "testimonials",
   gallery: "gallery",
   pages: "pages", // any page published or unpublished (sitemap)
+  siteTexts: "siteTexts",
 };
 
 /** Tag the current 'use cache' scope. Outside Next (unit tests) this is a no-op. */

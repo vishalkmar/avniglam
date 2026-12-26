@@ -3,6 +3,7 @@
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 
+import { useT } from "@/components/site/Texts";
 import { Button } from "@/components/ui/Button";
 import { IconBox } from "@/components/ui/Static";
 
@@ -11,6 +12,7 @@ import { IconBox } from "@/components/ui/Static";
  * shown — only a reference code that matches the server log.
  */
 export default function SiteError({ error, reset }) {
+  const t = useT();
   useEffect(() => {
     console.error("site.render_error", error?.digest ?? "");
   }, [error]);
@@ -19,18 +21,15 @@ export default function SiteError({ error, reset }) {
     <section className="bg-surface py-20">
       <div className="container-site flex max-w-2xl flex-col items-start gap-5">
         <IconBox icon={TriangleAlert} size="lg" />
-        <h1 className="text-h2">Something went wrong on this page.</h1>
-        <p className="text-lead">
-          Please try again. If you were sending an enquiry, nothing was lost on our side until you see a
-          confirmation.
-        </p>
+        <h1 className="text-h2">{t("error.title")}</h1>
+        <p className="text-lead">{t("error.text")}</p>
         {error?.digest ? <p className="font-data text-sm text-muted">Reference {error.digest}</p> : null}
         <div className="flex flex-wrap gap-3">
           <Button onClick={reset}>
-            <RotateCcw aria-hidden="true" /> Try again
+            <RotateCcw aria-hidden="true" /> {t("error.retry")}
           </Button>
           <Button href="/" variant="secondary">
-            Go to the home page
+            {t("btn.home")}
           </Button>
         </div>
       </div>

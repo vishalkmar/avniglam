@@ -8,6 +8,7 @@ import { getSharedCta } from "@/lib/pages";
 import { iconFor } from "@/lib/sections/icons";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { getSitePhotos } from "@/lib/site-photos";
+import { getT } from "@/lib/texts/server";
 
 export const metadata = {
   title: "Beauty Categories",
@@ -18,7 +19,7 @@ export const metadata = {
 
 /** /categories — every category, grouped, with a jump bar. */
 export default async function CategoriesPage() {
-  const [{ categories, services }, chrome, photos] = await Promise.all([getCatalogue(), getSiteChrome(), getSitePhotos()]);
+  const [{ categories, services }, chrome, photos, t] = await Promise.all([getCatalogue(), getSiteChrome(), getSitePhotos(), getT()]);
   const groups = GROUPS.map((g) => ({ ...g, categories: categories.filter((c) => c.group === g.key) })).filter(
     (g) => g.categories.length,
   );
@@ -26,9 +27,9 @@ export default async function CategoriesPage() {
     <>
       <PageBanner
         crumbs={[{ label: "Beauty categories" }]}
-        eyebrow={`${categories.length} categories · ${services.length} services`}
-        title="Beauty *categories*"
-        intro="Every kind of care we bring to your home, grouped so you can find it quickly. Open a category to see its services, prices and what each visit includes."
+        eyebrow={t("categories.eyebrow", { categories: categories.length, services: services.length })}
+        title={t("categories.title")}
+        intro={t("categories.intro")}
         photos={photos.categoriesBanner}
       />
       <nav aria-label="Groups" className="sticky top-[var(--header-h)] z-30 border-b border-line bg-[color-mix(in_oklab,var(--c-bg)_90%,transparent)] backdrop-blur-lg">
@@ -56,7 +57,7 @@ export default async function CategoriesPage() {
                   </div>
                 </div>
                 <p className="font-display text-[1.1rem] text-accent-text italic">
-                  {g.categories.reduce((a, c) => a + c.count, 0)} services
+                  {t("categories.groupCount", { count: g.categories.reduce((a, c) => a + c.count, 0) })}
                 </p>
               </div>
               <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

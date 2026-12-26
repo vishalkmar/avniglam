@@ -1,12 +1,15 @@
 import { Phone } from "lucide-react";
 
+import { getT } from "@/lib/texts/server";
+
 import { WhatsAppIcon } from "./icons";
 
 /**
  * Floating WhatsApp button (all screens) and Call button (phones). Each can be switched off in
  * Admin > Settings > Header; WhatsApp needs a number in Business details.
  */
-export function FloatingContact({ chrome }) {
+export async function FloatingContact({ chrome }) {
+  const t = await getT();
   const { header, contact } = chrome;
   const call = header.floatingCall && contact.phone;
   const wa = header.floatingWhatsApp && contact.whatsappHref;
@@ -28,11 +31,11 @@ export function FloatingContact({ chrome }) {
           target="_blank"
           rel="noopener noreferrer"
           className="group relative inline-flex h-14 items-center gap-2 rounded-full bg-primary pr-5 pl-4 text-[0.9rem] font-medium text-primary-ink shadow-[0_16px_32px_-14px_rgb(60_20_30/0.7)] transition-transform motion-safe:hover:-translate-y-0.5"
-          aria-label="Enquire on WhatsApp"
+          aria-label={t("btn.enquireWhatsapp")}
         >
           <span aria-hidden="true" className="absolute inset-0 rounded-full bg-primary motion-safe:animate-[wa-ping_2.6s_ease-out_infinite]" />
           <WhatsAppIcon className="relative size-6" />
-          <span className="relative hidden sm:inline">Book on WhatsApp</span>
+          <span className="relative hidden sm:inline">{t("btn.bookWhatsapp")}</span>
         </a>
       ) : null}
     </div>

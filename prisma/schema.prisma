@@ -622,3 +622,11 @@ model BlockedIp {
   expiresAt DateTime?
   createdAt DateTime  @default(now())
 }
+
+/// Owner's own wording for a short site text (src/lib/texts/defaults.js). Only changed texts are stored.
+model SiteText {
+  key         String   @id
+  value       String
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}

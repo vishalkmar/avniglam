@@ -12,6 +12,7 @@ import { iconFor } from "@/lib/sections/icons";
 import { cn } from "@/lib/utils";
 
 import { WhatsAppIcon } from "./icons";
+import { useT } from "./Texts";
 
 const SearchDialog = dynamic(() => import("./SearchDialog").then((m) => m.SearchDialog), { ssr: false });
 
@@ -26,6 +27,7 @@ const isActive = (pathname, href) => {
 
 /** The Beauty Categories panel: six groups, each with its categories and service counts. */
 function MegaPanel({ groups, id, onNavigate }) {
+  const t = useT();
   return (
     <div
       id={id}
@@ -67,9 +69,9 @@ function MegaPanel({ groups, id, onNavigate }) {
       </div>
       <div className="border-t border-hairline bg-blush/60">
         <div className="container-site flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm">
-          <p className="text-muted">Not sure what to book? Tell us your occasion and we will suggest a plan.</p>
+          <p className="text-muted">{t("header.megaNote")}</p>
           <Link href="/services" onClick={onNavigate} className="inline-flex items-center gap-1.5 font-medium text-primary">
-            Browse all services <ArrowRight aria-hidden="true" className="size-4" />
+            {t("btn.browseAll")} <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
       </div>
@@ -82,6 +84,7 @@ function MegaPanel({ groups, id, onNavigate }) {
  * and a mobile drawer. Every label and link comes from Admin > Menus and Settings.
  */
 export function HeaderNav({ items, groups, header, contact, logo }) {
+  const t = useT();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState(false);
@@ -201,7 +204,7 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
               type="button"
               onClick={() => setSearch(true)}
               className="inline-flex size-10 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-blush hover:text-primary"
-              aria-label="Search services"
+              aria-label={t("a11y.searchServices")}
             >
               <Search aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
             </button>
@@ -212,7 +215,7 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
               target="_blank"
               rel="noopener noreferrer"
               className="hidden size-10 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-blush hover:text-primary sm:inline-flex"
-              aria-label="Enquire on WhatsApp"
+              aria-label={t("btn.enquireWhatsapp")}
             >
               <WhatsAppIcon className="size-[19px]" />
             </a>
@@ -233,7 +236,7 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
             type="button"
             onClick={() => setDrawer(true)}
             className="inline-flex size-10 items-center justify-center rounded-full text-primary hover:bg-blush lg:hidden"
-            aria-label="Open menu"
+            aria-label={t("a11y.openMenu")}
           >
             <Menu aria-hidden="true" className="size-6" strokeWidth={1.5} />
           </button>
@@ -305,12 +308,12 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
             </Button>
             {contact.whatsappHref ? (
               <Button href={contact.whatsappHref} external variant="secondary" size="lg">
-                <WhatsAppIcon className="size-5" /> Enquire on WhatsApp
+                <WhatsAppIcon className="size-5" /> {t("btn.enquireWhatsapp")}
               </Button>
             ) : null}
             {contact.phone ? (
               <a href={contact.phoneHref} className="mt-1 text-center text-sm text-muted">
-                or call <span className="font-medium text-primary">{contact.phone}</span>
+                {t("header.orCall")} <span className="font-medium text-primary">{contact.phone}</span>
               </a>
             ) : null}
           </div>

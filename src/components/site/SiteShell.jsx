@@ -1,9 +1,12 @@
 import { getSiteChrome } from "@/lib/site-chrome";
+import { makeT } from "@/lib/texts/defaults";
+import { getSiteTexts } from "@/lib/texts/server";
 
 import { CookieConsent } from "./CookieConsent";
 import { FloatingContact } from "./FloatingContact";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { TextsProvider } from "./Texts";
 import { TopBar } from "./TopBar";
 
 /**
@@ -12,14 +15,14 @@ import { TopBar } from "./TopBar";
  * Pages render their sections only; <main id="main"> is provided here (one per page).
  */
 export async function SiteShell({ children }) {
-  const chrome = await getSiteChrome();
+  const [chrome, texts] = await Promise.all([getSiteChrome(), getSiteTexts()]);
   return (
-    <>
+    <TextsProvider texts={texts}>
       <a
         href="#main"
         className="sr-only z-[80] rounded-btn bg-primary px-4 py-2.5 font-semibold text-primary-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {makeT(texts)("a11y.skip")}
       </a>
       <TopBar chrome={chrome} />
       <Header chrome={chrome} />
@@ -29,6 +32,6 @@ export async function SiteShell({ children }) {
       <Footer chrome={chrome} />
       <FloatingContact chrome={chrome} />
       {chrome.analyticsEnabled ? <CookieConsent /> : null}
-    </>
+    </TextsProvider>
   );
 }

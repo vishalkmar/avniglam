@@ -22,6 +22,7 @@ import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { getSitePhotos } from "@/lib/site-photos";
 import { imageForCategory, imageForService } from "@/lib/stockImages";
+import { getT } from "@/lib/texts/server";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -57,7 +58,7 @@ export default async function CategoryPage({ params }) {
     if (to) permanentRedirect(to);
     notFound();
   }
-  const chrome = await getSiteChrome();
+  const [chrome, t] = await Promise.all([getSiteChrome(), getT()]);
   const group = groupByKey(c.group);
   const prices = c.services.filter((s) => s.showPrice && s.priceFrom != null).map((s) => s.priceFrom);
   const from = prices.length ? Math.min(...prices) : null;
@@ -96,7 +97,7 @@ export default async function CategoryPage({ params }) {
         aside={
           from != null ? (
             <div className="absolute right-2 bottom-2 z-10 rounded-[22px] bg-card px-5 py-4 text-ink shadow-lg">
-              <p className="text-[0.82rem] text-muted">Starting from</p>
+              <p className="text-[0.82rem] text-muted">{t("category.startingFrom")}</p>
               <p className="text-[1.8rem] leading-tight font-semibold text-[var(--g)] tabular-nums">{formatRupees(from)}</p>
             </div>
           ) : null
@@ -104,21 +105,21 @@ export default async function CategoryPage({ params }) {
       >
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <BookButton size="lg" variant="group">
-            Book a service
+            {t("btn.bookService")}
           </BookButton>
           {chrome.contact.whatsapp ? (
             <Button
-              href={whatsappHref(chrome.contact.whatsapp, `Hi ${chrome.business.name}, I would like to know more about your ${c.name.toLowerCase()} at home.`)}
+              href={whatsappHref(chrome.contact.whatsapp, t("category.whatsappMessage", { brand: chrome.business.name, name: c.name.toLowerCase() }))}
               external
               variant="outline"
               size="lg"
             >
-              <WhatsAppIcon className="size-5" /> Ask on WhatsApp
+              <WhatsAppIcon className="size-5" /> {t("btn.askWhatsapp")}
             </Button>
           ) : null}
         </div>
         <p className="text-[0.88rem] text-muted">
-          {c.services.length} {c.services.length === 1 ? "service" : "services"} in this category
+          {c.services.length === 1 ? t("category.countOne") : t("category.count", { count: c.services.length })}
         </p>
       </PageBanner>
 
@@ -134,8 +135,8 @@ export default async function CategoryPage({ params }) {
             </Suspense>
           ) : (
             <div className="rounded-card bg-surface px-6 py-16 text-center">
-              <p className="font-display text-[1.8rem] text-primary">Services are being added</p>
-              <p className="mt-2 text-muted">Ask us on WhatsApp or call, and we will tell you what is available.</p>
+              <p className="font-display text-[1.8rem] text-primary">{t("category.emptyTitle")}</p>
+              <p className="mt-2 text-muted">{t("category.emptyText")}</p>
             </div>
           )}
         </div>
@@ -151,7 +152,7 @@ export default async function CategoryPage({ params }) {
       {c.faqs.length ? (
         <section className="section-y bg-bg">
           <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <SectionHead eyebrow="Questions" title={`${c.name}: *good to know*`} />
+            <SectionHead eyebrow={t("category.faqEyebrow")} title={t("category.faqTitle", { name: c.name })} />
             <Accordion items={c.faqs.map((f, i) => ({ id: String(i), title: f.q, content: <p className="text-muted">{f.a}</p> }))} />
           </div>
         </section>
@@ -161,9 +162,9 @@ export default async function CategoryPage({ params }) {
         <section className="section-y bg-surface">
           <div className="container-site flex flex-col gap-10">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <SectionHead eyebrow="You may also like" title="Related *categories*" />
+              <SectionHead eyebrow={t("category.relatedEyebrow")} title={t("category.relatedTitle")} />
               <Link href="/categories" className="inline-flex items-center gap-2 font-medium text-primary hover:text-accent-text">
-                All categories <ArrowRight aria-hidden="true" className="size-4" />
+                {t("btn.allCategories")} <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">

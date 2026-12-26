@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { T } from "@/components/site/Texts";
 import Link from "@/components/ui/SmartLink";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,7 @@ export function Logo({ chrome, onDark = false, className, priority = false, size
             )}
           >
             <span aria-hidden="true" className="h-px w-4 bg-current opacity-60" />
-            Beauty at home
+            <T k="header.tagline" />
           </span>
         </span>
       )}

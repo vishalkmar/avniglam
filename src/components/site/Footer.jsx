@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { FooterNewsletter } from "@/components/content/FooterNewsletter";
 import Link from "@/components/ui/SmartLink";
 import { currentYear } from "@/lib/site-chrome";
+import { getT } from "@/lib/texts/server";
 
 import { CookieSettingsButton } from "./CookieConsent";
 import { SOCIAL } from "./icons";
@@ -42,7 +43,7 @@ function FooterLinks({ title, items }) {
  */
 export async function Footer({ chrome }) {
   const { footer, business, contact, social, menus } = chrome;
-  const year = await currentYear();
+  const [year, t] = await Promise.all([currentYear(), getT()]);
   const a = business.address;
   // Without a public address, the areas the team visits are shown instead.
   const addressLine = a.line1 ? [a.line1, a.line2, a.city, a.pin].filter(Boolean).join(", ") : "";
@@ -64,7 +65,7 @@ export async function Footer({ chrome }) {
             <Logo chrome={chrome} onDark />
             <p className="max-w-sm text-[0.95rem] leading-relaxed text-band-ink/75">{footer.aboutText}</p>
             {socials.length ? (
-              <ul className="flex flex-wrap gap-2" aria-label="Social media">
+              <ul className="flex flex-wrap gap-2" aria-label={t("a11y.socialMedia")}>
                 {socials.map(({ key, label, Icon }) => (
                   <li key={key}>
                     <a href={social[key]} target="_blank" rel="noopener noreferrer" className={iconLink} aria-label={label}>
@@ -76,12 +77,12 @@ export async function Footer({ chrome }) {
             ) : null}
           </div>
 
-          <FooterLinks title="Quick links" items={menus.quick} />
-          <FooterLinks title="Popular" items={menus.services} />
-          <FooterLinks title="Categories" items={groupLinks} />
+          <FooterLinks title={t("footer.quick")} items={menus.quick} />
+          <FooterLinks title={t("footer.popular")} items={menus.services} />
+          <FooterLinks title={t("footer.categories")} items={groupLinks} />
 
           <div className="flex flex-col gap-4">
-            <h2 className="text-[0.7rem] font-medium tracking-[0.28em] text-band-ink/55 uppercase">Contact</h2>
+            <h2 className="text-[0.7rem] font-medium tracking-[0.28em] text-band-ink/55 uppercase">{t("footer.contact")}</h2>
             <ul className="flex flex-col gap-3 text-[0.95rem] text-band-ink/85">
               {contact.phone ? (
                 <li>

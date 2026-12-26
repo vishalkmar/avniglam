@@ -1,5 +1,6 @@
 import { ArrowUpRight, Clock } from "lucide-react";
 
+import { T } from "@/components/site/Texts";
 import Link from "@/components/ui/SmartLink";
 import { groupStyle } from "@/lib/catalogue/groups";
 import { formatRupees } from "@/lib/format";
@@ -15,9 +16,9 @@ export function PriceTag({ service, className, large = false }) {
   const show = service.showPrice && service.priceFrom != null;
   return (
     <p className={cn("flex flex-col leading-tight", className)}>
-      <span className="text-[0.75rem] text-muted">{show ? "Starting from" : "Price"}</span>
+      <span className="text-[0.75rem] text-muted">{show ? <T k="card.startingFrom" /> : <T k="card.price" />}</span>
       <span className={cn("font-semibold text-primary tabular-nums", large ? "text-[2.1rem]" : "text-[1.2rem]")}>
-        {show ? formatRupees(service.priceFrom) : "On request"}
+        {show ? formatRupees(service.priceFrom) : <T k="card.onRequest" />}
       </span>
     </p>
   );
@@ -41,7 +42,7 @@ export function ServiceCard({ service, priority = false, className, variant = "c
       className="card-zoom object-[var(--card-fit,cover)] transition-transform duration-[1.2s] ease-out motion-safe:group-hover:scale-[1.07]"
     />
   );
-  const price = service.showPrice && service.priceFrom != null ? `From ${formatRupees(service.priceFrom)}` : "Price on request";
+  const price = service.showPrice && service.priceFrom != null ? <T k="card.from" vars={{ price: formatRupees(service.priceFrom) }} /> : <T k="card.priceOnRequest" />;
 
   if (variant === "poster")
     return (
@@ -75,7 +76,7 @@ export function ServiceCard({ service, priority = false, className, variant = "c
           </p>
           <span data-card-part="book" className="relative z-10 mt-2">
             <BookButton service={service} variant="onBand" size="sm" icon={false} className="w-full">
-              {labels.book || "Book now"}
+              {labels.book || <T k="btn.bookNow" />}
             </BookButton>
           </span>
         </div>
@@ -120,12 +121,12 @@ export function ServiceCard({ service, priority = false, className, variant = "c
             <PriceTag service={service} className="[&>span:last-child]:text-[var(--g)]" />
           </span>
           <Link data-card-part="details" href={href} className="inline-flex items-center gap-1 text-[0.86rem] font-medium hover:text-[var(--g)]">
-            {labels.details || "View details"} <ArrowUpRight aria-hidden="true" className="size-4" />
+            {labels.details || <T k="card.viewDetails" />} <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
         <span data-card-part="book" className="mt-2">
           <BookButton service={service} variant="group" size="sm" className="w-full">
-            {labels.book || "Enquire / Book"}
+            {labels.book || <T k="card.enquireBook" />}
           </BookButton>
         </span>
       </div>

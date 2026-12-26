@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Type,
   Users,
 } from "lucide-react";
 
@@ -32,6 +33,7 @@ export const NAV_GROUPS = [
     items: [
       { href: "/admin/pages", label: "Pages", icon: FileText, resource: "pages" },
       { href: "/admin/menus", label: "Header & footer menus", icon: ListTree, resource: "menus" },
+      { href: "/admin/site-texts", label: "Site texts", icon: Type, resource: "siteSettings" },
       { href: "/admin/theme", label: "Theme & colours", icon: Palette, resource: "theme" },
       { href: "/admin/faqs", label: "FAQ", icon: CircleHelp, resource: "pages" },
       { href: "/admin/testimonials", label: "Reviews", icon: Quote, resource: "pages" },

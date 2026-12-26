@@ -5,6 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Children, useCallback, useEffect, useState } from "react";
 
+import { useT } from "@/components/site/Texts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,6 +21,7 @@ function themeSpeed() {
 }
 
 export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true, autoScroll = false, speed }) {
+  const t = useT();
   const [plugins] = useState(() =>
     autoScroll ? [AutoScroll({ speed: { slow: 0.5, normal: 0.9, fast: 1.6 }[speed] ?? themeSpeed(), startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
   );
@@ -72,10 +74,10 @@ export function CardRail({ children, label, className, slideClassName = "basis-[
             <span hidden={autoScroll} className="absolute inset-y-[-1px] left-0 h-[3px] rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(8, state.progress * 100)}%` }} />
           </div>
           <div className="flex gap-2">
-            <button type="button" className={btn} onClick={prev} disabled={!autoScroll && !state.prev} aria-label="Previous">
+            <button type="button" className={btn} onClick={prev} disabled={!autoScroll && !state.prev} aria-label={t("a11y.previous")}>
               <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
-            <button type="button" className={btn} onClick={next} disabled={!autoScroll && !state.next} aria-label="Next">
+            <button type="button" className={btn} onClick={next} disabled={!autoScroll && !state.next} aria-label={t("a11y.next")}>
               <ArrowRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
           </div>

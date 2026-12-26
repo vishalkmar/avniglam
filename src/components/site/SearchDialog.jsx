@@ -7,12 +7,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "@/components/ui/SmartLink";
 import { cn } from "@/lib/utils";
 
+import { useT } from "./Texts";
+
 /**
  * Product and category search overlay (Phase 9 todo 07). Opens with the search button, Ctrl+K or "/".
  * Arrow keys move through results, Enter opens, Esc closes. Results come from /api/public/search
  * (rate-limited, published items only).
  */
 export function SearchDialog({ open, onClose }) {
+  const t = useT();
   const router = useRouter();
   const ref = useRef(null);
   const inputRef = useRef(null);
@@ -85,7 +88,7 @@ export function SearchDialog({ open, onClose }) {
   return (
     <dialog
       ref={ref}
-      aria-label="Search services"
+      aria-label={t("a11y.searchServices")}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();
@@ -104,7 +107,7 @@ export function SearchDialog({ open, onClose }) {
           aria-controls={listId}
           aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
           aria-label="Search services and categories"
-          placeholder="Search facials, bridal makeup, waxing..."
+          placeholder={t("search.placeholder")}
           value={q}
           maxLength={80}
           onChange={(e) => setQ(e.target.value)}
@@ -117,7 +120,7 @@ export function SearchDialog({ open, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close search"
+          aria-label={t("a11y.closeSearch")}
           className="inline-flex size-8 items-center justify-center rounded-btn text-muted hover:bg-surface hover:text-ink"
         >
           <X aria-hidden="true" className="size-4" />
@@ -126,24 +129,19 @@ export function SearchDialog({ open, onClose }) {
 
       <div className="max-h-[60vh] overflow-y-auto p-2">
         {q.trim().length < 2 ? (
-          <p className="px-3 py-6 text-sm text-muted">
-            Type at least two letters, e.g. &ldquo;glycerine&rdquo;, &ldquo;SLES&rdquo; or
-            &ldquo;8012-95-1&rdquo;.
-          </p>
+          <p className="px-3 py-6 text-sm text-muted">{t("search.hint")}</p>
         ) : state.error ? (
           <p className="px-3 py-6 text-sm text-error">{state.error}</p>
         ) : results.length === 0 && !state.loading && state.searched === q.trim() ? (
           <div className="flex flex-col gap-2 px-3 py-6 text-sm">
-            <p className="font-semibold">Nothing found for &ldquo;{state.searched}&rdquo;.</p>
-            <p className="text-muted">
-              Not every service is listed yet. Tell us what you are looking for and we will check.
-            </p>
+            <p className="font-semibold">{t("search.none", { query: state.searched })}</p>
+            <p className="text-muted">{t("search.noneText")}</p>
             <Link
               href={`/contact?topic=${encodeURIComponent(state.searched)}`}
               onClick={onClose}
               className="font-semibold text-primary underline underline-offset-4"
             >
-              Ask for &ldquo;{state.searched}&rdquo;
+              {t("search.ask", { query: state.searched })}
             </Link>
           </div>
         ) : (
@@ -171,7 +169,7 @@ export function SearchDialog({ open, onClose }) {
                       <span className="block truncate font-semibold">{r.name}</span>
                       <span className="block truncate text-[0.8125rem] text-muted">
                         {r.kind === "category"
-                          ? `Category · ${r.count} services`
+                          ? t("search.category", { count: r.count })
                           : r.detail}
                       </span>
                     </span>
@@ -186,8 +184,8 @@ export function SearchDialog({ open, onClose }) {
         )}
       </div>
       <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[0.75rem] text-muted">
-        <span>Up and down arrows to move, Enter to open</span>
-        <span>Esc to close</span>
+        <span>{t("search.keys")}</span>
+        <span>{t("search.esc")}</span>
       </div>
     </dialog>
   );

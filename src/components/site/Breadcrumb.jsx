@@ -1,5 +1,6 @@
 import { ChevronRight, House } from "lucide-react";
 
+import { T } from "@/components/site/Texts";
 import Link from "@/components/ui/SmartLink";
 import { siteUrl } from "@/lib/env";
 import { jsonLd } from "@/lib/seo/jsonLd";
@@ -47,7 +48,7 @@ export function Breadcrumb({ items, className, onBand = false }) {
               ) : (
                 <Link href={item.href} className="inline-flex items-center gap-1 hover:underline">
                   {i === 0 ? <House aria-hidden="true" className="size-3.5" /> : null}
-                  {item.label}
+                  {i === 0 ? <T k="a11y.breadcrumbHome" /> : item.label}
                 </Link>
               )}
             </li>

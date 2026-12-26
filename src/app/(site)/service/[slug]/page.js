@@ -22,6 +22,7 @@ import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { getSitePhotos } from "@/lib/site-photos";
 import { imageForService } from "@/lib/stockImages";
+import { getT } from "@/lib/texts/server";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 import { serviceMessage, whatsappHref } from "@/lib/whatsapp";
 
@@ -54,9 +55,9 @@ const paragraphs = (text = "") =>
     .filter(Boolean);
 
 const PROMISES = [
-  { Icon: House, text: "Done at your home" },
-  { Icon: ShieldCheck, text: "Fresh, single-use kit" },
-  { Icon: HeartHandshake, text: "Price confirmed before the visit" },
+  { Icon: House, text: "service.promise1" },
+  { Icon: ShieldCheck, text: "service.promise2" },
+  { Icon: HeartHandshake, text: "service.promise3" },
 ];
 
 /** /service/<slug> — one service in full, with booking. */
@@ -69,7 +70,7 @@ export default async function ServicePage({ params }) {
     if (to) permanentRedirect(to);
     notFound();
   }
-  const chrome = await getSiteChrome();
+  const [chrome, t] = await Promise.all([getSiteChrome(), getT()]);
   const wa = whatsappHref(chrome.contact.whatsapp, serviceMessage(s.name, chrome.business.name));
   const stock = imageForService(s);
   const thumbs = s.gallery.slice(0, 4);
@@ -147,7 +148,7 @@ export default async function ServicePage({ params }) {
                 <PriceTag service={s} large className="[&>span:last-child]:text-[var(--g)]" />
                 {s.duration ? (
                   <p className="flex flex-col leading-tight">
-                    <span className="text-[0.75rem] text-muted">Duration</span>
+                    <span className="text-[0.75rem] text-muted">{t("service.duration")}</span>
                     <span className="inline-flex items-center gap-2 text-[1.5rem] font-semibold text-[var(--g)]">
                       <Clock aria-hidden="true" className="size-5 text-accent-text" strokeWidth={1.5} /> {s.duration}
                     </span>
@@ -158,18 +159,18 @@ export default async function ServicePage({ params }) {
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <BookButton service={service} variant="group" size="lg" className="sm:flex-1">
-                  Book This Service
+                  {t("btn.bookThisService")}
                 </BookButton>
                 {wa ? (
                   <Button href={wa} external variant="outline" size="lg" className="sm:flex-1">
-                    <WhatsAppIcon className="size-5" /> Enquire on WhatsApp
+                    <WhatsAppIcon className="size-5" /> {t("btn.enquireWhatsapp")}
                   </Button>
                 ) : null}
               </div>
               <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.92rem] text-[#5c4651]">
                 {PROMISES.map(({ Icon, text }) => (
                   <li key={text} className="inline-flex items-center gap-2">
-                    <Icon aria-hidden="true" className="size-4 text-accent-text" strokeWidth={1.5} /> {text}
+                    <Icon aria-hidden="true" className="size-4 text-accent-text" strokeWidth={1.5} /> {t(text)}
                   </li>
                 ))}
               </ul>
@@ -184,7 +185,7 @@ export default async function ServicePage({ params }) {
           <div className="flex min-w-0 flex-col gap-16">
             {s.description ? (
               <div className="flex flex-col gap-5">
-                <SectionHead eyebrow="About this service" title={`What to expect from your *${s.name.toLowerCase()}*`} />
+                <SectionHead eyebrow={t("service.aboutEyebrow")} title={t("service.aboutTitle", { name: s.name.toLowerCase() })} />
                 <div data-reveal className="flex flex-col gap-4 text-[1.03rem] leading-relaxed text-ink/85">
                   {paragraphs(s.description).filter((p) => p !== s.summary).map((p, i) => (
                     <p key={i}>{p}</p>
@@ -195,7 +196,7 @@ export default async function ServicePage({ params }) {
 
             {s.benefits.length ? (
               <div className="flex flex-col gap-6">
-                <SectionHead eyebrow="Benefits" title="Why you will *love it*" />
+                <SectionHead eyebrow={t("service.benefitsEyebrow")} title={t("service.benefitsTitle")} />
                 <ul className="grid gap-4 sm:grid-cols-2">
                   {s.benefits.map((b) => (
                     <li key={b} data-reveal className="flex gap-3 rounded-[22px] bg-[var(--g-soft)] p-5 text-[#2b1822]">
@@ -211,7 +212,7 @@ export default async function ServicePage({ params }) {
 
             {s.includes.length ? (
               <div className="flex flex-col gap-6">
-                <SectionHead eyebrow="What is included" title="Step by *step*" />
+                <SectionHead eyebrow={t("service.includedEyebrow")} title={t("service.includedTitle")} />
                 <ol className="relative ml-4 flex flex-col gap-0 border-l border-dashed border-[color-mix(in_oklab,var(--c-accent)_55%,transparent)] pl-8">
                   {s.includes.map((x, i) => (
                     <li key={x} data-reveal className="relative pb-6 last:pb-0">
@@ -227,7 +228,7 @@ export default async function ServicePage({ params }) {
 
             {s.suitableFor.length ? (
               <div className="flex flex-col gap-6">
-                <SectionHead eyebrow="Who it is for" title="Suitable *for*" />
+                <SectionHead eyebrow={t("service.suitableEyebrow")} title={t("service.suitableTitle")} />
                 <ul className="flex flex-wrap gap-3">
                   {s.suitableFor.map((x) => (
                     <li key={x} className="inline-flex items-center gap-2 rounded-full bg-[var(--g-soft)] px-4 py-2.5 text-[0.95rem] text-[var(--g)]">
@@ -241,8 +242,8 @@ export default async function ServicePage({ params }) {
             {s.preparation || s.aftercare ? (
               <div className="grid gap-5 md:grid-cols-2">
                 {[
-                  ["Before your appointment", s.preparation, Sparkles],
-                  ["Aftercare", s.aftercare, Droplets],
+                  [t("service.before"), s.preparation, Sparkles],
+                  [t("service.after"), s.aftercare, Droplets],
                 ]
                   .filter(([, t]) => t)
                   .map(([title, text, Icon]) => (
@@ -257,35 +258,35 @@ export default async function ServicePage({ params }) {
 
             {s.faqs.length ? (
               <div className="flex flex-col gap-6">
-                <SectionHead eyebrow="Questions" title="Good to *know*" />
+                <SectionHead eyebrow={t("service.faqEyebrow")} title={t("service.faqTitle")} />
                 <Accordion items={s.faqs.map((f, i) => ({ id: String(i), title: f.q, content: <p className="text-muted">{f.a}</p> }))} />
               </div>
             ) : null}
 
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-8 text-[0.92rem]">
               <Link href={`/services/${s.category.slug}`} className="inline-flex items-center gap-2 font-medium text-primary hover:text-accent-text">
-                <ArrowLeft aria-hidden="true" className="size-4" /> Back to {s.category.name}
+                <ArrowLeft aria-hidden="true" className="size-4" /> {t("service.back", { name: s.category.name })}
               </Link>
-              {s.categorySlugs.length > 1 ? <span className="text-muted">· Also listed in other categories</span> : null}
+              {s.categorySlugs.length > 1 ? <span className="text-muted">· {t("service.alsoListed")}</span> : null}
             </div>
           </div>
 
           {/* Sticky booking card */}
           <aside className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
             <div className="flex flex-col gap-5 overflow-hidden rounded-[28px] bg-[var(--g)] p-7 text-white shadow-lg">
-              <p className="font-script text-[1.9rem] leading-none text-[#FFE0B0]">Book at home</p>
+              <p className="font-script text-[1.9rem] leading-none text-[#FFE0B0]">{t("service.bookCardEyebrow")}</p>
               <p className="font-display text-[1.8rem] leading-tight">{s.name}</p>
               <PriceTag service={s} className="[&>span:first-child]:text-white/85 [&>span:last-child]:text-white" />
               <BookButton service={service} variant="onBand" size="lg" className="w-full">
-                Book This Service
+                {t("btn.bookThisService")}
               </BookButton>
               {chrome.contact.phone ? (
                 <a href={chrome.contact.phoneHref} className="inline-flex items-center justify-center gap-2 text-[0.9rem] text-white hover:underline">
-                  <Phone aria-hidden="true" className="size-4" strokeWidth={1.5} /> or call {chrome.contact.phone}
+                  <Phone aria-hidden="true" className="size-4" strokeWidth={1.5} /> {t("service.orCall", { phone: chrome.contact.phone })}
                 </a>
               ) : null}
               <p className="border-t border-white/25 pt-4 text-[0.86rem] leading-relaxed text-white/90">
-                WhatsApp opens with this service already written. Send us your preferred date and time, and we confirm the beautician and final price.
+                {t("service.bookCardText")}
               </p>
             </div>
           </aside>
@@ -295,8 +296,8 @@ export default async function ServicePage({ params }) {
       {s.related.length ? (
         <section className="section-y overflow-hidden bg-surface">
           <div className="container-site flex flex-col gap-10">
-            <SectionHead eyebrow="You may also like" title="Related *services*" />
-            <CardRail label="Related services">
+            <SectionHead eyebrow={t("service.relatedEyebrow")} title={t("service.relatedTitle")} />
+            <CardRail label={t("service.relatedTitle").replace(/\*/g, "")}>
               {s.related.map((r) => (
                 <ServiceCard key={r.id} service={r} variant="poster" />
               ))}
@@ -315,7 +316,7 @@ export default async function ServicePage({ params }) {
       >
         <PriceTag service={s} className="[&>span:last-child]:text-[var(--g)]" />
         <BookButton service={service} variant="group" className="flex-1">
-          Book now
+          {t("btn.bookNow")}
         </BookButton>
       </div>
     </>

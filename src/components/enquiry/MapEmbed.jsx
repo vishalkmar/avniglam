@@ -3,6 +3,7 @@
 import { ExternalLink, MapPin } from "lucide-react";
 import { useState } from "react";
 
+import { useT } from "@/components/site/Texts";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/Button";
  * @param {{ embedUrl: string, openUrl: string, address: string }} props
  */
 export function MapEmbed({ embedUrl, openUrl, address }) {
+  const t = useT();
   const [show, setShow] = useState(false);
   if (show) {
     return (
@@ -35,13 +37,13 @@ export function MapEmbed({ embedUrl, openUrl, address }) {
       <p className="max-w-sm text-ink">{address}</p>
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" size="sm" onClick={() => setShow(true)}>
-          Show map
+          {t("map.show")}
         </Button>
         <Button href={openUrl} external variant="secondary" size="sm">
-          Open in Google Maps <ExternalLink aria-hidden="true" />
+          {t("map.open")} <ExternalLink aria-hidden="true" />
         </Button>
       </div>
-      <p className="text-[0.75rem] text-muted">The map is loaded from Google only when you ask for it.</p>
+      <p className="text-[0.75rem] text-muted">{t("map.note")}</p>
     </div>
   );
 }

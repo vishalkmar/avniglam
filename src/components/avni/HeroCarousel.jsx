@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
+import { useT } from "../site/Texts";
 import { RoundSeal } from "./Ornaments";
 import { Accent, plainTitle } from "./Title";
 
@@ -34,6 +35,7 @@ function useShow3d(enabled) {
  * Slides come from Admin > Pages > Home. The headline on show is always the page's one H1.
  */
 export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoplay);
   const hold = useRef(false);
@@ -158,10 +160,10 @@ export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) 
 
             {n > 1 ? (
               <div className="mt-9 flex items-center gap-3">
-                <button type="button" className={round} onClick={() => go(index - 1)} aria-label="Previous slide">
+                <button type="button" className={round} onClick={() => go(index - 1)} aria-label={t("a11y.previous")}>
                   <ChevronLeft aria-hidden="true" className="size-5" />
                 </button>
-                <button type="button" className={round} onClick={() => go(index + 1)} aria-label="Next slide">
+                <button type="button" className={round} onClick={() => go(index + 1)} aria-label={t("a11y.next")}>
                   <ChevronRight aria-hidden="true" className="size-5" />
                 </button>
                 <div className="flex gap-1.5 px-2">

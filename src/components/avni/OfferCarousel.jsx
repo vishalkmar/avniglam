@@ -7,6 +7,7 @@ import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+import { useT } from "@/components/site/Texts";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,7 @@ import { Accent } from "./Title";
 
 /** Offer banners (Admin > Pages > Home > Offers): the centre card is full size, its neighbours peek in. */
 export function OfferCarousel({ items, label }) {
+  const t = useT();
   const reduce = useReducedMotion();
   const [ref, embla] = useEmblaCarousel(
     { loop: items.length > 2, align: "center" },
@@ -64,13 +66,13 @@ export function OfferCarousel({ items, label }) {
       </div>
       {items.length > 1 ? (
         <div className="flex items-center justify-center gap-5">
-          <button type="button" className={arrow} onClick={() => embla?.scrollPrev()} aria-label="Previous offer">
+          <button type="button" className={arrow} onClick={() => embla?.scrollPrev()} aria-label={t("a11y.previous")}>
             <ArrowLeft aria-hidden="true" className="size-5" />
           </button>
           <p className="min-w-14 text-center text-muted tabular-nums" aria-live="polite">
             {index + 1} of {items.length}
           </p>
-          <button type="button" className={arrow} onClick={() => embla?.scrollNext()} aria-label="Next offer">
+          <button type="button" className={arrow} onClick={() => embla?.scrollNext()} aria-label={t("a11y.next")}>
             <ArrowRight aria-hidden="true" className="size-5" />
           </button>
         </div>

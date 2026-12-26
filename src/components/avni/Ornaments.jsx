@@ -1,5 +1,6 @@
 import { Gift, Star } from "lucide-react";
 
+import { T } from "@/components/site/Texts";
 import { cn } from "@/lib/utils";
 
 /** Small lotus between two gold rules. */
@@ -46,12 +47,12 @@ export function ServiceBadges({ service, className }) {
     <span className={cn("flex flex-wrap gap-1.5", className)}>
       {service.isPackage ? (
         <span className={cn(base, "bg-band text-band-ink")}>
-          <Gift aria-hidden="true" className="size-3.5" /> Package
+          <Gift aria-hidden="true" className="size-3.5" /> <T k="card.package" />
         </span>
       ) : null}
       {service.featured ? (
         <span className={cn(base, "bg-[#FFE9B8] text-[#5A3A00]")}>
-          <Star aria-hidden="true" className="size-3.5 fill-current" /> Popular
+          <Star aria-hidden="true" className="size-3.5 fill-current" /> <T k="card.popular" />
         </span>
       ) : null}
     </span>

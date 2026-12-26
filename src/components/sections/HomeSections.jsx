@@ -20,6 +20,7 @@ import { getFeaturedServices, getGalleryItems, getPackages, getTestimonials } fr
 import { iconFor } from "@/lib/sections/icons";
 import { imageForService } from "@/lib/stockImages";
 import { el, headEl } from "@/lib/style/element";
+import { getT } from "@/lib/texts/server";
 import { cn } from "@/lib/utils";
 
 const tone = (t) => (t === "surface" ? "bg-surface" : "bg-bg");
@@ -350,8 +351,9 @@ export async function Testimonials({ data, tone: t }) {
 }
 
 /* ------------------------------------------------------------------ FAQ */
-export function Faq({ data, tone: t }) {
+export async function Faq({ data, tone: t }) {
   if (!data.items.length) return null;
+  const tx = await getT();
   return (
     <section className={cn("section-y", tone(t))}>
       <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
@@ -359,7 +361,7 @@ export function Faq({ data, tone: t }) {
           <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           <div className="mt-8 hidden lg:block">
             <Button href="/contact" variant="outline">
-              Still have a question?
+              {tx("btn.stillQuestion")}
             </Button>
           </div>
         </div>
@@ -370,7 +372,8 @@ export function Faq({ data, tone: t }) {
 }
 
 /* ------------------------------------------------------------------ CTA */
-export function CtaBand({ data, ctx }) {
+export async function CtaBand({ data, ctx }) {
+  const tx = await getT();
   const e = { ...headEl(data), text: el(data, "text"), cta: el(data, "cta.text") };
   return (
     <section className="relative isolate overflow-hidden">
@@ -400,7 +403,7 @@ export function CtaBand({ data, ctx }) {
           ) : null}
           {data.showWhatsApp && ctx.contact.whatsappHref ? (
             <Button href={ctx.contact.whatsappHref} external variant="onBandOutline" size="lg">
-              <WhatsAppIcon className="size-5" /> Enquire on WhatsApp
+              <WhatsAppIcon className="size-5" /> {tx("btn.enquireWhatsapp")}
             </Button>
           ) : null}
         </div>

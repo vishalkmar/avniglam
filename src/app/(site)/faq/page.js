@@ -6,6 +6,7 @@ import { getFaqs } from "@/lib/content/data";
 import { getSharedCta } from "@/lib/pages";
 import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
+import { getT } from "@/lib/texts/server";
 import { FAQ_TOPICS } from "@/lib/validation/content";
 
 const topicId = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -19,7 +20,7 @@ export const metadata = {
 
 /** Global FAQ page grouped by topic (Phase 15 todo 08). Questions are managed in Admin > FAQ. */
 export default async function FaqPage() {
-  const [faqs, chrome] = await Promise.all([getFaqs(), getSiteChrome()]);
+  const [faqs, chrome, t] = await Promise.all([getFaqs(), getSiteChrome(), getT()]);
   const groups = FAQ_TOPICS.map((topic) => ({ topic, items: faqs.filter((f) => f.topic === topic) })).filter(
     (g) => g.items.length,
   );
@@ -36,9 +37,9 @@ export default async function FaqPage() {
     <>
       <PageBanner
         crumbs={[{ label: "FAQ" }]}
-        eyebrow="Questions"
-        title="Questions, *answered*"
-        intro="Booking, at-home visits, hygiene, products and payments. If your question is not here, call or WhatsApp us."
+        eyebrow={t("faq.eyebrow")}
+        title={t("faq.title")}
+        intro={t("faq.intro")}
       />
       <Section>
         <Container className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16">
@@ -75,7 +76,7 @@ export default async function FaqPage() {
                 </section>
               ))
             ) : (
-              <p className="text-muted">Questions are being added. Call us in the meantime.</p>
+              <p className="text-muted">{t("faq.empty")}</p>
             )}
           </div>
         </Container>

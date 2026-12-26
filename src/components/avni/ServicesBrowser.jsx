@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useT } from "@/components/site/Texts";
 import { Button } from "@/components/ui/Button";
 import { GROUPS } from "@/lib/catalogue/groups";
 import { cn } from "@/lib/utils";
@@ -12,9 +13,9 @@ import { ServiceCard } from "./ServiceCard";
 
 const PAGE = 24;
 const TYPES = [
-  { key: "all", label: "All services" },
-  { key: "popular", label: "Popular" },
-  { key: "packages", label: "Packages" },
+  { key: "all", label: "services.tabAll" },
+  { key: "popular", label: "services.tabPopular" },
+  { key: "packages", label: "services.tabPackages" },
 ];
 
 const norm = (s) =>
@@ -40,6 +41,7 @@ const NO_PARAMS = new URLSearchParams();
 
 /** The same view without the URL: the prerendered first paint, so nothing moves when the filters start. */
 export function ServicesBrowserView({ categories, services, lockedCategory = null, params = NO_PARAMS }) {
+  const tx = useT();
   const router = useRouter();
   const pathname = usePathname();
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -112,7 +114,7 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
           )}
           aria-pressed={!category}
         >
-          All categories <span className="text-[0.78rem] tabular-nums">{services.length}</span>
+          {tx("services.allCategories")} <span className="text-[0.78rem] tabular-nums">{services.length}</span>
         </button>
         {GROUPS.map((g) => {
           const list = categories.filter((c) => c.group === g.key);
@@ -150,16 +152,16 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
         <div className="flex flex-col gap-3 rounded-card bg-card p-3 shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)] md:flex-row md:items-center">
           <label className="flex h-12 flex-1 items-center gap-3 rounded-btn bg-surface px-4">
             <Search aria-hidden="true" className="size-[18px] text-muted" strokeWidth={1.6} />
-            <span className="sr-only">Search services by name</span>
+            <span className="sr-only">{tx("a11y.searchByName")}</span>
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={lockedCategory ? `Search ${activeCategory?.name ?? "these services"}` : "Search services, e.g. gold facial, bridal, wax"}
+              placeholder={lockedCategory ? tx("services.searchIn", { name: activeCategory?.name ?? "" }) : tx("services.searchPlaceholder")}
               className="h-full w-full bg-transparent text-[0.98rem] outline-none placeholder:text-muted/80 [&::-webkit-search-cancel-button]:hidden"
             />
             {q ? (
-              <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-muted hover:text-primary">
+              <button type="button" onClick={() => setQ("")} aria-label={tx("a11y.clearSearch")} className="text-muted hover:text-primary">
                 <X aria-hidden="true" className="size-4" />
               </button>
             ) : null}
@@ -167,13 +169,15 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
           {!lockedCategory ? (
             <label className="relative flex h-12 items-center gap-2 rounded-btn bg-surface px-4 lg:hidden">
               <SlidersHorizontal aria-hidden="true" className="size-4 text-muted" />
-              <span className="sr-only">Filter by category</span>
+              <span className="sr-only">{tx("a11y.filterCategory")}</span>
               <select
                 value={category}
                 onChange={(e) => setParam({ category: e.target.value })}
                 className="h-full w-full appearance-none bg-transparent text-[0.95rem] outline-none"
               >
-                <option value="">All categories ({services.length})</option>
+                <option value="">
+                  {tx("services.allCategories")} ({services.length})
+                </option>
                 {GROUPS.map((g) => (
                   <optgroup key={g.key} label={g.name}>
                     {categories
@@ -200,7 +204,7 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
                   type === t.key ? "bg-card text-primary shadow-sm" : "text-muted hover:text-primary",
                 )}
               >
-                {t.label}
+                {tx(t.label)}
               </button>
             ))}
           </div>
@@ -209,19 +213,17 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
         {/* Status line */}
         <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
           <p className="text-[0.93rem] text-muted">
-            Showing <span className="font-medium text-ink tabular-nums">{Math.min(shown, results.length)}</span> of{" "}
-            <span className="font-medium text-ink tabular-nums">{results.length}</span>{" "}
-            {results.length === 1 ? "service" : "services"}
+            {tx("services.showing", { shown: Math.min(shown, results.length), total: results.length })}
             {activeCategory && !lockedCategory ? (
               <>
                 {" "}
-                in <span className="font-medium text-primary">{activeCategory.name}</span>
+                <span className="font-medium text-primary">{tx("services.in", { name: activeCategory.name })}</span>
               </>
             ) : null}
           </p>
           {filtered ? (
             <button type="button" onClick={clear} className="inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-primary hover:text-accent-text">
-              <X aria-hidden="true" className="size-4" /> Clear filters
+              <X aria-hidden="true" className="size-4" /> {tx("services.clear")}
             </button>
           ) : null}
         </div>
@@ -236,10 +238,10 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
           </ul>
         ) : (
           <div className="flex flex-col items-center gap-4 rounded-card bg-surface px-6 py-16 text-center">
-            <p className="font-display text-[1.8rem] text-primary">No services match your search</p>
-            <p className="max-w-md text-muted">Try a shorter word, another category, or ask us on WhatsApp. We may still be able to help.</p>
+            <p className="font-display text-[1.8rem] text-primary">{tx("services.noneTitle")}</p>
+            <p className="max-w-md text-muted">{tx("services.noneText")}</p>
             <Button variant="outline" onClick={clear}>
-              Clear filters
+              {tx("services.clear")}
             </Button>
           </div>
         )}
@@ -247,7 +249,7 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
         {results.length > shown ? (
           <div className="flex justify-center pt-2">
             <Button variant="outline" size="lg" onClick={() => setShown((n) => n + PAGE)}>
-              Load more ({results.length - shown} more)
+              {tx("services.loadMore", { count: results.length - shown })}
             </Button>
           </div>
         ) : null}

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { WhatsAppIcon } from "@/components/site/icons";
+import { useT } from "@/components/site/Texts";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -13,6 +14,7 @@ import { whatsappHref } from "@/lib/whatsapp";
  * written out as a message, and the visitor presses send there. `?topic=` (from search) fills the message.
  */
 export function ContactForm({ whatsapp, brand, initialMessage = "" }) {
+  const t = useT();
   const [v, setV] = useState({ name: "", service: "", date: "", area: "", message: initialMessage });
   const [errors, setErrors] = useState({});
   const set = (key) => (e) => {
@@ -23,18 +25,18 @@ export function ContactForm({ whatsapp, brand, initialMessage = "" }) {
   function submit(e) {
     e.preventDefault();
     const missing = {};
-    if (!v.name.trim()) missing.name = "Enter your name.";
-    if (!v.service.trim() && !v.message.trim()) missing.service = "Tell us the service, or write a message below.";
+    if (!v.name.trim()) missing.name = t("form.nameMissing");
+    if (!v.service.trim() && !v.message.trim()) missing.service = t("form.serviceMissing");
     setErrors(missing);
     if (Object.keys(missing).length) return;
     const [y, m, d] = v.date.split("-");
     const text = [
-      `Hi ${brand}, I have an enquiry.`,
-      `Name: ${v.name.trim()}`,
-      v.service.trim() && `Service: ${v.service.trim()}`,
-      d && `Preferred date: ${d}-${m}-${y}`,
-      v.area.trim() && `Area: ${v.area.trim()}`,
-      v.message.trim() && `Message: ${v.message.trim()}`,
+      t("form.hello", { brand }),
+      `${t("form.name")}: ${v.name.trim()}`,
+      v.service.trim() && `${t("form.service")}: ${v.service.trim()}`,
+      d && `${t("form.date")}: ${d}-${m}-${y}`,
+      v.area.trim() && `${t("form.area")}: ${v.area.trim()}`,
+      v.message.trim() && `${t("form.message")}: ${v.message.trim()}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -44,27 +46,27 @@ export function ContactForm({ whatsapp, brand, initialMessage = "" }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-label="WhatsApp enquiry">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Your name" required error={errors.name}>
+        <Field label={t("form.name")} required error={errors.name}>
           <Input value={v.name} onChange={set("name")} autoComplete="name" maxLength={80} />
         </Field>
-        <Field label="Service you need" error={errors.service}>
-          <Input value={v.service} onChange={set("service")} maxLength={120} placeholder="e.g. Bridal makeup, facial, waxing" />
+        <Field label={t("form.service")} error={errors.service}>
+          <Input value={v.service} onChange={set("service")} maxLength={120} placeholder={t("form.servicePlaceholder")} />
         </Field>
-        <Field label="Preferred date" hint="Optional">
+        <Field label={t("form.date")} hint={t("form.optional")}>
           <Input value={v.date} onChange={set("date")} type="date" />
         </Field>
-        <Field label="Your area" hint="Optional">
-          <Input value={v.area} onChange={set("area")} autoComplete="address-level2" maxLength={120} placeholder="e.g. Krishna Nagar" />
+        <Field label={t("form.area")} hint={t("form.optional")}>
+          <Input value={v.area} onChange={set("area")} autoComplete="address-level2" maxLength={120} placeholder={t("form.areaPlaceholder")} />
         </Field>
-        <Field label="Message" hint="Optional" className="sm:col-span-2">
+        <Field label={t("form.message")} hint={t("form.optional")} className="sm:col-span-2">
           <Textarea value={v.message} onChange={set("message")} rows={4} maxLength={600} />
         </Field>
       </div>
       <Button type="submit" size="lg" className="self-start">
-        <WhatsAppIcon /> Send on WhatsApp
+        <WhatsAppIcon /> {t("form.send")}
       </Button>
       <p className="text-[0.86rem] leading-relaxed text-muted">
-        WhatsApp opens with your details already written. Press send there and we will reply to you.
+        {t("form.note")}
       </p>
     </form>
   );

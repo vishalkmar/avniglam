@@ -4,8 +4,11 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useT } from "@/components/site/Texts";
+
 /** Testimonials as a calm, swipeable slider. Content comes from Admin > Testimonials. */
 export function TestimonialSlider({ items }) {
+  const t = useT();
   const [ref, embla] = useEmblaCarousel({ align: "start", loop: items.length > 2 });
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -46,10 +49,10 @@ export function TestimonialSlider({ items }) {
             {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           </p>
           <div className="flex gap-2">
-            <button type="button" className={btn} onClick={() => embla?.scrollPrev()} aria-label="Previous testimonial">
+            <button type="button" className={btn} onClick={() => embla?.scrollPrev()} aria-label={t("a11y.previous")}>
               <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
-            <button type="button" className={btn} onClick={() => embla?.scrollNext()} aria-label="Next testimonial">
+            <button type="button" className={btn} onClick={() => embla?.scrollNext()} aria-label={t("a11y.next")}>
               <ArrowRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
             </button>
           </div>

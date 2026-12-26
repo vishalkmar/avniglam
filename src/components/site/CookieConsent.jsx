@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import Link from "@/components/ui/SmartLink";
 
+import { useT } from "./Texts";
+
 /** Tell the analytics loader (and anything else) what the visitor chose. */
 function announce(analytics) {
   window.__giConsent = { analytics };
@@ -70,6 +72,13 @@ export function CookieConsent() {
 
   if (!open) return null;
   return (
+    <CookieBanner busy={busy} choose={choose} />
+  );
+}
+
+function CookieBanner({ busy, choose }) {
+  const t = useT();
+  return (
     <section
       role="dialog"
       aria-modal="false"
@@ -82,23 +91,22 @@ export function CookieConsent() {
           <Cookie aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
           <div className="flex flex-col gap-1 text-sm">
             <h2 id="cookie-title" className="font-semibold text-ink">
-              Cookies on this site
+              {t("cookies.title")}
             </h2>
             <p className="text-muted">
-              We use necessary cookies to run the site. With your permission we also count visits to see which
-              products people look for. Nothing is sold or shared for advertising.{" "}
+              {t("cookies.text")}{" "}
               <Link href="/legal/cookies" className="font-semibold text-primary underline underline-offset-2">
-                Cookie policy
+                {t("cookies.policy")}
               </Link>
             </p>
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => choose(false)} disabled={busy}>
-            Necessary only
+            {t("cookies.necessary")}
           </Button>
           <Button size="sm" onClick={() => choose(true)} disabled={busy}>
-            Allow analytics
+            {t("cookies.allow")}
           </Button>
         </div>
       </div>
@@ -108,6 +116,7 @@ export function CookieConsent() {
 
 /** Footer link that reopens the banner. */
 export function CookieSettingsButton() {
+  const t = useT();
   return (
     <button
       type="button"
@@ -117,7 +126,7 @@ export function CookieSettingsButton() {
       }}
       className="hover:text-band-ink hover:underline"
     >
-      Cookie settings
+      {t("cookies.settings")}
     </button>
   );
 }
