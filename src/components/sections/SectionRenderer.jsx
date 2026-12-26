@@ -185,6 +185,8 @@ export async function SectionRenderer({ sections, year, page, extra }) {
       <div
         key={s.id}
         id={s.data?._style?.anchor}
+        data-sec={s.idx}
+        data-sec-type={s.idx === undefined ? undefined : s.type}
         className={cn("sec-wrap", i > 2 && !STICKY.has(s.type) && "cv-auto")}
         {...styleProps(s.data?._style, url)}
       >

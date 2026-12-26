@@ -6,6 +6,7 @@ import {
   Images,
   LayoutDashboard,
   ListTree,
+  MousePointerClick,
   Palette,
   Quote,
   ScrollText,
@@ -31,6 +32,7 @@ export const NAV_GROUPS = [
   {
     label: "Website",
     items: [
+      { href: "/admin/editor", label: "Visual editor", icon: MousePointerClick, resource: "pages" },
       { href: "/admin/pages", label: "Pages", icon: FileText, resource: "pages" },
       { href: "/admin/chrome", label: "Header & footer", icon: ListTree, resource: "siteSettings" },
       { href: "/admin/site-texts", label: "Site texts", icon: Type, resource: "siteSettings" },

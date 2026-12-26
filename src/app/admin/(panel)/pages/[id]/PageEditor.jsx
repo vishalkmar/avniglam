@@ -1,6 +1,7 @@
 "use client";
 
-import { Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { Copy, ExternalLink, Eye, EyeOff, MousePointerClick, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { MediaPicker } from "@/components/admin/media/MediaPicker";
@@ -164,11 +165,17 @@ export function PageEditor({ pageId, perms, previewPath }) {
           {page.status === "PUBLISHED" ? "Published" : "Not published"}
         </Badge>
         {pending ? <Badge tone="accent">Unpublished changes</Badge> : null}
+        <Link
+          href={`/admin/editor/${pageId}`}
+          className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+        >
+          <MousePointerClick aria-hidden="true" className="size-4" /> Open in visual editor
+        </Link>
         <a
           href={previewPath ?? publicPath(page.slug)}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           View live page <ExternalLink aria-hidden="true" className="size-4" />
         </a>

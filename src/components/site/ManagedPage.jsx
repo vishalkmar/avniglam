@@ -10,6 +10,7 @@ import { normaliseSection } from "@/lib/sections/registry";
 import { currentYear } from "@/lib/site-chrome";
 import { getMedia } from "@/lib/site-data";
 
+import { EditBridge } from "./EditBridge";
 import { PreviewBanner } from "./PreviewBanner";
 
 async function Live({ slug, fallbackLayout, fallbackTitle = "Home" }) {
@@ -38,6 +39,7 @@ async function Preview({ slug, fallbackLayout, fallbackTitle }) {
   return (
     <>
       <PreviewBanner isDraft={page.isDraft} />
+      <EditBridge />
       <PageStyle style={page.style}>
         <SectionRenderer sections={page.sections} year={year} page={{ title: page.title, slug: page.slug }} />
       </PageStyle>

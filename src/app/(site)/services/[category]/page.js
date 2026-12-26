@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { PageStyle, SectionRenderer } from "@/components/sections/SectionRenderer";
+import { EditBridge } from "@/components/site/EditBridge";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
 import { findRedirect, getCategoryPage, getCategorySlugs } from "@/lib/catalogue/data";
 import { siteUrl } from "@/lib/env";
@@ -58,7 +59,12 @@ async function CategoryBody({ c, preview = false }) {
   sections.splice(at === -1 ? sections.length : at, 0, ...own);
   return (
     <>
-      {usePreview ? <PreviewBanner isDraft={tpl?.isDraft} /> : null}
+      {usePreview ? (
+        <>
+          <PreviewBanner isDraft={tpl?.isDraft} />
+          <EditBridge />
+        </>
+      ) : null}
       <PageStyle style={tpl?.style}>
         <SectionRenderer sections={sections} year={year} page={{ title: c.name, slug: "category" }} extra={{ category: c }} />
       </PageStyle>

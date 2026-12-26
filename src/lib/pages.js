@@ -12,9 +12,11 @@ import { noDatabase, starterPage, starterPageSlugs } from "@/lib/starter";
  */
 
 function shapeSections(list) {
+  // idx: the block's place in the full list (hidden ones included), so the visual editor can point at it.
   return list
+    .map((s, idx) => ({ ...s, idx }))
     .filter((s) => Object.hasOwn(SECTIONS, s.type) && s.isVisible !== false)
-    .map((s, i) => ({ id: s.id ?? `draft-${i}`, type: s.type, data: normaliseSection(s.type, s.data) }));
+    .map((s) => ({ id: s.id ?? `draft-${s.idx}`, type: s.type, data: normaliseSection(s.type, s.data), idx: s.idx }));
 }
 
 /** Published page or null (404). */

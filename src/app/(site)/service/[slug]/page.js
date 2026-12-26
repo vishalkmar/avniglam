@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { PageStyle, SectionRenderer } from "@/components/sections/SectionRenderer";
 import { ServiceMobileBar } from "@/components/sections/ServiceSections";
+import { EditBridge } from "@/components/site/EditBridge";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
 import { findRedirect, getServicePage, getServiceSlugs } from "@/lib/catalogue/data";
 import { siteUrl } from "@/lib/env";
@@ -56,7 +57,12 @@ async function ServiceBody({ s, preview = false }) {
   const bar = base.find((b) => b.type === "serviceDetails")?.data.showMobileBar !== false;
   return (
     <>
-      {usePreview ? <PreviewBanner isDraft={tpl?.isDraft} /> : null}
+      {usePreview ? (
+        <>
+          <PreviewBanner isDraft={tpl?.isDraft} />
+          <EditBridge />
+        </>
+      ) : null}
       <PageStyle style={tpl?.style}>
         <SectionRenderer sections={sections} year={year} page={{ title: s.name, slug: "service" }} extra={{ service }} />
       </PageStyle>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FormBuilder, useZodForm } from "@/components/admin/FormBuilder";
 import { BlockStyleEditor } from "@/components/admin/style/BlockStyleEditor";
@@ -19,9 +19,16 @@ const CARD_SECTIONS = {
   testimonials: { parts: [] },
 };
 
-function SectionForm({ section, onApply, onCancel, readOnly }) {
+/**
+ * One section's Content and Style. `onLive(values)` (optional) hears every keystroke, e.g. so the visual
+ * editor can show a title change on the canvas before it is applied.
+ */
+export function SectionForm({ section, onApply, onCancel, readOnly, onLive, cancelLabel = "Cancel" }) {
   const def = SECTIONS[section.type];
   const form = useZodForm(def.schema, section.data);
+  useEffect(() => {
+    onLive?.(form.values);
+  }, [form.values, onLive]);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("content");
   const [style, setStyle] = useState(section.data?._style);
@@ -80,7 +87,7 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
       </fieldset>
       <div className="sticky bottom-0 -mx-5 flex justify-end gap-2 border-t border-line bg-card px-5 py-3">
         <Button variant="ghost" onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </Button>
         {!readOnly ? <Button onClick={apply}>Apply changes</Button> : null}
       </div>

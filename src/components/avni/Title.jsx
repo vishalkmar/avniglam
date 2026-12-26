@@ -27,7 +27,8 @@ export const plainTitle = (text = "") => String(text).replace(/\*/g, "");
 
 /** Eyebrow + serif title + intro, left or centre aligned, revealed on scroll. */
 /** `el` (optional): per-element styles from lib/style/element.js headEl(data). Hidden elements are left out. */
-export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2", onBand = false, className, children, el = {} }) {
+/** `edit`: field-name prefix for the visual editor's data-edit marks (e.g. "slides.0."); not visible. */
+export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2", onBand = false, className, children, el = {}, edit = "" }) {
   if (el.eyebrow?.hidden) eyebrow = "";
   if (el.title?.hidden) title = "";
   if (el.intro?.hidden) intro = "";
@@ -48,18 +49,19 @@ export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2
             onBand ? "text-[#FFD9A0]" : "text-accent-text",
           )}
           style={el.eyebrow?.style}
+          data-edit={`${edit}eyebrow`}
         >
           {scriptCase(eyebrow)}
         </p>
       ) : null}
       {title ? (
-        <H className={cn("text-h2", onBand && "text-band-ink")} style={el.title?.style}>
+        <H className={cn("text-h2", onBand && "text-band-ink")} style={el.title?.style} data-edit={`${edit}title`}>
           <Accent text={title} className={onBand ? "text-[#FFD9A0]" : undefined} />
         </H>
       ) : null}
       {align === "center" && title ? <LotusRule /> : null}
       {intro ? (
-        <p className={cn("measure text-lead", onBand && "text-band-ink/75")} style={el.intro?.style}>
+        <p className={cn("measure text-lead", onBand && "text-band-ink/75")} style={el.intro?.style} data-edit={`${edit}intro`}>
           {intro}
         </p>
       ) : null}
