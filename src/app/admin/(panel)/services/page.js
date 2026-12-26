@@ -16,7 +16,7 @@ async function Content() {
     orderBy: [{ order: "asc" }],
     select: { id: true, name: true },
   });
-  return <ServicesManager categories={categories} perms={{ create: can(user, "create", "services") }} />;
+  return <ServicesManager categories={categories} perms={{ create: can(user, "create", "services"), update: can(user, "update", "services"), publish: can(user, "publish", "services"), delete: can(user, "delete", "services") }} />;
 }
 
 export default function ServicesPage() {

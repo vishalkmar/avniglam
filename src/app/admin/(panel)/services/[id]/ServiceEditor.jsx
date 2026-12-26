@@ -4,6 +4,7 @@ import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { BlockListEditor } from "@/components/admin/BlockListEditor";
 import { ServiceGalleryField } from "@/components/admin/catalogue/ServiceMediaFields";
 import { STATUS_OPTIONS } from "@/components/admin/catalogue/StatusBadge";
 import { PageHeader } from "@/components/admin/EmptyState";
@@ -14,6 +15,9 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Feedback";
 import { Alert, Skeleton } from "@/components/ui/Static";
+import { Tabs } from "@/components/ui/Tabs";
+import { BLOCK_LABEL } from "@/lib/catalogue/categoryContent";
+import { EMPTY_SERVICE_CONTENT, EXTRA_BLOCK_TYPES, SERVICE_HIDEABLE } from "@/lib/catalogue/serviceContent";
 import { adminJson } from "@/lib/client/adminFetch";
 import { serviceSchema, slugify } from "@/lib/validation/catalogue";
 
@@ -40,7 +44,17 @@ const EMPTY = {
   seo: { title: "", description: "", noindex: false },
   imageId: null,
   gallery: [],
+  content: EMPTY_SERVICE_CONTENT,
 };
+
+/** Editor tabs: which form groups each one shows. */
+const TABS = [
+  { id: "details", label: "Details", groups: ["basics", "price"] },
+  { id: "content", label: "Content", groups: ["about", "details", "care", "faqs"] },
+  { id: "photos", label: "Photos", groups: ["images"] },
+  { id: "page", label: "Page", groups: ["page"] },
+  { id: "seo", label: "Search engines", groups: ["seo"] },
+];
 
 function groups({ categories, isNew, canPublish }) {
   return [
@@ -96,7 +110,12 @@ function groups({ categories, isNew, canPublish }) {
           hint: "Whole rupees. Shown as “Starting from ₹1,499”.",
         },
         { name: "duration", label: "Duration", maxLength: 60, placeholder: "e.g. 60–75 min" },
-        { name: "showPrice", label: "Show the starting price on the website", type: "checkbox", hint: "Untick to show “Price on request”." },
+        {
+          name: "showPrice",
+          label: "Show the starting price on the website",
+          type: "checkbox",
+          hint: "Untick to show “Price on request”.",
+        },
         { name: "priceNote", label: "Price note", maxLength: 160, wide: true },
         { name: "featured", label: "Popular (home page and services hub)", type: "checkbox" },
         { name: "isPackage", label: "This is a package (shown under Featured Packages)", type: "checkbox" },
@@ -128,9 +147,27 @@ function groups({ categories, isNew, canPublish }) {
       id: "details",
       title: "Benefits, what is included and who it suits",
       fields: [
-        { name: "benefits", label: "Benefits", type: "tags", wide: true, placeholder: "Type a benefit and press Enter" },
-        { name: "includes", label: "What is included (in order)", type: "tags", wide: true, placeholder: "e.g. Cleansing and exfoliation" },
-        { name: "suitableFor", label: "Suitable for", type: "tags", wide: true, placeholder: "e.g. Oily and acne-prone skin" },
+        {
+          name: "benefits",
+          label: "Benefits",
+          type: "tags",
+          wide: true,
+          placeholder: "Type a benefit and press Enter",
+        },
+        {
+          name: "includes",
+          label: "What is included (in order)",
+          type: "tags",
+          wide: true,
+          placeholder: "e.g. Cleansing and exfoliation",
+        },
+        {
+          name: "suitableFor",
+          label: "Suitable for",
+          type: "tags",
+          wide: true,
+          placeholder: "e.g. Oily and acne-prone skin",
+        },
       ],
     },
     {
@@ -173,6 +210,77 @@ function groups({ categories, isNew, canPublish }) {
       custom: "gallery",
     },
     {
+      id: "page",
+      title: "This service's page",
+      fields: [
+        {
+          name: "content",
+          label: "",
+          type: "group",
+          hint: "Empty fields follow the service template (Pages > Fixed pages > Service pages).",
+          fields: [
+            {
+              name: "badge",
+              label: "Own badge on the photo and cards",
+              maxLength: 24,
+              hint: "e.g. New, Bestseller, Festive offer. Empty = none.",
+            },
+            {
+              name: "photoPosition",
+              label: "Main photo framing",
+              type: "select",
+              options: [
+                { value: "", label: "As now (a little above the middle)" },
+                { value: "top", label: "Show the top" },
+                { value: "center", label: "Centre" },
+                { value: "bottom", label: "Show the bottom" },
+              ],
+            },
+            {
+              name: "whatsappText",
+              label: "WhatsApp message",
+              maxLength: 300,
+              wide: true,
+              hint: "Message the Enquire on WhatsApp button starts with. {name}, {brand} and {price} are filled in. Empty = the standard message.",
+            },
+            {
+              name: "relatedMode",
+              label: "Related services",
+              type: "select",
+              options: [
+                { value: "auto", label: "Automatic (same category first)" },
+                { value: "chosen", label: "The ones I choose below" },
+              ],
+            },
+            {
+              name: "related",
+              label: "Chosen related services",
+              type: "services",
+              max: 12,
+              wide: true,
+              hint: 'Used when "The ones I choose" is selected.',
+            },
+            {
+              name: "packageItems",
+              label: "Services in this package",
+              type: "services",
+              max: 12,
+              wide: true,
+              hint: 'Listed under "In this package" on the page. Leave empty for a single service.',
+            },
+            {
+              name: "hide",
+              label: "Hide these blocks on this page",
+              type: "checklist",
+              wide: true,
+              options: SERVICE_HIDEABLE.map((t) => ({ value: t, label: BLOCK_LABEL(t) })),
+            },
+          ],
+        },
+      ],
+      custom: "blocks",
+    },
+    {
       id: "seo",
       title: "Search engines",
       fields: [
@@ -193,10 +301,13 @@ function groups({ categories, isNew, canPublish }) {
 }
 
 /** Service editor. */
-export function ServiceEditor({ serviceId, categories, perms, presetCategory = "" }) {
+export function ServiceEditor({ serviceId, categories, perms }) {
   const isNew = !serviceId;
+
   // "New service" from a category's Services tab starts in that category.
-  const [loaded, setLoaded] = useState(isNew ? { service: { ...EMPTY, categoryId: presetCategory }, path: null } : null);
+  const [loaded, setLoaded] = useState(
+    isNew ? { service: EMPTY, path: null } : null,
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -236,6 +347,14 @@ function Form({ serviceId, initial, initialPath, categories, perms }) {
   const toast = useToast();
   const isNew = !serviceId;
   const base = useZodForm(serviceSchema, initial);
+  // "New service here" from a category's Services tab: /admin/services/new?category=<id> starts in that
+  // category. Read after mount from the address (a search-params hook here trips Next's prerender check).
+  const { set: setField } = base;
+  useEffect(() => {
+    if (serviceId) return;
+    const wanted = new URLSearchParams(window.location.search).get("category");
+    if (wanted && categories.some((c) => c.id === wanted)) setField("categoryId", wanted);
+  }, [serviceId, categories, setField]);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const [error, setError] = useState("");
@@ -333,29 +452,55 @@ function Form({ serviceId, initial, initialPath, categories, perms }) {
           {error}
         </Alert>
       ) : null}
-      <fieldset disabled={!perms.update} className="flex flex-col gap-5">
-        <legend className="sr-only">Service details</legend>
-        {sections.map((g) => (
-          <section
-            key={g.id}
-            aria-labelledby={`sec-${g.id}`}
-            className="flex flex-col gap-4 surface-card p-5 md:p-6"
-          >
-            <h2 id={`sec-${g.id}`} className="font-display text-lg text-primary">
-              {g.title}
-            </h2>
-            {g.fields.length ? <FormBuilder form={form} fields={g.fields} /> : null}
-            {g.custom === "gallery" ? (
-              <ServiceGalleryField
-                value={base.values.gallery}
-                onChange={(v) => base.set("gallery", v)}
-                errors={base.errors}
-                disabled={!perms.update}
-              />
-            ) : null}
-          </section>
-        ))}
-      </fieldset>
+      <Tabs
+        label="Service"
+        tabs={TABS.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          content: (
+            <fieldset disabled={!perms.update} className="flex flex-col gap-5">
+              <legend className="sr-only">{tab.label}</legend>
+              {sections
+                .filter((g) => tab.groups.includes(g.id))
+                .map((g) => (
+                  <section
+                    key={g.id}
+                    aria-labelledby={`sec-${g.id}`}
+                    className="flex flex-col gap-4 surface-card p-5 md:p-6"
+                  >
+                    <h2 id={`sec-${g.id}`} className="font-display text-lg text-primary">
+                      {g.title}
+                    </h2>
+                    {g.fields.length ? <FormBuilder form={form} fields={g.fields} /> : null}
+                    {g.custom === "gallery" ? (
+                      <ServiceGalleryField
+                        value={base.values.gallery}
+                        onChange={(v) => base.set("gallery", v)}
+                        errors={base.errors}
+                        disabled={!perms.update}
+                      />
+                    ) : null}
+                    {g.custom === "blocks" ? (
+                      <div className="flex flex-col gap-3 border-t border-line pt-5">
+                        <h3 className="text-h4 text-primary">Blocks only on this page</h3>
+                        <p className="text-sm text-muted">
+                          Shown above the booking band. Save the service to keep them.
+                        </p>
+                        <BlockListEditor
+                          value={base.values.content?.extra ?? []}
+                          onChange={(extra) => base.set("content", { ...base.values.content, extra })}
+                          types={EXTRA_BLOCK_TYPES}
+                          disabled={!perms.update}
+                          emptyText="None. Add an offer banner, a video, a price list or some text."
+                        />
+                      </div>
+                    ) : null}
+                  </section>
+                ))}
+            </fieldset>
+          ),
+        }))}
+      />
       {perms.update ? (
         <SaveBar
           dirty={base.dirty && !goTo}

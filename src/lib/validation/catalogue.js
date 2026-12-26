@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { categoryContentSchema, EMPTY_CATEGORY_CONTENT } from "../catalogue/categoryContent.js";
 import { GROUP_KEYS } from "../catalogue/groups.js";
+import { EMPTY_SERVICE_CONTENT, serviceContentSchema } from "../catalogue/serviceContent.js";
 
 /**
  * Service catalogue schemas. Pure: shared by the admin forms (client), the API (server) and the
@@ -118,6 +119,7 @@ export const serviceSchema = z
     seo: seoSchema,
     imageId: mediaRef,
     gallery: z.array(idSchema).max(12, "Up to 12 gallery images.").default([]),
+    content: serviceContentSchema.default(EMPTY_SERVICE_CONTENT),
   })
   .superRefine((s, ctx) => {
     if (s.showPrice && s.priceFrom === null)

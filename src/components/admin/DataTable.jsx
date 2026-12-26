@@ -31,6 +31,7 @@ const lastLists = new Map();
  *   empty?: { title: string, text?: string, action?: any },
  *   reloadKey?: number,
  *   caption: string,
+ *   linkKey?: string,
  * }} props
  */
 export function DataTable({
@@ -44,6 +45,7 @@ export function DataTable({
   reloadKey = 0,
   caption,
   onQuery,
+  linkKey, // column that links to the row (default: the first)
 }) {
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -236,7 +238,7 @@ export function DataTable({
                               c.className,
                             )}
                           >
-                            {href && ci === 0 ? (
+                            {href && (linkKey ? c.key === linkKey : ci === 0) ? (
                               <Link href={href} className="font-semibold text-primary hover:underline">
                                 {content}
                               </Link>

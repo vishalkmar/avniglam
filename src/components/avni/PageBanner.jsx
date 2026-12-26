@@ -6,12 +6,12 @@ import { AnyImage } from "./AnyImage";
 import { Accent, scriptCase } from "./Title";
 
 /** Arch photo with two smaller ones tucked behind its edges. */
-export function PhotoCollage({ asset, photos, className, children }) {
+export function PhotoCollage({ asset, photos, className, children, focus = "object-[50%_30%]" }) {
   const [main, second, third] = photos;
   return (
     <div className={cn("relative mx-auto w-full max-w-[460px] pb-8 pl-10", className)}>
       <div className="relative aspect-[4/5] overflow-hidden arch shadow-lg frame-gold">
-        <AnyImage asset={asset} stock={main} sizes="(max-width: 1024px) 80vw, 420px" priority className="object-[50%_30%]" />
+        <AnyImage asset={asset} stock={main} sizes="(max-width: 1024px) 80vw, 420px" priority className={focus} />
       </div>
       {second ? (
         <div className="parallax-y absolute bottom-0 left-0 size-36 overflow-hidden rounded-full border-[6px] border-[var(--g-soft)] shadow-lg [--py:14px] sm:size-44">

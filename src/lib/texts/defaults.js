@@ -55,6 +55,8 @@ export const TEXT_DEFAULTS = {
   "service.benefitsTitle": T("service", "Benefits title", "Why you will *love it*"),
   "service.includedEyebrow": T("service", "Included eyebrow", "What is included"),
   "service.includedTitle": T("service", "Included title", "Step by *step*"),
+  "service.packageEyebrow": T("service", "Package: eyebrow", "In this package"),
+  "service.packageTitle": T("service", "Package: title", "Services *included*"),
   "service.suitableEyebrow": T("service", "Who it is for eyebrow", "Who it is for"),
   "service.suitableTitle": T("service", "Who it is for title", "Suitable *for*"),
   "service.before": T("service", "Before the visit title", "Before your appointment"),

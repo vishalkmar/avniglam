@@ -17,11 +17,11 @@ export const HIDEABLE_BLOCKS = TEMPLATES.category.layout.filter((t) => t !== TEM
 /** Blocks a category can add to its own page (placed above the booking band). */
 export const EXTRA_BLOCK_TYPES = ["richText", "featureGrid", "video", "priceList", "banner", "quote", "contactStrip", "divider", "spacer"];
 
-const text = (max) => z.string().trim().max(max).refine((v) => !/[<>]/.test(v), "Cannot contain < or >.").default("");
+export const text = (max) => z.string().trim().max(max).refine((v) => !/[<>]/.test(v), "Cannot contain < or >.").default("");
 const hex = z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/, "Use a colour like #8C1846, or leave empty.").default("");
 const id = z.string().regex(/^c[a-z0-9]{20,32}$/);
 
-const extraBlock = z
+export const extraBlock = z
   .strictObject({ type: z.enum(EXTRA_BLOCK_TYPES), isVisible: z.boolean().default(true), data: z.record(z.string(), z.unknown()) })
   .transform((b, ctx) => {
     const r = parseSection(b.type, b.data);

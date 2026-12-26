@@ -39,9 +39,9 @@ export function RoundSeal({ text, className, children }) {
   );
 }
 
-/** "Popular" and "Package" badges, set in Admin > Services. */
+/** "Popular", "Package" and the service's own badge text, set in Admin > Services. */
 export function ServiceBadges({ service, className }) {
-  if (!service.featured && !service.isPackage) return null;
+  if (!service.featured && !service.isPackage && !service.badge) return null;
   const base = "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[0.72rem] font-semibold shadow-sm";
   return (
     <span className={cn("flex flex-wrap gap-1.5", className)}>
@@ -55,6 +55,7 @@ export function ServiceBadges({ service, className }) {
           <Star aria-hidden="true" className="size-3.5 fill-current" /> <T k="card.popular" />
         </span>
       ) : null}
+      {service.badge ? <span className={cn(base, "bg-card text-primary")}>{service.badge}</span> : null}
     </span>
   );
 }

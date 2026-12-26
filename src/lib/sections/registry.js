@@ -1123,6 +1123,64 @@ export const SECTIONS = {
     defaults: { limit: 6 },
     fields: [{ name: "limit", label: "How many (2 to 12)", type: "number" }],
   },
+
+  /* Service template (one layout for every /service/<slug> page; each service can hide blocks or add its own). */
+  serviceHero: {
+    label: "Service top",
+    templates: ["service"],
+    description: "Photos, name, price card, booking buttons and the three promises.",
+    schema: z.strictObject({
+      showThumbs: z.boolean().default(true),
+      showBadges: z.boolean().default(true),
+      showDuration: z.boolean().default(true),
+      showWhatsApp: z.boolean().default(true),
+      showPromises: z.boolean().default(true),
+    }),
+    defaults: { showThumbs: true, showBadges: true, showDuration: true, showWhatsApp: true, showPromises: true },
+    fields: [
+      { name: "showThumbs", label: "Small gallery photos under the main photo", type: "checkbox" },
+      { name: "showBadges", label: "Popular / Package / custom badge on the photo", type: "checkbox" },
+      { name: "showDuration", label: "Duration in the price card", type: "checkbox" },
+      { name: "showWhatsApp", label: "Enquire on WhatsApp button", type: "checkbox" },
+      { name: "showPromises", label: "Three promises under the buttons (texts in Site texts)", type: "checkbox" },
+    ],
+  },
+  serviceDetails: {
+    label: "Service details",
+    templates: ["service"],
+    description: "About, benefits, steps, suitable for, before and after, questions and the booking card.",
+    schema: z.strictObject({
+      showAbout: z.boolean().default(true),
+      showBenefits: z.boolean().default(true),
+      showIncluded: z.boolean().default(true),
+      showPackage: z.boolean().default(true),
+      showSuitable: z.boolean().default(true),
+      showCare: z.boolean().default(true),
+      showFaq: z.boolean().default(true),
+      showBookingCard: z.boolean().default(true),
+      showMobileBar: z.boolean().default(true),
+    }),
+    defaults: { showAbout: true, showBenefits: true, showIncluded: true, showPackage: true, showSuitable: true, showCare: true, showFaq: true, showBookingCard: true, showMobileBar: true },
+    fields: [
+      { name: "showAbout", label: "About the service", type: "checkbox" },
+      { name: "showBenefits", label: "Benefits", type: "checkbox" },
+      { name: "showIncluded", label: "What is included (steps)", type: "checkbox" },
+      { name: "showPackage", label: "Services in a package", type: "checkbox" },
+      { name: "showSuitable", label: "Suitable for", type: "checkbox" },
+      { name: "showCare", label: "Before and after", type: "checkbox" },
+      { name: "showFaq", label: "Questions", type: "checkbox" },
+      { name: "showBookingCard", label: "Booking card beside the text", type: "checkbox" },
+      { name: "showMobileBar", label: "Price and Book bar at the bottom on phones", type: "checkbox" },
+    ],
+  },
+  serviceRelated: {
+    label: "Related services",
+    templates: ["service"],
+    description: "Other services, same category first, or the ones chosen on the service.",
+    schema: z.strictObject({ limit: z.coerce.number().int().min(2).max(12).default(8) }),
+    defaults: { limit: 8 },
+    fields: [{ name: "limit", label: "How many (2 to 12)", type: "number" }],
+  },
 };
 
 export const SECTION_TYPES = Object.keys(SECTIONS);

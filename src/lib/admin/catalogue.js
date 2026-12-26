@@ -2,6 +2,7 @@ import "server-only";
 
 import { invalidate, TAGS } from "@/lib/cache";
 import { readCategoryContent } from "@/lib/catalogue/categoryContent";
+import { readServiceContent } from "@/lib/catalogue/serviceContent";
 import { db } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { richTextFields } from "@/lib/sections/registry";
@@ -83,7 +84,7 @@ export function invalidateCatalogue({ serviceSlugs = [], categorySlugs = [], red
 
 /* ------------------------------------------------------------------ categories */
 
-/** A category's own page settings ready to store: rich text cleaned, every photo listed for the media check. */
+/** A category's or service's own page settings ready to store: rich text cleaned, every photo listed for the media check. */
 export function categoryContentForSave(content) {
   const extra = content.extra.map((b) => {
     const data = { ...b.data };
@@ -149,6 +150,7 @@ export function serviceEditorShape(s) {
     seo: { title: "", description: "", noindex: false, ...(s.seo ?? {}) },
     imageId: s.imageId,
     gallery: (s.gallery ?? []).map((g) => g.mediaId),
+    content: readServiceContent(s.content),
   };
 }
 
@@ -157,6 +159,7 @@ export function assertServiceMedia(data) {
   return assertMediaRefs([
     { path: "imageId", id: data.imageId, kind: "image" },
     ...data.gallery.map((id, i) => ({ path: `gallery.${i}`, id, kind: "image" })),
+    ...(data.content ? categoryContentForSave(data.content).refs : []),
   ]);
 }
 
@@ -164,7 +167,7 @@ export function assertServiceMedia(data) {
 export function serviceColumns(data) {
   const nul = (v) => (v === "" ? null : v);
   const { gallery: _g, alsoIn: _a, ...rest } = data;
-  return { ...rest, duration: nul(rest.duration), priceNote: nul(rest.priceNote) };
+  return { ...rest, duration: nul(rest.duration), priceNote: nul(rest.priceNote), ...(rest.content ? { content: categoryContentForSave(rest.content).content } : {}) };
 }
 
 /** Replace a service's gallery and extra categories inside a transaction. */

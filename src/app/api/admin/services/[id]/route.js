@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { serviceEditorShape, servicePath } from "@/lib/admin/catalogue";
 import { deleteService, loadService, saveService } from "@/lib/admin/services";
 import { requirePermission } from "@/lib/auth/guard";
@@ -29,6 +31,30 @@ export const PUT = route(async (req, ctx) => {
   await saveService({ user, before, data });
   const after = await loadService(before.id);
   return json({ ok: true, service: serviceEditorShape(after), path: servicePath(after.slug) });
+});
+
+const quickSchema = z.strictObject({
+  priceFrom: z.union([z.number(), z.string(), z.null()]).optional(),
+  duration: z.string().max(60).optional(),
+});
+
+/**
+ * PATCH /api/admin/services/:id { priceFrom?, duration? } — quick edit from the services table. The change
+ * goes through the same checks, revision and cache refresh as a full save.
+ */
+export const PATCH = route(async (req, ctx) => {
+  assertSameOrigin(req);
+  const user = await requirePermission("update", "services");
+  const before = await load(ctx);
+  const patch = await readJson(req, quickSchema);
+  const checked = serviceSchema.safeParse({ ...serviceEditorShape(before), ...patch });
+  if (!checked.success) {
+    const issue = checked.error.issues[0];
+    throw new HttpError(400, issue.message, { body: { fields: { [issue.path.join(".")]: issue.message } } });
+  }
+  await saveService({ user, before, data: checked.data, note: "Quick edit", auditAction: "service.quick_edit" });
+  const after = await loadService(before.id);
+  return json({ ok: true, priceFrom: after.priceFrom, duration: after.duration });
 });
 
 /** DELETE /api/admin/services/:id — soft delete (old URL redirects to the category). */

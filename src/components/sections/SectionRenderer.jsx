@@ -31,6 +31,7 @@ import {
   WhyChoose,
 } from "./HomeSections";
 import { MissionVision, PageHero, Philosophy, RichText, StorySplit, ValuesGrid } from "./PageSections";
+import { ServiceDetails, ServiceHero, ServiceRelated } from "./ServiceSections";
 import {
   CategoryGroups,
   ContactDetails,
@@ -85,6 +86,9 @@ const COMPONENTS = {
   categoryGuide: CategoryGuide,
   categoryFaq: CategoryFaq,
   categoryRelated: CategoryRelated,
+  serviceHero: ServiceHero,
+  serviceDetails: ServiceDetails,
+  serviceRelated: ServiceRelated,
 };
 
 /** Sections that draw their own background; the rest alternate ivory / blush down the page. */
@@ -108,10 +112,18 @@ const SELF_TONED = new Set([
   "contactDetails",
   "faqList",
   "notFoundBody",
+  "categoryBanner",
+  "categoryServices",
+  "categoryGuide",
+  "categoryFaq",
+  "categoryRelated",
+  "serviceHero",
+  "serviceDetails",
+  "serviceRelated",
 ]);
 
 /** Sticky scenes must stay laid out, or the scroll animation has nothing to follow. */
-const STICKY = new Set(["bridalJourney", "featuredPackages", "categoryGroups", "faqList", "servicesBrowser"]);
+const STICKY = new Set(["bridalJourney", "featuredPackages", "categoryGroups", "faqList", "servicesBrowser", "serviceDetails"]);
 
 /** Data sections render nothing without data; drop them first so the background rhythm stays right. */
 const HAS_DATA = {

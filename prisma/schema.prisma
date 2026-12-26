@@ -388,6 +388,7 @@ model Service {
   priceNote   String? // e.g. "Final price after a quick consultation"
   showPrice   Boolean       @default(true)
   faqs        Json? // [{ q, a }]
+  content     Json? // this page only (lib/catalogue/serviceContent.js): badge, WhatsApp text, related, package items, photo position, hidden and extra blocks
   featured    Boolean       @default(false) // "Popular" on the home page and services hub
   isPackage   Boolean       @default(false) // shown under Featured Packages
   order       Int           @default(0)

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheFailure, tag, TAGS } from "@/lib/cache";
 import { readCategoryContent } from "@/lib/catalogue/categoryContent";
+import { readServiceContent } from "@/lib/catalogue/serviceContent";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { noDatabase, starterCatalogue, starterCategory, starterService } from "@/lib/starter";
@@ -31,6 +32,7 @@ const cardSelect = {
   featured: true,
   isPackage: true,
   order: true,
+  content: true, // only the custom badge reaches a card (see toCard)
   image: imageSelect,
   category: { select: { slug: true, name: true, group: true, order: true } },
   alsoIn: { where: PUBLISHED, select: { slug: true } },
@@ -55,9 +57,18 @@ const byOrderThenName = (a, b) => a.order - b.order || a.name.localeCompare(b.na
 
 /** A card plus every category it is listed in (home category first). */
 const toCard = (s) => {
-  const { alsoIn, ...rest } = s;
-  return { ...rest, categorySlugs: [s.category.slug, ...alsoIn.map((c) => c.slug)] };
+  const { alsoIn, content, ...rest } = s;
+  const badge = readServiceContent(content).badge;
+  return { ...rest, ...(badge ? { badge } : {}), categorySlugs: [s.category.slug, ...alsoIn.map((c) => c.slug)] };
 };
+
+/** Live services by slug, in the given order (chosen related services, services inside a package). */
+async function cardsBySlugs(slugs, notId) {
+  if (!slugs.length) return [];
+  const rows = await db.service.findMany({ where: { ...LIVE_SERVICE, slug: { in: slugs }, id: { not: notId } }, select: cardSelect });
+  const by = new Map(rows.map((r) => [r.slug, r]));
+  return slugs.map((x) => by.get(x)).filter(Boolean).map(toCard);
+}
 
 /**
  * Every published category (group order) with its service count and a few service names, plus every
@@ -212,7 +223,7 @@ export async function getServicePage(slug) {
           OR: [{ categoryId: s.category.id }, { alsoIn: { some: { id: s.category.id } } }],
         },
         orderBy: [{ featured: "desc" }, { order: "asc" }],
-        take: 8,
+        take: 12,
         select: cardSelect,
       });
       let related = sameCategory;
@@ -224,17 +235,22 @@ export async function getServicePage(slug) {
             category: { ...PUBLISHED, group: s.category.group },
           },
           orderBy: [{ featured: "desc" }, { order: "asc" }],
-          take: 8 - related.length,
+          take: 12 - related.length,
           select: cardSelect,
         });
         related = [...related, ...more];
       }
+      const content = readServiceContent(s.content);
+      const chosen = content.relatedMode === "chosen" ? await cardsBySlugs(content.related, s.id) : [];
       return {
         ...s,
+        content,
+        badge: content.badge || undefined,
         categorySlugs: [s.category.slug, ...s.alsoIn.map((c) => c.slug)],
         faqs: Array.isArray(s.faqs) ? s.faqs : [],
         gallery: s.gallery.map((g) => g.media),
-        related: related.map(toCard),
+        related: chosen.length ? chosen : related.map(toCard),
+        packageItems: await cardsBySlugs(content.packageItems, s.id),
       };
     },
     null,

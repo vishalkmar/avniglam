@@ -23,7 +23,22 @@ async function Content({ params }) {
   });
   if (!page) notFound();
   // The category template has no address of its own: preview it on the first live category.
-  const sample = page.slug === "category" ? await db.serviceCategory.findFirst({ where: { status: "PUBLISHED", deletedAt: null }, orderBy: [{ group: "asc" }, { order: "asc" }], select: { slug: true } }) : null;
+  const sample =
+    page.slug === "category"
+      ? await db.serviceCategory.findFirst({
+          where: { status: "PUBLISHED", deletedAt: null },
+          orderBy: [{ group: "asc" }, { order: "asc" }],
+          select: { slug: true },
+        })
+      : null;
+  const sampleService =
+    page.slug === "service"
+      ? await db.service.findFirst({
+          where: { status: "PUBLISHED", deletedAt: null, category: { status: "PUBLISHED", deletedAt: null } },
+          orderBy: [{ featured: "desc" }, { order: "asc" }],
+          select: { slug: true },
+        })
+      : null;
   return (
     <>
       <PageHeader
@@ -38,7 +53,9 @@ async function Content({ params }) {
       />
       <PageEditor
         pageId={id}
-        previewPath={sample ? `/services/${sample.slug}` : undefined}
+        previewPath={
+          sample ? `/services/${sample.slug}` : sampleService ? `/service/${sampleService.slug}` : undefined
+        }
         perms={{
           update: can(user, "update", "pages"),
           publish: can(user, "publish", "pages"),

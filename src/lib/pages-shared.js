@@ -54,6 +54,13 @@ export const TEMPLATES = {
       "sharedCta",
     ],
   },
+  service: {
+    title: "Service page",
+    label: "Service pages (all services)",
+    path: null, // previewed on a real service (the editor is given one)
+    slot: "serviceDetails",
+    layout: ["serviceHero", "serviceDetails", "serviceRelated", "sharedCta"],
+  },
   "not-found": {
     title: "Page not found",
     label: "Page not found (404)",
