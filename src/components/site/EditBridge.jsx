@@ -27,7 +27,11 @@ export function EditBridge() {
       .ae-box.ae-hover{border-style:dashed;border-color:#8C184699}
       .ae-tag{position:absolute;top:-24px;left:-2px;background:#8C1846;color:#fff;font:600 12px/22px system-ui,sans-serif;padding:0 8px;border-radius:6px 6px 0 0;white-space:nowrap}
       [data-edit]:hover{outline:1px dashed #8C1846;outline-offset:3px}
-      [data-book-bar]{display:none!important}`;
+      [data-book-bar]{display:none!important}
+      .ae-bar{position:absolute;top:6px;right:6px;display:flex;gap:2px;pointer-events:auto;background:#fff;border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0/.22);padding:3px}
+      .ae-bar button{font:600 12px/1 system-ui,sans-serif;color:#3a1020;background:none;border:0;border-radius:6px;padding:7px 9px;cursor:pointer}
+      .ae-bar button:hover{background:#f6e7ec;color:#8C1846}
+      [data-ae-editing]{outline:2px solid #8C1846!important;outline-offset:4px;cursor:text}`;
     document.head.appendChild(css);
     const make = (cls) => {
       const box = document.createElement("div");
@@ -41,6 +45,16 @@ export function EditBridge() {
     };
     const hover = make("ae-hover");
     const chosen = make("");
+    const bar = document.createElement("div");
+    bar.className = "ae-bar";
+    for (const [action, text] of [["up", "Up"], ["down", "Down"], ["duplicate", "Copy"], ["hide", "Hide"], ["delete", "Delete"], ["add", "+ Add"]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.aeAction = action;
+      b.textContent = text;
+      bar.appendChild(b);
+    }
+    chosen.appendChild(bar);
     const place = (box, node, text) => {
       if (!node) {
         box.style.display = "none";
@@ -52,6 +66,41 @@ export function EditBridge() {
     };
     const labelOf = (node) => labels[node.dataset.secType] ?? node.dataset.secType ?? "Block";
     let selected = null;
+    let editing = null;
+    let editTimer = 0;
+    const flush = (node = editing) => {
+      if (!node) return;
+      const sec = node.closest("[data-sec]");
+      if (sec) send("edit", { sec: Number(sec.dataset.sec), field: node.dataset.edit, text: node.textContent.slice(0, 2000) });
+    };
+    // Re-entrant safe: removing contenteditable fires focusout, which calls this again.
+    const stopEdit = () => {
+      const node = editing;
+      if (!node) return;
+      editing = null;
+      clearTimeout(editTimer);
+      flush(node);
+      node.removeAttribute("contenteditable");
+      node.removeAttribute("data-ae-editing");
+    };
+    const startEdit = (node) => {
+      stopEdit();
+      editing = node;
+      node.setAttribute("contenteditable", "plaintext-only");
+      node.setAttribute("data-ae-editing", "");
+      node.focus();
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    };
+    const onInput = (e) => {
+      if (!editing || !editing.contains(e.target)) return;
+      clearTimeout(editTimer);
+      editTimer = setTimeout(flush, 350);
+    };
 
     const onMove = (e) => {
       const sec = e.target.closest?.("[data-sec]");
@@ -59,6 +108,24 @@ export function EditBridge() {
     };
     const onClick = (e) => {
       const t = e.target;
+      const tool = t.closest?.("[data-ae-action]");
+      if (tool && selected) {
+        e.preventDefault();
+        e.stopPropagation();
+        stopEdit();
+        send("action", { sec: Number(selected.dataset.sec), action: tool.dataset.aeAction });
+        return;
+      }
+      if (editing && editing.contains(t)) return; // clicking inside the text being typed
+      // A second click on a heading of the selected block starts typing in it.
+      const editable = t.closest?.("[data-edit]");
+      if (editable && selected && selected.contains(editable)) {
+        e.preventDefault();
+        e.stopPropagation();
+        startEdit(editable);
+        return;
+      }
+      stopEdit();
       const chrome = t.closest?.("header, footer");
       const sec = t.closest?.("[data-sec]");
       const link = t.closest?.("a[href]");
@@ -98,12 +165,18 @@ export function EditBridge() {
       }
       if (m.type === "patch") {
         const node = document.querySelector(`[data-sec="${p.sec}"] [data-edit="${CSS.escape(p.field)}"]`);
-        if (node) node.textContent = p.text.replace(/\*/g, "");
+        if (node && node !== editing) node.textContent = p.text.replace(/\*/g, "");
       }
     };
 
     // Editor shortcuts still work while the page has the focus.
     const onKey = (e) => {
+      if (editing && (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey))) {
+        e.preventDefault();
+        stopEdit();
+        return;
+      }
+      if (editing && !(e.ctrlKey || e.metaKey)) return; // typing
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       const key = e.key === "Escape" ? "escape" : mod && k === "s" ? "save" : mod && k === "z" ? (e.shiftKey ? "redo" : "undo") : mod && k === "y" ? "redo" : null;
@@ -116,6 +189,8 @@ export function EditBridge() {
       send("key", { key });
     };
     document.addEventListener("keydown", onKey, true);
+    document.addEventListener("input", onInput, true);
+    document.addEventListener("focusout", (e) => editing && e.target === editing && stopEdit(), true);
     document.addEventListener("mousemove", onMove, true);
     document.addEventListener("click", onClick, true);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -123,6 +198,7 @@ export function EditBridge() {
     send("ready", { scrollY: window.scrollY });
     return () => {
       document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("input", onInput, true);
       document.removeEventListener("mousemove", onMove, true);
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("scroll", onScroll);

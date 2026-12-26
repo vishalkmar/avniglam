@@ -87,6 +87,24 @@ describe("pages API", () => {
   });
 });
 
+describe("two people editing one page", () => {
+  it("a save based on an older draft than someone else's is refused (409); one's own is fine", async () => {
+    const one = await import("@/app/api/admin/pages/[id]/route");
+    await as("EDITOR");
+    const list = await import("@/app/api/admin/pages/route");
+    const { id } = await (await list.POST(req("POST", { title: "Shared", slug: `shared-${stamp}` }))).json();
+    const body = (await (await one.GET(req("GET"), ctx(id))).json()).page.content;
+    const put = (base) => one.PUT(new Request(`${ORIGIN}/api/admin/pages/${id}`, { method: "PUT", headers: { "content-type": "application/json", origin: ORIGIN, ...(base ? { "x-draft-base": base } : {}) }, body: JSON.stringify(body) }), ctx(id));
+    const first = await (await put(null)).json(); // editor A
+    const aBase = first.page.draftAt;
+    expect((await put(aBase)).status).toBe(200); // A again, own draft
+    await as("EDITOR"); // editor B saves a newer draft
+    expect((await put(null)).status).toBe(200);
+    await as("EDITOR"); // a third person still holding A's old base
+    expect((await put(aBase)).status).toBe(409);
+  });
+});
+
 describe("building block sections", () => {
   it("defaults are valid; video links are YouTube or Vimeo only; team starts empty (no invented people)", () => {
     for (const t of ["featureGrid", "video", "team", "priceList", "banner", "spacer", "divider", "quote", "mapBlock", "contactStrip"])

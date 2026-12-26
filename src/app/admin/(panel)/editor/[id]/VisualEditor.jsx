@@ -25,7 +25,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Feedback";
 import { Alert, Skeleton } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
-import { makeNonce, message, readMessage } from "@/lib/editor/protocol";
+import { makeNonce, message, readMessage, setPath as setAt } from "@/lib/editor/protocol";
 import { TEMPLATES } from "@/lib/pages-shared";
 import { normaliseSection, SECTIONS } from "@/lib/sections/registry";
 import { cn } from "@/lib/utils";
@@ -64,6 +64,10 @@ export function VisualEditor({ page, pages, items, perms }) {
   const [future, setFuture] = useState([]);
   const lastScroll = useRef(0);
   const keys = useRef(null); // shortcut handler, also called for keys pressed inside the page
+  const actions = useRef(null); // canvas edits and block toolbar
+  const quiet = useRef(false); // the change came from typing on the page: save without reloading it
+  const draftAt = useRef(null); // the draft this editor started from (conflict check)
+  const [addAt, setAddAt] = useState(null);
   const canEdit = perms.update;
   const tpl = page.kind === "TEMPLATE" ? TEMPLATES[page.slug] : null;
 
@@ -81,6 +85,7 @@ export function VisualEditor({ page, pages, items, perms }) {
       if (!pv.ok) return setError(pv.data?.error ?? "Could not open the preview.");
       if (!r.ok) return setError(r.data?.error ?? "Could not load the page.");
       setNonce(makeNonce());
+      draftAt.current = r.data.page.draftAt ?? null;
       setContent(r.data.page.content);
       setSaved(snapshot(r.data.page.content));
     });
@@ -125,6 +130,7 @@ export function VisualEditor({ page, pages, items, perms }) {
       }
       if (m.type === "item") setSide({ kind: "item", item: p });
       if (m.type === "key") keys.current?.(p.key);
+      if (m.type === "edit" || m.type === "action") actions.current?.(m.type, p);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -160,10 +166,12 @@ export function VisualEditor({ page, pages, items, perms }) {
       );
       return false;
     }
+    draftAt.current = r.data.page.draftAt ?? null;
     setSaved(body);
     setSavedAt(new Date());
     setStatus("idle");
-    reload();
+    if (quiet.current) quiet.current = false;
+    else reload();
     return true;
   }, [content, canEdit, page.id, reload]);
 
@@ -219,6 +227,60 @@ export function VisualEditor({ page, pages, items, perms }) {
       if (key === "redo") redo();
     };
   }, [dirty, save, undo, redo]);
+  useEffect(() => {
+    actions.current = (type, p) => {
+      if (!canEdit) return;
+      const list = content?.sections ?? [];
+      if (!list[p.sec]) return;
+      if (type === "edit") {
+        quiet.current = true;
+        change((c) => ({
+          ...c,
+          sections: c.sections.map((x, j) =>
+            j === p.sec ? { ...x, data: setAt(x.data, p.field, p.text) } : x,
+          ),
+        }));
+        return;
+      }
+      const s = list[p.sec];
+      if (p.action === "up" && p.sec > 0) {
+        change((c) => ({ ...c, sections: swap(c.sections, p.sec, p.sec - 1) }));
+        setSelected(p.sec - 1);
+      }
+      if (p.action === "down" && p.sec < list.length - 1) {
+        change((c) => ({ ...c, sections: swap(c.sections, p.sec, p.sec + 1) }));
+        setSelected(p.sec + 1);
+      }
+      if (p.action === "duplicate" && !SECTIONS[s.type]?.templates) {
+        change((c) => ({
+          ...c,
+          sections: [
+            ...c.sections.slice(0, p.sec + 1),
+            { type: s.type, isVisible: s.isVisible, data: structuredClone(s.data) },
+            ...c.sections.slice(p.sec + 1),
+          ],
+        }));
+        setSelected(p.sec + 1);
+      }
+      if (p.action === "hide")
+        change((c) => ({
+          ...c,
+          sections: c.sections.map((x, j) => (j === p.sec ? { ...x, isVisible: false } : x)),
+        }));
+      if (
+        p.action === "delete" &&
+        tpl?.slot !== s.type &&
+        window.confirm(`Remove the ${SECTIONS[s.type]?.label ?? s.type} block?`)
+      ) {
+        setSelected(null);
+        change((c) => ({ ...c, sections: c.sections.filter((_, j) => j !== p.sec) }));
+      }
+      if (p.action === "add") {
+        setAddAt(p.sec + 1);
+        setAdding(true);
+      }
+    };
+  }, [canEdit, content, change, tpl]);
   useEffect(() => {
     const onKey = (e) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -489,7 +551,15 @@ export function VisualEditor({ page, pages, items, perms }) {
           </ul>
           {canEdit && content ? (
             <div className="border-t border-line p-2">
-              <Button variant="secondary" size="sm" className="w-full" onClick={() => setAdding(true)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => {
+                  setAddAt(null);
+                  setAdding(true);
+                }}
+              >
                 <Plus aria-hidden="true" /> Add block
               </Button>
             </div>

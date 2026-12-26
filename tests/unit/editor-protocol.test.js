@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CHANNEL, makeNonce, message, nonceFromHash, readMessage } from "@/lib/editor/protocol";
+import { CHANNEL, makeNonce, message, nonceFromHash, readMessage, setPath } from "@/lib/editor/protocol";
 
 /** Phase 14: the visual editor and its iframe accept only their own, well-formed messages. */
 
@@ -46,5 +46,23 @@ describe("visual editor messages", () => {
     expect(readMessage(ev(message("patch", { sec: 0, field: "title", text: "x".repeat(2001) }, nonce)), { ...page, from: "editor" })).toBeNull();
     expect(readMessage(ev(null), page)).toBeNull();
     expect(readMessage(ev({ channel: CHANNEL, nonce, type: "select", payload: null }), page)).toBeNull();
+  });
+});
+
+describe("phase 15: typing on the page and the block toolbar", () => {
+  it("edit and action messages are checked like the others", () => {
+    expect(readMessage(ev(message("edit", { sec: 3, field: "title", text: "New title" }, nonce)), page)?.type).toBe("edit");
+    expect(readMessage(ev(message("edit", { sec: 3, field: "title", text: "x".repeat(2001) }, nonce)), page)).toBeNull();
+    expect(readMessage(ev(message("action", { sec: 1, action: "duplicate" }, nonce)), page)?.type).toBe("action");
+    expect(readMessage(ev(message("action", { sec: 1, action: "wipe" }, nonce)), page)).toBeNull();
+  });
+  it("setPath replaces one value without touching the rest", () => {
+    const data = { title: "A", slides: [{ title: "x", text: "y" }, { title: "z" }] };
+    expect(setPath(data, "title", "B")).toEqual({ ...data, title: "B" });
+    const out = setPath(data, "slides.1.title", "Q");
+    expect(out.slides[1]).toEqual({ title: "Q" });
+    expect(out.slides[0]).toBe(data.slides[0]);
+    expect(data.slides[1].title).toBe("z");
+    expect(Array.isArray(out.slides)).toBe(true);
   });
 });

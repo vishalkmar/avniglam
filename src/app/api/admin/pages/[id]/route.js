@@ -26,6 +26,10 @@ export const PUT = route(async (req, ctx) => {
   const user = await requirePermission("update", "pages");
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
+  // Two people editing: a save based on an older draft than someone else's newer one is refused.
+  const base = req.headers.get("x-draft-base");
+  if (base && page.draftAt && page.draftById && page.draftById !== user.id && new Date(base).getTime() !== page.draftAt.getTime())
+    throw new HttpError(409, "Someone else saved a newer draft of this page. Reload to see it before saving again.");
   const draft = await readJson(req, pageDraftSchema, { maxBytes: 256 * 1024 });
   assertTemplateRules(page, draft.sections);
   await assertSectionMedia(draft.sections, draft.style);
