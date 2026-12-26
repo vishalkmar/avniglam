@@ -58,7 +58,7 @@ export function CategoryExplorer({ categories, showTabs = true }) {
           </div>
         </div>
       ) : null}
-      <motion.ul layout={!reduce} className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <motion.ul layout={!reduce} className="card-grid grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((c) => (
             <motion.li

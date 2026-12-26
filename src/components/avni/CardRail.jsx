@@ -19,9 +19,9 @@ function themeSpeed() {
   return Number.isFinite(v) && v > 0 && v < 5 ? v : 0.9;
 }
 
-export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true, autoScroll = false }) {
+export function CardRail({ children, label, className, slideClassName = "basis-[82%] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]", controls = true, autoScroll = false, speed }) {
   const [plugins] = useState(() =>
-    autoScroll ? [AutoScroll({ speed: themeSpeed(), startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
+    autoScroll ? [AutoScroll({ speed: { slow: 0.5, normal: 0.9, fast: 1.6 }[speed] ?? themeSpeed(), startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })] : [],
   );
   const [ref, embla] = useEmblaCarousel(
     autoScroll ? { align: "start", loop: true, dragFree: true } : { align: "start", containScroll: "trimSnaps", dragFree: false },
@@ -60,7 +60,7 @@ export function CardRail({ children, label, className, slideClassName = "basis-[
       <div ref={ref} className="-mx-2 overflow-hidden px-2 py-3">
         <div className="-ml-5 flex touch-pan-y">
           {Children.map(children, (child, i) => (
-            <div key={i} className={cn("min-w-0 shrink-0 grow-0 pl-5", slideClassName)}>
+            <div key={i} className={cn("rail-slide min-w-0 shrink-0 grow-0 pl-5", slideClassName)}>
               {child}
             </div>
           ))}

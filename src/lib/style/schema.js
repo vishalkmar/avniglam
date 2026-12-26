@@ -24,6 +24,8 @@ export const SHADOWS = ["none", "sm", "md", "lg"];
 export const WIDTHS = ["narrow", "normal", "wide", "full"];
 export const RATIOS = ["1:1", "4:3", "3:4", "4:5", "16:9", "3:2"];
 export const FONT_ROLES = ["display", "body", "script", "accent"];
+/** Parts of a card the owner can hide (data-card-part="…" in the card components). */
+export const CARD_PARTS = ["summary", "duration", "price", "badges", "details", "book", "category"];
 
 const step = (list) => z.enum(list);
 const mediaId = z.string().regex(/^c[a-z0-9]{20,32}$/, "Choose a photo from the library.");
@@ -64,6 +66,16 @@ export const cardStyleSchema = z.strictObject({
   imageRatio: step(RATIOS).optional(),
   imageFit: z.enum(["cover", "contain"]).optional(),
   hover: z.enum(["lift", "zoom", "none"]).optional(),
+  // Which parts a card shows (false hides that part) and the words on its buttons.
+  show: z
+    .strictObject(Object.fromEntries(CARD_PARTS.map((p) => [p, z.boolean().optional()])))
+    .optional(),
+  labels: z
+    .strictObject({
+      book: z.string().trim().max(30).refine((v) => !/[<>]/.test(v), "Cannot contain < or >.").optional(),
+      details: z.string().trim().max(30).refine((v) => !/[<>]/.test(v), "Cannot contain < or >.").optional(),
+    })
+    .optional(),
   columns: z
     .strictObject({
       mobile: z.number().int().min(1).max(2).optional(),
@@ -85,6 +97,9 @@ export const blockStyleSchema = z.strictObject({
   card: cardStyleSchema.optional(),
   hide: z.strictObject({ mobile: z.boolean().optional(), desktop: z.boolean().optional() }).optional(),
   height: z.enum(["auto", "short", "medium", "tall", "screen"]).optional(),
+  carousel: z
+    .strictObject({ auto: z.boolean().optional(), speed: z.enum(["slow", "normal", "fast"]).optional(), arrows: z.boolean().optional() })
+    .optional(),
 });
 
 /** A section's style: the block style plus an anchor id for menu links (/about#team). */

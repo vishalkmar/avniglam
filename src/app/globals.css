@@ -865,3 +865,53 @@
     display: none;
   }
 }
+
+/* ---------- Cards (CMS phase 6) ----------
+   Card components read --card-* variables (set by the theme, then by a section's Card style) and mark
+   their parts with data-card-part. These rules only act when a section sets the matching attribute. */
+.sec-wrap[data-card-hide~="summary"] [data-card-part="summary"],
+.sec-wrap[data-card-hide~="duration"] [data-card-part="duration"],
+.sec-wrap[data-card-hide~="price"] [data-card-part="price"],
+.sec-wrap[data-card-hide~="badges"] [data-card-part="badges"],
+.sec-wrap[data-card-hide~="details"] [data-card-part="details"],
+.sec-wrap[data-card-hide~="book"] [data-card-part="book"],
+.sec-wrap[data-card-hide~="category"] [data-card-part="category"] {
+  display: none !important;
+}
+.sec-wrap[data-card-hover="none"] .card-lift,
+.sec-wrap[data-card-hover="zoom"] .card-lift {
+  translate: none !important;
+}
+.sec-wrap[data-card-hover="none"] .card-zoom {
+  scale: none !important;
+}
+.sec-wrap[data-card-hover="lift"] .card-zoom {
+  scale: none !important;
+}
+/* Cards per row in carousels: phone, tablet, desktop. */
+.sec-wrap[data-cols] .rail-slide {
+  flex-basis: calc(100% / var(--cols-m, 1.2)) !important;
+}
+@media (min-width: 640px) {
+  .sec-wrap[data-cols] .rail-slide {
+    flex-basis: calc(100% / var(--cols-t, 2.2)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  .sec-wrap[data-cols] .rail-slide {
+    flex-basis: calc(100% / var(--cols-d, 4)) !important;
+  }
+}
+.sec-wrap[data-cols] .card-grid {
+  grid-template-columns: repeat(var(--cols-m, 2), minmax(0, 1fr)) !important;
+}
+@media (min-width: 640px) {
+  .sec-wrap[data-cols] .card-grid {
+    grid-template-columns: repeat(var(--cols-t, 3), minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  .sec-wrap[data-cols] .card-grid {
+    grid-template-columns: repeat(var(--cols-d, 5), minmax(0, 1fr)) !important;
+  }
+}

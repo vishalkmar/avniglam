@@ -11,6 +11,14 @@ import { Alert } from "@/components/ui/Static";
 import { SECTIONS } from "@/lib/sections/registry";
 import { cn } from "@/lib/utils";
 
+/** Sections with cards, the card parts they can hide, and whether they are a carousel (phase 6). */
+const CARD_SECTIONS = {
+  popularServices: { parts: ["category", "price", "duration", "badges", "book"], carousel: true },
+  featuredPackages: { parts: ["category", "summary", "price", "details", "book"] },
+  categoryGrid: { parts: ["summary"] },
+  testimonials: { parts: [] },
+};
+
 function SectionForm({ section, onApply, onCancel, readOnly }) {
   const def = SECTIONS[section.type];
   const form = useZodForm(def.schema, section.data);
@@ -58,7 +66,7 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
         </ElementStylesContext.Provider>
       </fieldset>
       <fieldset disabled={readOnly} className={cn(tab !== "style" && "hidden")}>
-        <BlockStyleEditor value={style} onChange={setStyle} />
+        <BlockStyleEditor value={style} onChange={setStyle} cards={CARD_SECTIONS[section.type] ?? null} />
       </fieldset>
       <div className="sticky bottom-0 -mx-5 flex justify-end gap-2 border-t border-line bg-card px-5 py-3">
         <Button variant="ghost" onClick={onCancel}>

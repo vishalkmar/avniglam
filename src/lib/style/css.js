@@ -145,6 +145,9 @@ export function styleAttrs(style = {}) {
   if (style.hide?.mobile) a["data-hide-mobile"] = "";
   if (style.hide?.desktop) a["data-hide-desktop"] = "";
   if (style.card?.hover) a["data-card-hover"] = style.card.hover;
+  const hidden = Object.entries(style.card?.show ?? {}).filter(([, v]) => v === false).map(([k]) => k);
+  if (hidden.length) a["data-card-hide"] = hidden.filter((k) => /^[a-z]+$/.test(k)).join(" ");
+  if (style.card?.columns) a["data-cols"] = "";
   return a;
 }
 

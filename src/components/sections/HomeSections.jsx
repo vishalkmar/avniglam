@@ -71,9 +71,14 @@ export async function PopularServices({ data, tone: t }) {
             </Button>
           ) : null}
         </div>
-        <CardRail label={data.title.replace(/\*/g, "")} autoScroll>
+        <CardRail
+          label={data.title.replace(/\*/g, "")}
+          autoScroll={data._style?.carousel?.auto ?? true}
+          speed={data._style?.carousel?.speed}
+          controls={data._style?.carousel?.arrows ?? true}
+        >
           {services.map((s) => (
-            <ServiceCard key={s.id} service={s} variant="poster" />
+            <ServiceCard key={s.id} service={s} variant="poster" labels={data._style?.card?.labels} />
           ))}
         </CardRail>
       </div>
@@ -214,7 +219,7 @@ export async function FeaturedPackages({ data }) {
               className="stack-item md:sticky"
               style={{ top: `calc(var(--header-h) + ${16 + i * 14}px)`, ...groupStyle(GROUPS.at(-1 - (i % GROUPS.length)).key) }}
             >
-              <article className="stack-card grid overflow-hidden rounded-[32px] bg-[var(--g-soft)] text-[#2b1822] shadow-[0_-18px_50px_-20px_rgb(0_0_0/0.55)] md:grid-cols-[0.9fr_1.1fr]">
+              <article className="stack-card grid overflow-hidden rounded-[var(--card-radius,32px)] bg-[var(--card-bg,var(--g-soft))] text-[var(--card-ink,#2b1822)] shadow-[0_-18px_50px_-20px_rgb(0_0_0/0.55)] md:grid-cols-[0.9fr_1.1fr]">
                 <div className="relative min-h-[260px] overflow-hidden md:min-h-[400px]">
                   <AnyImage
                     asset={p.image}
@@ -224,13 +229,19 @@ export async function FeaturedPackages({ data }) {
                   />
                 </div>
                 <div className="flex flex-col gap-5 p-7 md:justify-center md:p-10">
-                  <p className="font-medium text-[var(--g)]">{p.category.name}</p>
+                  <p data-card-part="category" className="font-medium text-[var(--g)]">
+                    {p.category.name}
+                  </p>
                   <h3 className="font-display text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-tight">
                     <Link href={`/service/${p.slug}`} className="hover:text-[var(--g)]">
                       {p.name}
                     </Link>
                   </h3>
-                  {p.summary ? <p className="max-w-lg text-[1rem] leading-relaxed text-[#5c4651]">{p.summary}</p> : null}
+                  {p.summary ? (
+                    <p data-card-part="summary" className="max-w-lg text-[1rem] leading-relaxed opacity-80">
+                      {p.summary}
+                    </p>
+                  ) : null}
                   {p.includes?.length ? (
                     <ul className="grid gap-x-6 gap-y-2.5 text-[0.94rem] lg:grid-cols-2">
                       {p.includes.slice(0, 6).map((x) => (
@@ -241,20 +252,21 @@ export async function FeaturedPackages({ data }) {
                     </ul>
                   ) : null}
                   <div className="flex flex-wrap items-end gap-4 pt-2">
-                    <PriceTag
-                      service={p}
-                      large
-                      className="mr-auto [&>span:first-child]:text-[#5c4651] [&>span:last-child]:text-[var(--g)]"
-                    />
+                    <span data-card-part="price" className="mr-auto">
+                      <PriceTag service={p} large className="[&>span:first-child]:text-[#5c4651] [&>span:last-child]:text-[var(--g)]" />
+                    </span>
                     <Link
+                      data-card-part="details"
                       href={`/service/${p.slug}`}
                       className="inline-flex h-12 items-center rounded-full px-6 font-medium text-[var(--g)] shadow-[inset_0_0_0_1.5px_var(--g)] hover:bg-white/60"
                     >
-                      View Details
+                      {data._style?.card?.labels?.details || "View Details"}
                     </Link>
-                    <BookButton service={p} variant="group">
-                      Book package
-                    </BookButton>
+                    <span data-card-part="book">
+                      <BookButton service={p} variant="group">
+                        {data._style?.card?.labels?.book || "Book package"}
+                      </BookButton>
+                    </span>
                   </div>
                 </div>
               </article>

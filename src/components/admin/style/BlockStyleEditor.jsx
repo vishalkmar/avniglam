@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/Static";
 import { contrastGrade } from "@/lib/style/contrast";
 import { HEX, SPACING } from "@/lib/style/schema";
 
+import { CardStyleEditor } from "./CardStyleEditor";
 import { BackgroundField, ColorField, StepField } from "./StyleFields";
 
 /**
@@ -77,7 +78,7 @@ function TypeRow({ label, value = {}, onChange, swatches, min = 12, max = 96 }) 
 /**
  * @param {{ value: object|undefined, onChange: (style|undefined) => void, kind?: "section"|"page" }} props
  */
-export function BlockStyleEditor({ value = {}, onChange, kind = "section" }) {
+export function BlockStyleEditor({ value = {}, onChange, kind = "section", cards = null }) {
   const swatches = useThemeSwatches();
   const set = (key, v) => onChange(clean({ ...value, [key]: v }));
   const sub = (key, patch) => set(key, { ...value[key], ...patch });
@@ -118,6 +119,20 @@ export function BlockStyleEditor({ value = {}, onChange, kind = "section" }) {
           </Alert>
         ) : null}
       </section>
+
+      {cards ? (
+        <section className="flex flex-col gap-4">
+          <h3 className="text-h4 text-primary">Cards</h3>
+          <CardStyleEditor
+            card={value.card}
+            carousel={value.carousel}
+            onCard={(card) => set("card", card)}
+            onCarousel={cards.carousel ? (carousel) => set("carousel", carousel) : null}
+            swatches={swatches}
+            parts={cards.parts}
+          />
+        </section>
+      ) : null}
 
       {kind === "section" ? (
         <>

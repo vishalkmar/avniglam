@@ -30,7 +30,7 @@ const ring =
  * Service card in its group's own colour: photo, badges, name, short text, price, View details and Book.
  * `variant="poster"` is the tall photo card used in home page carousels.
  */
-export function ServiceCard({ service, priority = false, className, variant = "card", sizes = "(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 300px" }) {
+export function ServiceCard({ service, priority = false, className, variant = "card", sizes = "(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 300px", labels = {} }) {
   const href = `/service/${service.slug}`;
   const photo = (
     <AnyImage
@@ -38,7 +38,7 @@ export function ServiceCard({ service, priority = false, className, variant = "c
       stock={imageForService(service)}
       sizes={sizes}
       priority={priority}
-      className="transition-transform duration-[1.2s] ease-out motion-safe:group-hover:scale-[1.07]"
+      className="card-zoom object-[var(--card-fit,cover)] transition-transform duration-[1.2s] ease-out motion-safe:group-hover:scale-[1.07]"
     />
   );
   const price = service.showPrice && service.priceFrom != null ? `From ${formatRupees(service.priceFrom)}` : "Price on request";
@@ -47,29 +47,37 @@ export function ServiceCard({ service, priority = false, className, variant = "c
     return (
       <article
         style={groupStyle(service.category?.group)}
-        className={cn("group relative isolate flex aspect-[3/4.3] flex-col justify-end overflow-hidden rounded-[26px] bg-band text-white", ring, className)}
+        className={cn("card-lift group relative isolate flex aspect-[var(--card-ratio,3/4.3)] flex-col justify-end overflow-hidden rounded-[var(--card-radius,26px)] bg-band text-white", ring, className)}
       >
         <span className="absolute inset-0 -z-10">{photo}</span>
         <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_38%,color-mix(in_oklab,var(--g)_45%,#12040b)_92%)]" />
-        <ServiceBadges service={service} className="absolute top-4 left-4" />
+        <span data-card-part="badges">
+          <ServiceBadges service={service} className="absolute top-4 left-4" />
+        </span>
         <div className="flex flex-col gap-2 p-5">
-          <p className="text-[0.82rem] text-white/85">{service.category?.name}</p>
+          <p data-card-part="category" className="text-[0.82rem] text-white/85">
+            {service.category?.name}
+          </p>
           <h3 className="font-display text-[1.6rem] leading-[1.1] text-white">
             <Link href={href} className="after:absolute after:inset-0">
               {service.name}
             </Link>
           </h3>
           <p className="flex items-center gap-3 text-[0.9rem] text-white/90">
-            <span className="font-semibold tabular-nums">{price}</span>
+            <span data-card-part="price" className="font-semibold tabular-nums">
+              {price}
+            </span>
             {service.duration ? (
-              <span className="inline-flex items-center gap-1">
+              <span data-card-part="duration" className="inline-flex items-center gap-1">
                 <Clock aria-hidden="true" className="size-3.5" /> {service.duration}
               </span>
             ) : null}
           </p>
-          <BookButton service={service} variant="onBand" size="sm" icon={false} className="relative z-10 mt-2 w-full">
-            Book now
-          </BookButton>
+          <span data-card-part="book" className="relative z-10 mt-2">
+            <BookButton service={service} variant="onBand" size="sm" icon={false} className="w-full">
+              {labels.book || "Book now"}
+            </BookButton>
+          </span>
         </div>
       </article>
     );
@@ -78,34 +86,48 @@ export function ServiceCard({ service, priority = false, className, variant = "c
     <article
       data-reveal
       style={groupStyle(service.category?.group)}
-      className={cn("group relative flex h-full flex-col rounded-[26px] bg-card p-[var(--card-pad-d,10px)] shadow-[0_0_0_1px_var(--card-ring,var(--hairline)),var(--card-shadow-d,var(--sh-sm))]", ring, className)}
+      className={cn("card-lift group relative flex h-full flex-col rounded-[var(--card-radius,26px)] bg-[var(--card-bg,var(--c-card))] p-[var(--card-pad-d,10px)] text-[var(--card-ink,var(--c-ink))] shadow-[0_0_0_1px_var(--card-ring,var(--hairline)),var(--card-shadow-d,var(--sh-sm))]", ring, className)}
     >
-      <Link href={href} className="shine-hover relative block aspect-[4/3.3] overflow-hidden rounded-[18px]" tabIndex={-1} aria-hidden="true">
+      <Link href={href} className="shine-hover relative block aspect-[var(--card-ratio,4/3.3)] overflow-hidden rounded-[calc(var(--card-radius,26px)-8px)]" tabIndex={-1} aria-hidden="true">
         {photo}
-        <ServiceBadges service={service} className="absolute top-3 left-3" />
+        <span data-card-part="badges">
+          <ServiceBadges service={service} className="absolute top-3 left-3" />
+        </span>
         {service.duration ? (
-          <span className="absolute right-3 bottom-3 inline-flex h-7 items-center gap-1 rounded-full bg-white/92 px-2.5 text-[0.75rem] font-medium text-[#2b1822]">
+          <span data-card-part="duration" className="absolute right-3 bottom-3 inline-flex h-7 items-center gap-1 rounded-full bg-white/92 px-2.5 text-[0.75rem] font-medium text-[#2b1822]">
             <Clock aria-hidden="true" className="size-3.5" /> {service.duration}
           </span>
         ) : null}
       </Link>
       <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-2.5">
-        {service.category?.name ? <p className="text-[0.8rem] font-medium text-[var(--g)]">{service.category.name}</p> : null}
-        <h3 className="font-display text-[1.3rem] leading-tight text-ink">
+        {service.category?.name ? (
+          <p data-card-part="category" className="text-[0.8rem] font-medium text-[var(--g)]">
+            {service.category.name}
+          </p>
+        ) : null}
+        <h3 className="font-display text-[1.3rem] leading-tight text-[var(--card-ink,var(--c-ink))]">
           <Link href={href} className="hover:text-[var(--g)]">
             {service.name}
           </Link>
         </h3>
-        {service.summary ? <p className="line-clamp-2 text-[0.9rem] leading-relaxed text-muted">{service.summary}</p> : null}
+        {service.summary ? (
+          <p data-card-part="summary" className="line-clamp-2 text-[0.9rem] leading-relaxed text-muted">
+            {service.summary}
+          </p>
+        ) : null}
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <PriceTag service={service} className="[&>span:last-child]:text-[var(--g)]" />
-          <Link href={href} className="inline-flex items-center gap-1 text-[0.86rem] font-medium text-ink hover:text-[var(--g)]">
-            View details <ArrowUpRight aria-hidden="true" className="size-4" />
+          <span data-card-part="price">
+            <PriceTag service={service} className="[&>span:last-child]:text-[var(--g)]" />
+          </span>
+          <Link data-card-part="details" href={href} className="inline-flex items-center gap-1 text-[0.86rem] font-medium hover:text-[var(--g)]">
+            {labels.details || "View details"} <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
-        <BookButton service={service} variant="group" size="sm" className="mt-2 w-full">
-          Enquire / Book
-        </BookButton>
+        <span data-card-part="book" className="mt-2">
+          <BookButton service={service} variant="group" size="sm" className="w-full">
+            {labels.book || "Enquire / Book"}
+          </BookButton>
+        </span>
       </div>
     </article>
   );

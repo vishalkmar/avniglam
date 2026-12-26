@@ -138,3 +138,22 @@ describe("element styles (phase 5)", () => {
     }
   });
 });
+
+describe("card styles (phase 6)", () => {
+  it("cards: look, parts to hide, button words, columns and carousel settings", () => {
+    const ok = {
+      card: { background: "#FFFFFF", radius: "none", shadow: "lg", imageRatio: "1:1", hover: "zoom", columns: { mobile: 1, tablet: 2, desktop: 3 }, show: { price: false, badges: false }, labels: { book: "Book on WhatsApp" } },
+      carousel: { auto: false, speed: "slow", arrows: true },
+    };
+    expect(blockStyleSchema.safeParse(ok).success).toBe(true);
+    expect(blockStyleSchema.safeParse({ card: { labels: { book: "<b>x</b>" } } }).success).toBe(false);
+    expect(blockStyleSchema.safeParse({ card: { show: { secret: false } } }).success).toBe(false);
+    expect(blockStyleSchema.safeParse({ card: { columns: { desktop: 9 } } }).success).toBe(false);
+    const a = styleAttrs(ok);
+    expect(a["data-card-hide"]).toBe("price badges");
+    expect(a["data-cols"]).toBe("");
+    expect(a["data-card-hover"]).toBe("zoom");
+    const v = styleVars(ok);
+    expect(v).toMatchObject({ "--card-bg": "#FFFFFF", "--card-radius": "0px", "--card-ratio": "1/1", "--cols-d": "3" });
+  });
+});

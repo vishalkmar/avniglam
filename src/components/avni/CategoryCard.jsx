@@ -15,21 +15,25 @@ export function CategoryCard({ category, className }) {
       href={`/services/${category.slug}`}
       style={groupStyle(category.group)}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[26px] bg-[var(--g-soft)] p-3 text-[#2b1822] transition-[box-shadow,transform] duration-500 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_24px_44px_-24px_var(--g)]",
+        "card-lift group relative flex flex-col overflow-hidden rounded-[var(--card-radius,26px)] bg-[var(--card-bg,var(--g-soft))] p-3 text-[var(--card-ink,#2b1822)] transition-[box-shadow,transform] duration-500 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_24px_44px_-24px_var(--g)]",
         className,
       )}
     >
-      <span className="shine-hover relative block aspect-[4/4.4] overflow-hidden arch">
+      <span className="shine-hover relative block aspect-[var(--card-ratio,4/4.4)] overflow-hidden arch">
         <AnyImage
           asset={category.image}
           stock={imageForCategory(category)}
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 240px"
-          className="transition-transform duration-[1.2s] ease-out motion-safe:group-hover:scale-110"
+          className="card-zoom transition-transform duration-[1.2s] ease-out motion-safe:group-hover:scale-110"
         />
       </span>
       <span className="flex flex-1 flex-col gap-1 px-1.5 pt-4 pb-2">
         <span className="font-display text-[1.12rem] leading-tight sm:text-[1.25rem]">{category.name}</span>
-        {category.tagline ? <span className="line-clamp-2 text-[0.84rem] leading-snug text-[#5c4651]">{category.tagline}</span> : null}
+        {category.tagline ? (
+          <span data-card-part="summary" className="line-clamp-2 text-[0.84rem] leading-snug opacity-80">
+            {category.tagline}
+          </span>
+        ) : null}
         <span className="mt-auto flex items-center justify-between pt-3 text-[0.84rem] font-semibold text-[var(--g)]">
           {count} {count === 1 ? "service" : "services"}
           <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--g)] text-white transition-transform duration-300 group-hover:rotate-45">

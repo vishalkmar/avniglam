@@ -23,9 +23,9 @@ export function TestimonialSlider({ items }) {
         <ul className="-ml-6 flex">
           {items.map((t) => (
             <li key={t.id} className="min-w-0 shrink-0 grow-0 basis-full pl-6 md:basis-1/2 xl:basis-1/3">
-              <figure className="flex h-full flex-col gap-6 rounded-card bg-card p-8 shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)]">
+              <figure className="flex h-full flex-col gap-6 rounded-[var(--card-radius,var(--r-card))] bg-[var(--card-bg,var(--c-card))] p-8 text-[var(--card-ink,var(--c-ink))] shadow-[0_0_0_1px_var(--card-ring,var(--hairline)),var(--card-shadow-d,var(--sh-sm))]">
                 <Quote aria-hidden="true" className="size-8 text-accent" strokeWidth={1.2} />
-                <blockquote className="flex-1 font-display text-[1.35rem] leading-snug text-ink italic">“{t.quote}”</blockquote>
+                <blockquote className="flex-1 font-display text-[1.35rem] leading-snug italic">“{t.quote}”</blockquote>
                 <figcaption className="flex items-center gap-3 border-t border-line pt-5">
                   <span aria-hidden="true" className="inline-flex size-11 items-center justify-center rounded-full bg-blush font-display text-lg text-primary">
                     {t.name.charAt(0)}
