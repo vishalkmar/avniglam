@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Construction,
   Globe,
+  Images,
   Inbox,
   PanelBottom,
   PanelTop,
@@ -28,6 +29,7 @@ export const metadata = { title: "Settings" };
 
 const ICONS = {
   business: Building2,
+  photos: Images,
   topbar: PanelTop,
   header: Globe,
   footer: PanelBottom,

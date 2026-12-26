@@ -18,6 +18,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "docs:roles": "node scripts/gen-roles-doc.mjs",
     "images": "node scripts/images.mjs",
+    "media:import": "node scripts/media-import.mjs",
     "live:setup": "node scripts/live-setup.mjs",
     "db:local": "node scripts/local-db.mjs",
     "db:generate": "node scripts/prisma.mjs generate",

@@ -7,7 +7,7 @@ import { MapEmbed } from "@/components/enquiry/MapEmbed";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { Button } from "@/components/ui/Button";
 import { getSiteChrome } from "@/lib/site-chrome";
-import { STOCK } from "@/lib/stockImages";
+import { getSitePhotos } from "@/lib/site-photos";
 
 export const metadata = {
   title: "Contact Us and Book",
@@ -31,7 +31,7 @@ function Tile({ icon: Icon, title, children }) {
 
 /** /contact — contact details, WhatsApp, the address with a map, and one enquiry form that opens WhatsApp. */
 export default async function ContactPage() {
-  const { business, contact } = await getSiteChrome();
+  const [{ business, contact }, photos] = await Promise.all([getSiteChrome(), getSitePhotos()]);
   const a = business.address;
   const address = [a.line1, a.line2, [a.city, a.pin].filter(Boolean).join(" "), a.state !== a.city ? a.state : ""]
     .filter(Boolean)
@@ -45,7 +45,7 @@ export default async function ContactPage() {
         eyebrow="We would love to hear from you"
         title="Contact *Avni Glam*"
         intro="Book a visit, or ask about a service or a bridal package. Call us, or send a message on WhatsApp."
-        image={STOCK.brideSmile}
+        image={photos.contactBanner}
       >
         <div className="flex flex-wrap gap-3">
           {contact.whatsappHref ? (

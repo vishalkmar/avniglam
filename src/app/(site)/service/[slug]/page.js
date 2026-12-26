@@ -17,10 +17,11 @@ import { Accordion } from "@/components/ui/Tabs";
 import { findRedirect, getServicePage, getServiceSlugs } from "@/lib/catalogue/data";
 import { groupStyle } from "@/lib/catalogue/groups";
 import { siteUrl } from "@/lib/env";
-import { SECTIONS } from "@/lib/sections/registry";
+import { getSharedCta } from "@/lib/pages";
 import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
-import { GROUP_GALLERY, imageForService } from "@/lib/stockImages";
+import { getSitePhotos } from "@/lib/site-photos";
+import { imageForService } from "@/lib/stockImages";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 import { serviceMessage, whatsappHref } from "@/lib/whatsapp";
 
@@ -97,8 +98,10 @@ export default async function ServicePage({ params }) {
   const service = { slug: s.slug, name: s.name };
   const tint = groupStyle(s.category.group);
   // Two small photos beside the main one; never a photo that is repeated in "Related services" below.
-  const shown = new Set([stock.src, ...s.related.map((r) => imageForService(r).src)]);
-  const photos = [stock, ...GROUP_GALLERY[s.category.group].filter((p) => !shown.has(p.src))].slice(0, 3);
+  const main = s.image ? { src: s.image.url, alt: s.image.alt } : stock;
+  const shown = new Set([main.src, ...s.related.map((r) => r.image?.url ?? imageForService(r).src)]);
+  const { groups } = await getSitePhotos();
+  const photos = [main, ...groups[s.category.group].filter((p) => !shown.has(p.src))].slice(0, 3);
 
   return (
     <>
@@ -302,7 +305,7 @@ export default async function ServicePage({ params }) {
         </section>
       ) : null}
 
-      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+      <CtaBand data={await getSharedCta()} ctx={{ contact: chrome.contact }} />
 
       {/* Phones: price and booking always within reach */}
       <div

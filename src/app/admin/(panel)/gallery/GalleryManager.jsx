@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/Feedback";
 import { Input } from "@/components/ui/Field";
 import { Alert, Skeleton } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
+import { loadMedia } from "@/lib/client/mediaLookup";
 import { GALLERY_CATEGORIES, GALLERY_MAX_ITEMS, gallerySchema } from "@/lib/validation/gallery";
 
 const payload = (items) =>
@@ -103,9 +104,9 @@ export function GalleryManager({ canEdit }) {
       (data.items ?? []).map(async (it) => {
         if (known.has(it.mediaId))
           return { ...it, media: known.get(it.mediaId).media, missing: known.get(it.mediaId).missing };
-        const res = await adminJson(`/api/admin/media/${it.mediaId}`);
-        return res.ok
-          ? { ...it, media: res.data.asset, missing: false }
+        const media = await loadMedia(it.mediaId);
+        return media
+          ? { ...it, media, missing: false }
           : { ...it, media: MISSING_MEDIA, missing: true };
       }),
     );

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Input, PasswordInput, Select, Textarea } from "@/components/ui/Field";
-import { adminJson } from "@/lib/client/adminFetch";
+import { loadMedia } from "@/lib/client/mediaLookup";
 import { cn } from "@/lib/utils";
 
 import { MediaPicker } from "./media/MediaPicker";
@@ -128,7 +128,7 @@ function MediaIdField({ def, value, onChange, error, cache }) {
   useEffect(() => {
     if (!value || asset?.id === value) return undefined;
     let live = true;
-    adminJson(`/api/admin/media/${value}`).then((r) => live && r.ok && setAsset(r.data.asset));
+    loadMedia(value).then((a) => live && a && setAsset(a));
     return () => {
       live = false;
     };

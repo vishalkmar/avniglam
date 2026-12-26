@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import Link from "@/components/ui/SmartLink";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { groupBySlug, GROUPS } from "@/lib/catalogue/groups";
-import { GROUP_GALLERY } from "@/lib/stockImages";
+import { getSitePhotos } from "@/lib/site-photos";
 import { cn } from "@/lib/utils";
 
 /** Round photo links under the hero, in a swipeable row. */
@@ -66,7 +66,7 @@ export async function Offers({ data }) {
 
 /** Six coloured tabs with photos and a price menu, filled from the catalogue. */
 export async function GroupShowcaseSection({ data, tone }) {
-  const { services } = await getCatalogue();
+  const [{ services }, photos] = await Promise.all([getCatalogue(), getSitePhotos()]);
   const groups = GROUPS.map((g) => {
     const list = services
       .filter((s) => s.category.group === g.key)
@@ -78,7 +78,7 @@ export async function GroupShowcaseSection({ data, tone }) {
       tint: g.tint,
       soft: g.soft,
       href: `/categories#${g.slug}`,
-      images: GROUP_GALLERY[g.key],
+      images: photos.groups[g.key],
       services: list
         .slice(0, data.perGroup)
         .map((s) => ({ slug: s.slug, name: s.name, duration: s.duration, price: s.showPrice ? s.priceFrom : null })),

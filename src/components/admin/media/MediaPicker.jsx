@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field, Input } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
+import { forgetMedia } from "@/lib/client/mediaLookup";
 import { formatBytes } from "@/lib/utils";
 
 import { AssetThumb, MediaBrowser } from "./MediaBrowser";
@@ -43,6 +44,7 @@ export function MediaPicker({ label, value, onChange, accept = "image", folder =
       setBusy(false);
       if (!res.ok) return setProblem(res.data?.error ?? "Could not save the alt text.");
       asset = res.data.asset;
+      forgetMedia(asset.id);
     }
     onChange(asset);
     setOpen(false);

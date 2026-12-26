@@ -3,7 +3,7 @@ import { CtaBand } from "@/components/sections/HomeSections";
 import { Container, Section } from "@/components/ui/Layout";
 import { Accordion } from "@/components/ui/Tabs";
 import { getFaqs } from "@/lib/content/data";
-import { SECTIONS } from "@/lib/sections/registry";
+import { getSharedCta } from "@/lib/pages";
 import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { FAQ_TOPICS } from "@/lib/validation/content";
@@ -80,7 +80,7 @@ export default async function FaqPage() {
           </div>
         </Container>
       </Section>
-      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+      <CtaBand data={await getSharedCta()} ctx={{ contact: chrome.contact }} />
       {faqs.length ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       ) : null}

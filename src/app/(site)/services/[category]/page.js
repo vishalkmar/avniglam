@@ -16,11 +16,12 @@ import { findRedirect, getCategoryPage, getCategorySlugs } from "@/lib/catalogue
 import { groupByKey } from "@/lib/catalogue/groups";
 import { siteUrl } from "@/lib/env";
 import { formatRupees } from "@/lib/format";
-import { SECTIONS } from "@/lib/sections/registry";
+import { getSharedCta } from "@/lib/pages";
 import { sanitizeRichText } from "@/lib/security/sanitize";
 import { jsonLd } from "@/lib/seo/jsonLd";
 import { getSiteChrome } from "@/lib/site-chrome";
-import { GROUP_GALLERY, imageForCategory, imageForService } from "@/lib/stockImages";
+import { getSitePhotos } from "@/lib/site-photos";
+import { imageForCategory, imageForService } from "@/lib/stockImages";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -62,9 +63,11 @@ export default async function CategoryPage({ params }) {
   const from = prices.length ? Math.min(...prices) : null;
   const guide = c.guide ? sanitizeRichText(c.guide) : "";
   // The banner uses photos that are not on the service or category cards below it.
-  const onCards = new Set([...c.services.map(imageForService), ...c.related.map(imageForCategory)].map((p) => p.src));
-  const cover = imageForCategory(c);
-  const photos = [cover, ...GROUP_GALLERY[c.group].filter((p) => p.src !== cover.src && !onCards.has(p.src))].slice(0, 3);
+  const shown = (item, stock) => item.image?.url ?? stock(item).src;
+  const onCards = new Set([...c.services.map((s) => shown(s, imageForService)), ...c.related.map((r) => shown(r, imageForCategory))]);
+  const cover = c.image ? { src: c.image.url, alt: c.image.alt } : imageForCategory(c);
+  const { groups } = await getSitePhotos();
+  const photos = [cover, ...groups[c.group].filter((p) => p.src !== cover.src && !onCards.has(p.src))].slice(0, 3);
   const base = siteUrl();
   const ld = {
     "@context": "https://schema.org",
@@ -174,7 +177,7 @@ export default async function CategoryPage({ params }) {
         </section>
       ) : null}
 
-      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+      <CtaBand data={await getSharedCta()} ctx={{ contact: chrome.contact }} />
     </>
   );
 }

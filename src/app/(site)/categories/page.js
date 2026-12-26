@@ -4,10 +4,10 @@ import { CtaBand } from "@/components/sections/HomeSections";
 import Link from "@/components/ui/SmartLink";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS, groupStyle } from "@/lib/catalogue/groups";
+import { getSharedCta } from "@/lib/pages";
 import { iconFor } from "@/lib/sections/icons";
-import { SECTIONS } from "@/lib/sections/registry";
 import { getSiteChrome } from "@/lib/site-chrome";
-import { STOCK } from "@/lib/stockImages";
+import { getSitePhotos } from "@/lib/site-photos";
 
 export const metadata = {
   title: "Beauty Categories",
@@ -18,7 +18,7 @@ export const metadata = {
 
 /** /categories — every category, grouped, with a jump bar. */
 export default async function CategoriesPage() {
-  const [{ categories, services }, chrome] = await Promise.all([getCatalogue(), getSiteChrome()]);
+  const [{ categories, services }, chrome, photos] = await Promise.all([getCatalogue(), getSiteChrome(), getSitePhotos()]);
   const groups = GROUPS.map((g) => ({ ...g, categories: categories.filter((c) => c.group === g.key) })).filter(
     (g) => g.categories.length,
   );
@@ -29,7 +29,7 @@ export default async function CategoriesPage() {
         eyebrow={`${categories.length} categories · ${services.length} services`}
         title="Beauty *categories*"
         intro="Every kind of care we bring to your home, grouped so you can find it quickly. Open a category to see its services, prices and what each visit includes."
-        photos={[STOCK.brideGoldVeil, STOCK.hairFlowers, STOCK.creamTexture]}
+        photos={photos.categoriesBanner}
       />
       <nav aria-label="Groups" className="sticky top-[var(--header-h)] z-30 border-b border-line bg-[color-mix(in_oklab,var(--c-bg)_90%,transparent)] backdrop-blur-lg">
         <div className="container-site -mx-0 flex gap-2 overflow-x-auto py-3 no-scrollbar">
@@ -70,7 +70,7 @@ export default async function CategoriesPage() {
           </section>
         );
       })}
-      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+      <CtaBand data={await getSharedCta()} ctx={{ contact: chrome.contact }} />
     </>
   );
 }

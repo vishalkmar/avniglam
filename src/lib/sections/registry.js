@@ -51,8 +51,7 @@ const ctaFields = (name, label) => ({
   ],
 });
 const photoFields = (folder = "pages", hint) => [
-  { name: "imageId", label: "Photo (upload)", type: "media", folder, hint: hint ?? "Optional. An uploaded photo replaces the stock photo." },
-  { name: "stock", label: "Stock photo (used when nothing is uploaded)", type: "select", options: STOCK_OPTIONS },
+  { name: "imageId", label: "Photo (upload)", type: "media", folder, hint: hint ?? "Choose from the photo library or upload a new one." },
 ];
 
 export const SECTIONS = {

@@ -82,6 +82,28 @@ export const SETTINGS_FIELDS = {
       },
     ],
   },
+  photos: {
+    description: "Photos that are not tied to one service: the four photos of each service group, the categories page banner and the contact page banner.",
+    fields: [
+      {
+        name: "groups",
+        label: "Service group photos",
+        hint: "Up to four per group. Used on category page banners, the small photos on service pages and the home page group tabs.",
+        type: "group",
+        columns: 1,
+        fields: [
+          { name: "FACE_SKIN", label: "Face & Skin", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+          { name: "MAKEUP", label: "Makeup & Draping", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+          { name: "HAIR", label: "Hair", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+          { name: "BODY", label: "Waxing & Body", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+          { name: "NAILS", label: "Hands, Feet & Nails", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+          { name: "PACKAGES", label: "Bridal & Packages", type: "repeater", itemLabel: "photo", max: 4, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+        ],
+      },
+      { name: "categoriesBanner", label: "Categories page banner", type: "repeater", itemLabel: "photo", max: 3, fields: [{ name: "imageId", label: "Photo", type: "media", folder: "pages" }] },
+      { name: "contactBanner", label: "Contact page banner", type: "media", folder: "pages" },
+    ],
+  },
   topbar: {
     description: "The thin strip above the header.",
     fields: [

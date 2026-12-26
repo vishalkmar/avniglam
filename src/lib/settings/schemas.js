@@ -101,6 +101,15 @@ export const businessSchema = z.strictObject({
     .default(""),
 });
 
+/* ---------- site photos (src/lib/site-photos.js) ---------- */
+const photoList = (max) => z.array(z.strictObject({ imageId: mediaId })).max(max).default([]);
+const GROUP_KEYS_LOCAL = ["FACE_SKIN", "MAKEUP", "HAIR", "BODY", "NAILS", "PACKAGES"];
+export const photosSchema = z.strictObject({
+  groups: z.strictObject(Object.fromEntries(GROUP_KEYS_LOCAL.map((k) => [k, photoList(4)]))).default({}),
+  categoriesBanner: photoList(3),
+  contactBanner: mediaId,
+});
+
 /* ---------- top bar ---------- */
 export const topbarSchema = z.strictObject({
   enabled: z.boolean(),
@@ -253,6 +262,7 @@ export const enquiriesSchema = z.strictObject({
 /** key -> { schema, resource (role matrix), label } */
 export const SETTINGS = {
   business: { schema: businessSchema, resource: "business", label: "Business details" },
+  photos: { schema: photosSchema, resource: "siteSettings", label: "Site photos" },
   topbar: { schema: topbarSchema, resource: "siteSettings", label: "Top bar" },
   header: { schema: headerSchema, resource: "siteSettings", label: "Header" },
   footer: { schema: footerSchema, resource: "siteSettings", label: "Footer" },
@@ -281,6 +291,11 @@ export const SETTING_DEFAULTS = {
     bookingNote: "Bridal and early-morning bookings are available on request.",
     mapUrl: "",
     googleBusinessUrl: "",
+  },
+  photos: {
+    groups: { FACE_SKIN: [], MAKEUP: [], HAIR: [], BODY: [], NAILS: [], PACKAGES: [] },
+    categoriesBanner: [],
+    contactBanner: null,
   },
   topbar: {
     enabled: true,

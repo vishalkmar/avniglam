@@ -287,3 +287,14 @@ describe("themes API", () => {
     expect((await activate.POST(req("POST", {}), ctx({ id: pine.id }))).status).toBe(200); // restore default
   });
 });
+
+describe("site photos setting", () => {
+  it("accepts up to four photos per group and refuses anything that is not a library id", async () => {
+    const { photosSchema, normaliseSetting } = await import("@/lib/settings/schemas");
+    const id = "c" + "a".repeat(24);
+    expect(photosSchema.safeParse({ groups: { HAIR: [{ imageId: id }] }, categoriesBanner: [], contactBanner: null }).success).toBe(true);
+    expect(photosSchema.safeParse({ groups: { HAIR: Array(5).fill({ imageId: id }) }, categoriesBanner: [], contactBanner: null }).success).toBe(false);
+    expect(photosSchema.safeParse({ groups: {}, categoriesBanner: [{ imageId: "https://evil.example/x.jpg" }], contactBanner: null }).success).toBe(false);
+    expect(normaliseSetting("photos", null).categoriesBanner).toEqual([]);
+  });
+});

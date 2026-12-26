@@ -7,7 +7,7 @@ import { AssetThumb } from "@/components/admin/media/MediaBrowser";
 import { MediaPicker } from "@/components/admin/media/MediaPicker";
 import { SortableList } from "@/components/admin/SortableList";
 import { Button } from "@/components/ui/Button";
-import { adminJson } from "@/lib/client/adminFetch";
+import { loadMedia } from "@/lib/client/mediaLookup";
 
 /** Loads library assets by id once and keeps them for display (ids are what the form stores). */
 function useAssets(ids) {
@@ -20,7 +20,7 @@ function useAssets(ids) {
     Promise.all(
       key
         .split(",")
-        .map((id) => adminJson(`/api/admin/media/${id}`).then((r) => [id, r.ok ? r.data.asset : null])),
+        .map((id) => loadMedia(id).then((a) => [id, a])),
     ).then((pairs) => {
       if (live) setAssets((a) => ({ ...a, ...Object.fromEntries(pairs) }));
     });

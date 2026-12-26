@@ -105,3 +105,12 @@ export async function publishedPageSlugs() {
     return ["about"];
   }
 }
+
+/**
+ * The call-to-action band shown at the foot of the catalogue, FAQ and categories pages: the one on the
+ * home page, so it is edited once (Admin > Pages > Home). Falls back to the section defaults.
+ */
+export async function getSharedCta() {
+  const home = await getPublishedPage("home");
+  return home?.sections.find((s) => s.type === "ctaBand")?.data ?? SECTIONS.ctaBand.defaults;
+}

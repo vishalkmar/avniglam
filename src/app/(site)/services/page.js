@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ServicesBrowser, ServicesBrowserView } from "@/components/avni/ServicesBrowser";
 import { CtaBand } from "@/components/sections/HomeSections";
 import { getCatalogue } from "@/lib/catalogue/data";
-import { SECTIONS } from "@/lib/sections/registry";
+import { getSharedCta } from "@/lib/pages";
 import { getSiteChrome } from "@/lib/site-chrome";
 
 export const metadata = {
@@ -29,7 +29,7 @@ export default async function ServicesPage() {
           </Suspense>
         </div>
       </section>
-      <CtaBand data={SECTIONS.ctaBand.defaults} ctx={{ contact: chrome.contact }} />
+      <CtaBand data={await getSharedCta()} ctx={{ contact: chrome.contact }} />
     </>
   );
 }
