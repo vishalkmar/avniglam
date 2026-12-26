@@ -76,7 +76,13 @@ async function List() {
       template: p.kind === "TEMPLATE" ? (TEMPLATES[p.slug]?.label ?? p.title) : null,
     }))
     .sort((a, b) => Number(b.home) - Number(a.home) || a.title.localeCompare(b.title));
-  return <PagesList pages={pages} canCreate={can(user, "create", "pages")} />;
+  return (
+    <PagesList
+      pages={pages}
+      canCreate={can(user, "create", "pages")}
+      canPublish={can(user, "publish", "pages")}
+    />
+  );
 }
 
 export default function PagesIndex() {

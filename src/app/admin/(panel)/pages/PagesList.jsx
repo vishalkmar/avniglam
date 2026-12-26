@@ -2,10 +2,13 @@
 
 import { ChevronRight, FileText, LayoutTemplate, Plus, Scale } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
+import { useToast } from "@/components/ui/Feedback";
+import { adminJson } from "@/lib/client/adminFetch";
 
 import { NewPageDialog } from "./NewPageDialog";
 
@@ -60,20 +63,45 @@ function PageCard({ p }) {
 }
 
 /** Admin > Pages: page cards in two groups and a New page button. */
-export function PagesList({ pages, canCreate }) {
+export function PagesList({ pages, canCreate, canPublish }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const toast = useToast();
+  const drafts = pages.filter((p) => p.draftAt).length;
+  async function publishAll() {
+    if (
+      !window.confirm(
+        `Publish all ${drafts} page(s) with unpublished changes? Visitors will see them straight away.`,
+      )
+    )
+      return;
+    setBusy(true);
+    const r = await adminJson("/api/admin/pages/publish-all", { method: "POST", json: {} });
+    setBusy(false);
+    if (!r.ok) return toast.error(r.data?.error ?? "Could not publish.");
+    if (r.data.failed.length)
+      toast.error(`Not published: ${r.data.failed.map((f) => `${f.title} (${f.error})`).join("; ")}`);
+    if (r.data.done.length) toast.success(`Published: ${r.data.done.join(", ")}`);
+    router.refresh();
+  }
   const main = pages.filter((p) => !p.legal && !p.template);
   const templates = pages.filter((p) => p.template);
   const legal = pages.filter((p) => p.legal);
   return (
     <div className="flex flex-col gap-8">
-      {canCreate ? (
-        <div>
+      <div className="flex flex-wrap gap-2">
+        {canCreate ? (
           <Button onClick={() => setOpen(true)}>
             <Plus aria-hidden="true" /> New page
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+        {canPublish && drafts ? (
+          <Button variant="secondary" loading={busy} onClick={publishAll}>
+            Publish all drafts ({drafts})
+          </Button>
+        ) : null}
+      </div>
       {[
         ["Website pages", main, null],
         [

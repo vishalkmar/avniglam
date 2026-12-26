@@ -59,6 +59,14 @@ export const PATCH = route(async (req, ctx) => {
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
   const change = await readJson(req, pagePatchSchema);
+  if (change.publishAt !== undefined) {
+    // Scheduled publish: needs the publish right and a saved draft; null cancels.
+    await requirePermission("publish", "pages");
+    if (change.publishAt && !page.draftData) throw new HttpError(400, "Save a draft first, then schedule it.");
+    await db.page.update({ where: { id: page.id }, data: { publishAt: change.publishAt } });
+    await audit({ actorId: user.id, action: change.publishAt ? "page.schedule" : "page.unschedule", entity: "Page", entityId: page.id, diff: { publishAt: change.publishAt } });
+    return json({ ok: true, page: editorShape(await loadPageForEditor(id)) });
+  }
   if (page.kind === "TEMPLATE") throw new HttpError(400, "A page template keeps its address and stays on the website.");
   const data = {};
   if (change.slug && change.slug !== page.slug) {

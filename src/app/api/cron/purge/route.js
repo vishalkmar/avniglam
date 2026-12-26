@@ -1,5 +1,6 @@
 import "server-only";
 
+import { publishDuePages } from "@/lib/admin/pages";
 import { purgeExpired } from "@/lib/admin/trash";
 import { safeEqual } from "@/lib/auth/crypto";
 import { optionalEnv } from "@/lib/env";
@@ -15,5 +16,5 @@ export const GET = route(async (req) => {
   const secret = optionalEnv("CRON_SECRET");
   const given = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!secret || secret.length < 32 || !safeEqual(given, secret)) throw new HttpError(404);
-  return json({ ok: true, purged: await purgeExpired(), retention: await purgeOldRecords() });
+  return json({ ok: true, published: await publishDuePages(), purged: await purgeExpired(), retention: await purgeOldRecords() });
 });

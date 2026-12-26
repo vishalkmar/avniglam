@@ -131,3 +131,33 @@ describe("building block sections", () => {
     expect(videoSource("https://example.com/x")).toBeNull();
   });
 });
+
+describe("phase 16: scheduled publish, publish all, change count", () => {
+  it("a scheduled draft goes live once its time has passed; publish all publishes every draft", async () => {
+    await as("EDITOR");
+    const list = await import("@/app/api/admin/pages/route");
+    const one = await import("@/app/api/admin/pages/[id]/route");
+    const all = await import("@/app/api/admin/pages/publish-all/route");
+    const { publishDuePages, countChanges } = await import("@/lib/admin/pages");
+    const { id } = await (await list.POST(req("POST", { title: "Later", slug: `later-${stamp}` }))).json();
+    expect((await one.PATCH(req("PATCH", { publishAt: new Date(Date.now() + 3_600_000).toISOString() }), ctx(id))).status).toBe(400); // no draft yet
+    const content = (await (await one.GET(req("GET"), ctx(id))).json()).page.content;
+    content.title = "Later page";
+    const saved = await (await one.PUT(new Request(`${ORIGIN}/api/admin/pages/${id}`, { method: "PUT", headers: { "content-type": "application/json", origin: ORIGIN }, body: JSON.stringify(content) }), ctx(id))).json();
+    expect(saved.page.changes).toBeGreaterThan(0);
+    expect((await one.PATCH(req("PATCH", { publishAt: "2020-01-01T00:00:00Z" }), ctx(id))).status).toBe(400); // past
+    expect((await one.PATCH(req("PATCH", { publishAt: new Date(Date.now() + 3_600_000).toISOString() }), ctx(id))).status).toBe(200);
+    expect((await publishDuePages()).done).not.toContain(`later-${stamp}`);
+    await db.page.update({ where: { id }, data: { publishAt: new Date(Date.now() - 1000) } });
+    expect((await publishDuePages()).done).toContain(`later-${stamp}`);
+    expect(await db.page.findUnique({ where: { id } })).toMatchObject({ status: "PUBLISHED", title: "Later page", publishAt: null, draftData: null });
+
+    const b = await (await list.POST(req("POST", { title: "Batch", slug: `batch-${stamp}` }))).json();
+    const c2 = (await (await one.GET(req("GET"), ctx(b.id))).json()).page.content;
+    await one.PUT(new Request(`${ORIGIN}/api/admin/pages/${b.id}`, { method: "PUT", headers: { "content-type": "application/json", origin: ORIGIN }, body: JSON.stringify(c2) }), ctx(b.id));
+    const res = await (await all.POST(req("POST", {}))).json();
+    expect(res.done).toContain("Batch");
+    expect(countChanges({ title: "a", seo: {}, sections: [] }, null)).toBe(0);
+    expect(countChanges({ title: "a", seo: {}, sections: [{ type: "x", isVisible: true, data: {} }] }, { title: "b", seo: {}, sections: [] })).toBe(2);
+  });
+});

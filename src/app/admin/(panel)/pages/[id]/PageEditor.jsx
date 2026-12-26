@@ -1,6 +1,16 @@
 "use client";
 
-import { Copy, ExternalLink, Eye, EyeOff, MousePointerClick, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import {
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  MousePointerClick,
+  Pencil,
+  Plus,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -57,6 +67,62 @@ function ShareImage({ value, onChange, disabled }) {
   );
 }
 
+/**
+ * Publish the saved draft later. It goes live at the first check after that time: every night at 3:00 am
+ * (India time) and whenever an admin opens the dashboard.
+ */
+function Schedule({ page, pageId, onChanged }) {
+  const toast = useToast();
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function send(publishAt) {
+    setBusy(true);
+    const r = await adminJson(`/api/admin/pages/${pageId}`, { method: "PATCH", json: { publishAt } });
+    setBusy(false);
+    if (!r.ok) return toast.error(r.data?.error ?? "Could not schedule.");
+    onChanged(r.data.page);
+    toast.success(publishAt ? "Scheduled." : "Schedule cancelled.");
+  }
+  if (page.publishAt)
+    return (
+      <span className="inline-flex items-center gap-2 text-sm">
+        <Badge tone="neutral">
+          Goes live after{" "}
+          {new Date(page.publishAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+        </Badge>
+        <Button size="sm" variant="ghost" loading={busy} onClick={() => send(null)}>
+          Cancel schedule
+        </Button>
+      </span>
+    );
+  return (
+    <span
+      className="inline-flex items-center gap-2 text-sm"
+      title="Checked every night at 3:00 am and whenever an admin opens the dashboard."
+    >
+      <label htmlFor="schedule-at" className="text-muted">
+        Publish later
+      </label>
+      <input
+        id="schedule-at"
+        type="datetime-local"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="h-8 rounded-btn bg-card px-2 shadow-[0_0_0_1px_var(--hairline)]"
+      />
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={!value}
+        loading={busy}
+        onClick={() => send(new Date(value).toISOString())}
+      >
+        Schedule
+      </Button>
+    </span>
+  );
+}
+
 function summary(s) {
   const d = s.data ?? {};
   return d.title || d.eyebrow || d.items?.[0]?.title || d.steps?.[0]?.title || SECTIONS[s.type].description;
@@ -104,7 +170,8 @@ export function PageEditor({ pageId, perms, previewPath }) {
   const tpl = page?.kind === "TEMPLATE" ? TEMPLATES[page.slug] : null;
   const addable = Object.entries(SECTIONS).filter(
     ([type, def]) =>
-      !def.templates || (tpl && def.templates.includes(page.slug) && !content.sections.some((x) => x.type === type)),
+      !def.templates ||
+      (tpl && def.templates.includes(page.slug) && !content.sections.some((x) => x.type === type)),
   );
   const setSections = (fn) => setContent((c) => ({ ...c, sections: fn(c.sections) }));
 
@@ -164,7 +231,20 @@ export function PageEditor({ pageId, perms, previewPath }) {
         <Badge tone={page.status === "PUBLISHED" ? "success" : "neutral"}>
           {page.status === "PUBLISHED" ? "Published" : "Not published"}
         </Badge>
-        {pending ? <Badge tone="accent">Unpublished changes</Badge> : null}
+        {pending ? (
+          <Badge tone="accent">
+            {page.changes && !dirty
+              ? `${page.changes} unpublished change${page.changes === 1 ? "" : "s"}`
+              : "Unpublished changes"}
+          </Badge>
+        ) : null}
+        {perms.publish && page.hasDraft && !dirty ? (
+          <Schedule
+            page={page}
+            pageId={pageId}
+            onChanged={(p) => setPage((old) => ({ ...old, publishAt: p.publishAt }))}
+          />
+        ) : null}
         <Link
           href={`/admin/editor/${pageId}`}
           className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"

@@ -262,6 +262,7 @@ model Page {
   style       Json? // page style (lib/style/schema.js blockStyleSchema): background and text colours for the whole page
   draftAt     DateTime?
   draftById   String?
+  publishAt   DateTime? // the saved draft goes live at the first check after this time (scheduled publish)
   publishedAt DateTime?
   deletedAt   DateTime?
   createdAt   DateTime      @default(now())
@@ -270,6 +271,7 @@ model Page {
   sections Section[]
 
   @@index([status])
+  @@index([publishAt])
 }
 
 /// PAGE: a page at its own address. TEMPLATE: the editable layout of a fixed route; it cannot be renamed or deleted.

@@ -38,5 +38,11 @@ export const pagePatchSchema = z
   .strictObject({
     slug: pageSlugSchema.optional(),
     unpublish: z.literal(true).optional(),
+    // scheduled publish of the saved draft; null cancels
+    publishAt: z.coerce
+      .date()
+      .refine((d) => d.getTime() > Date.now() - 60_000, "Choose a time in the future.")
+      .nullable()
+      .optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to change.");
