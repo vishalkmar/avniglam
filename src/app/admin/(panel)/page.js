@@ -7,6 +7,7 @@ import {
   ImageOff,
   Images,
   IndianRupee,
+  MousePointerClick,
   Palette,
   ShieldAlert,
   Sparkles,
@@ -124,6 +125,11 @@ async function Dashboard() {
   const user = await requirePermissionPage("read", "dashboard", "/admin");
   // Scheduled pages whose time has passed go live now (besides the nightly check).
   await publishDuePages().catch(() => null);
+  const drafts = await db.page.findMany({
+    where: { deletedAt: null, draftData: { not: null } },
+    select: { id: true, title: true, publishAt: true },
+    take: 8,
+  });
   const [
     published,
     hidden,
@@ -220,12 +226,27 @@ async function Dashboard() {
         </Alert>
       ) : null}
 
+      {drafts.length ? (
+        <Alert tone="info">
+          {drafts.length === 1 ? "1 page has" : `${drafts.length} pages have`} changes not published yet:{" "}
+          {drafts.map((p, i) => (
+            <span key={p.id}>
+              {i ? ", " : ""}
+              <Link href={`/admin/pages/${p.id}`} className="font-semibold underline">
+                {p.title}
+              </Link>
+              {p.publishAt ? " (scheduled)" : ""}
+            </span>
+          ))}
+          .
+        </Alert>
+      ) : null}
       <section aria-label="Shortcuts" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Shortcut
-          href={home ? `/admin/pages/${home.id}` : "/admin/pages"}
-          icon={FileText}
-          title="Edit home page"
-          text="Text, photos and sections"
+          href={home ? `/admin/editor/${home.id}` : "/admin/editor"}
+          icon={MousePointerClick}
+          title="Open visual editor"
+          text="Click the page to change text, photos and blocks"
         />
         <Shortcut
           href="/admin/services"
