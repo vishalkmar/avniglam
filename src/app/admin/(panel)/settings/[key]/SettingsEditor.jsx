@@ -38,6 +38,7 @@ function Editor({ settingKey, initial, media, updatedAt, canEdit }) {
     form.markSaved(res.data.value);
     setSavedAt(new Date(res.data.updatedAt));
     toast.success(`${SETTINGS[settingKey].label} saved. The website shows the change now.`);
+    window.dispatchEvent(new Event("admin:site-saved")); // live previews reload
   }
 
   return (

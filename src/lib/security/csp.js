@@ -38,8 +38,8 @@ export function buildCsp({ nonce = null, dev = false, reportUri = "/api/csp-repo
     "img-src": ["'self'", "data:", "blob:", ...THIRD_PARTY.img],
     "font-src": ["'self'", "data:"],
     "connect-src": ["'self'", ...THIRD_PARTY.connect, ...(dev ? ["ws:"] : [])],
-    "frame-src": THIRD_PARTY.frame,
-    "frame-ancestors": ["'none'"],
+    "frame-src": ["'self'", ...THIRD_PARTY.frame], // own pages: admin live preview
+    "frame-ancestors": ["'self'"], // only this site may frame its pages (admin live preview); never another site
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

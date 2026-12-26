@@ -53,9 +53,9 @@ test("pages are not frameable and send a CSP; scripts carry integrity hashes", a
   for (const path of ["/", "/admin/login"]) {
     const res = await request.get(`${SITE}${path}`);
     const csp = res.headers()["content-security-policy"] ?? "";
-    for (const d of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "default-src 'self'"]) expect(csp, path).toContain(d);
+    for (const d of ["frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "default-src 'self'"]) expect(csp, path).toContain(d);
     expect(res.headers()["content-security-policy-report-only"], path).toContain("require-trusted-types-for");
-    expect(res.headers()["x-frame-options"], path).toBe("DENY");
+    expect(res.headers()["x-frame-options"], path).toBe("SAMEORIGIN");
     expect(res.headers()["cross-origin-opener-policy"], path).toBe("same-origin");
   }
 });

@@ -47,13 +47,15 @@ export async function Footer({ chrome }) {
   const a = business.address;
   // Without a public address, the areas the team visits are shown instead.
   const addressLine = a.line1 ? [a.line1, a.line2, a.city, a.pin].filter(Boolean).join(", ") : "";
-  const socials = SOCIAL.filter((s) => social[s.key]);
+  const socials = footer.showSocial === false ? [] : SOCIAL.filter((s) => social[s.key]);
+  const hex = (v) => (/^#[0-9a-fA-F]{6}$/.test(v ?? "") ? v : undefined);
+  const own = Object.fromEntries(Object.entries({ backgroundColor: hex(footer.bg), color: hex(footer.ink), "--c-accent": hex(footer.accent), "--c-band-ink": hex(footer.ink) }).filter(([, v]) => v));
   const iconLink =
     "inline-flex size-10 items-center justify-center rounded-full border border-[color-mix(in_oklab,var(--c-band-ink)_22%,transparent)] text-band-ink/85 transition-colors hover:border-accent hover:text-band-ink";
   const groupLinks = (menus.groups ?? []).map((g) => ({ label: g.label, href: g.href }));
 
   return (
-    <footer className="relative overflow-hidden bg-band text-band-ink" data-testid="site-footer">
+    <footer className="relative overflow-hidden bg-band text-band-ink" style={own} data-testid="site-footer">
       {/* Soft rose-gold glow and a thin top rule */}
       <div
         aria-hidden="true"
@@ -77,10 +79,11 @@ export async function Footer({ chrome }) {
             ) : null}
           </div>
 
-          <FooterLinks title={t("footer.quick")} items={menus.quick} />
-          <FooterLinks title={t("footer.popular")} items={menus.services} />
-          <FooterLinks title={t("footer.categories")} items={groupLinks} />
+          {footer.showQuick !== false ? <FooterLinks title={t("footer.quick")} items={menus.quick} /> : null}
+          {footer.showPopular !== false ? <FooterLinks title={t("footer.popular")} items={menus.services} /> : null}
+          {footer.showCategories !== false ? <FooterLinks title={t("footer.categories")} items={groupLinks} /> : null}
 
+          {footer.showContact !== false ? (
           <div className="flex flex-col gap-4">
             <h2 className="text-[0.7rem] font-medium tracking-[0.28em] text-band-ink/55 uppercase">{t("footer.contact")}</h2>
             <ul className="flex flex-col gap-3 text-[0.95rem] text-band-ink/85">
@@ -116,6 +119,7 @@ export async function Footer({ chrome }) {
               </div>
             ) : null}
           </div>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-4 border-t border-[color-mix(in_oklab,var(--c-band-ink)_12%,transparent)] py-6 text-[0.82rem] text-band-ink/60 md:flex-row md:items-center md:justify-between">

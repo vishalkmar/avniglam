@@ -110,6 +110,9 @@ export const photosSchema = z.strictObject({
   contactBanner: mediaId,
 });
 
+/** Optional colour: empty means "use the theme". */
+const optColor = z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/, "Use a colour like #8C1846, or leave empty.").default("");
+
 /* ---------- top bar ---------- */
 export const topbarSchema = z.strictObject({
   enabled: z.boolean(),
@@ -118,6 +121,10 @@ export const topbarSchema = z.strictObject({
   showGst: z.boolean(),
   showHours: z.boolean(),
   message: noTags(text(90)),
+  showWhatsApp: z.boolean().default(true),
+  showOnPhone: z.boolean().default(true),
+  bg: optColor,
+  ink: optColor,
 });
 
 /* ---------- header ---------- */
@@ -132,6 +139,20 @@ export const headerSchema = z.strictObject({
   showSearch: z.boolean(),
   floatingCall: z.boolean(),
   floatingWhatsApp: z.boolean(),
+  // Phase 8: look of the header, logo and floating buttons.
+  showWhatsApp: z.boolean().default(true),
+  showTagline: z.boolean().default(true),
+  logoSize: z.coerce.number().int().min(0).max(64).default(0), // 0 = design default
+  logoTracking: z.coerce.number().int().min(0).max(40).default(16), // hundredths of an em
+  bg: optColor,
+  ink: optColor,
+  scrolledBg: optColor,
+  ctaBg: optColor,
+  ctaInk: optColor,
+  floatingSide: z.enum(["right", "left"]).default("right"),
+  floatingLabel: z.boolean().default(true),
+  floatingBg: optColor,
+  floatingInk: optColor,
 });
 
 /* ---------- footer ---------- */
@@ -141,6 +162,14 @@ export const footerSchema = z.strictObject({
   newsletterText: noTags(text(160)),
   bottomText: noTags(text(160)),
   showGst: z.boolean(),
+  showQuick: z.boolean().default(true),
+  showPopular: z.boolean().default(true),
+  showCategories: z.boolean().default(true),
+  showContact: z.boolean().default(true),
+  showSocial: z.boolean().default(true),
+  bg: optColor,
+  ink: optColor,
+  accent: optColor,
 });
 
 /* ---------- social ---------- */
@@ -304,6 +333,10 @@ export const SETTING_DEFAULTS = {
     showGst: false,
     showHours: true,
     message: "Where Elegance Meets Beauty. Book on WhatsApp or call us.",
+    showWhatsApp: true,
+    showOnPhone: true,
+    bg: "",
+    ink: "",
   },
   header: {
     logoLightId: null,
@@ -316,6 +349,19 @@ export const SETTING_DEFAULTS = {
     showSearch: true,
     floatingCall: true,
     floatingWhatsApp: true,
+    showWhatsApp: true,
+    showTagline: true,
+    logoSize: 0,
+    logoTracking: 16,
+    bg: "",
+    ink: "",
+    scrolledBg: "",
+    ctaBg: "",
+    ctaInk: "",
+    floatingSide: "right",
+    floatingLabel: true,
+    floatingBg: "",
+    floatingInk: "",
   },
   footer: {
     aboutText:
@@ -324,6 +370,14 @@ export const SETTING_DEFAULTS = {
     newsletterText: "Offers, seasonal packages and beauty tips. Two emails a month at most.",
     bottomText: "Avni Glam. All rights reserved.",
     showGst: false,
+    showQuick: true,
+    showPopular: true,
+    showCategories: true,
+    showContact: true,
+    showSocial: true,
+    bg: "",
+    ink: "",
+    accent: "",
   },
   social: {
     instagram: "https://www.instagram.com/avniglam_services/",

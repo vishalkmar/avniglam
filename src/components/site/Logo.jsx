@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 export function Logo({ chrome, onDark = false, className, priority = false, size = "md" }) {
   const asset = onDark ? (chrome.logo.dark ?? null) : (chrome.logo.light ?? null);
   const text = chrome.header.logoText || chrome.business.name;
+  const h = chrome.header;
+  const logoPx = Number.isInteger(h.logoSize) && h.logoSize >= 12 ? h.logoSize : null;
+  const own = logoPx || Number.isInteger(h.logoTracking) ? { ...(logoPx ? { fontSize: `${logoPx}px` } : {}), ...(Number.isInteger(h.logoTracking) ? { letterSpacing: `${h.logoTracking / 100}em` } : {}) } : undefined;
   return (
     <Link href="/" className={cn("inline-flex shrink-0 items-center", className)} aria-label={`${text} home`}>
       {asset ? (
@@ -31,10 +34,12 @@ export function Logo({ chrome, onDark = false, className, priority = false, size
               size === "lg" ? "text-[2.4rem]" : "text-[1.35rem] sm:text-[1.6rem]",
               onDark ? "text-band-ink" : "text-primary",
             )}
+            style={own}
           >
             {text}
           </span>
-          <span
+          {h.showTagline === false ? null : (
+            <span
             className={cn(
               "mt-1 flex items-center gap-2 text-[0.5625rem] font-medium tracking-[0.42em] uppercase",
               onDark ? "text-band-ink/70" : "text-accent-text",
@@ -42,7 +47,8 @@ export function Logo({ chrome, onDark = false, className, priority = false, size
           >
             <span aria-hidden="true" className="h-px w-4 bg-current opacity-60" />
             <T k="header.tagline" />
-          </span>
+            </span>
+          )}
         </span>
       )}
     </Link>

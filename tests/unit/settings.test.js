@@ -298,3 +298,17 @@ describe("site photos setting", () => {
     expect(normaliseSetting("photos", null).categoriesBanner).toEqual([]);
   });
 });
+
+describe("header and footer look (phase 8)", () => {
+  it("colours are hex or empty, sizes are bounded, sides are fixed choices; old values still pass", async () => {
+    const { headerSchema, footerSchema, topbarSchema, SETTING_DEFAULTS: D } = await import("@/lib/settings/schemas");
+    const { showWhatsApp: _a, showOnPhone: _b, bg: _c, ink: _d, ...oldTopbar } = D.topbar;
+    expect(topbarSchema.safeParse(oldTopbar).success).toBe(true);
+    expect(headerSchema.safeParse({ ...D.header, bg: "#FFFFFF", ctaBg: "#8C1846", floatingSide: "left", logoSize: 30 }).success).toBe(true);
+    expect(headerSchema.safeParse({ ...D.header, bg: "red" }).success).toBe(false);
+    expect(headerSchema.safeParse({ ...D.header, floatingSide: "top" }).success).toBe(false);
+    expect(headerSchema.safeParse({ ...D.header, logoSize: 200 }).success).toBe(false);
+    expect(footerSchema.safeParse({ ...D.footer, showSocial: false, bg: "#1A0A12", accent: "" }).success).toBe(true);
+    expect(footerSchema.safeParse({ ...D.footer, ink: "url(x)" }).success).toBe(false);
+  });
+});

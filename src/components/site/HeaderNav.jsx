@@ -86,6 +86,12 @@ function MegaPanel({ groups, id, onNavigate }) {
 export function HeaderNav({ items, groups, header, contact, logo }) {
   const t = useT();
   const pathname = usePathname();
+  // Admin > Header & footer: colours (checked hex values only; empty = theme).
+  const hex = (v) => (/^#[0-9a-fA-F]{6}$/.test(v ?? "") ? v : undefined);
+  const headerVars = Object.fromEntries(
+    Object.entries({ "--hdr-bg": hex(header.bg), "--hdr-bg-s": hex(header.scrolledBg), "--hdr-ink": hex(header.ink) }).filter(([, v]) => v),
+  );
+  const ctaStyle = hex(header.ctaBg) || hex(header.ctaInk) ? { backgroundColor: hex(header.ctaBg), color: hex(header.ctaInk) } : undefined;
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -143,7 +149,7 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
       "relative inline-flex h-10 items-center gap-1 px-3 text-[0.93rem] font-normal tracking-[0.01em] transition-colors",
       "after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300",
       "hover:text-primary hover:after:scale-x-100",
-      active ? "text-primary after:scale-x-100" : "text-ink/80",
+      active ? "text-primary after:scale-x-100" : "[color:var(--hdr-ink,color-mix(in_oklab,var(--c-ink)_80%,transparent))]",
     );
 
   return (
@@ -152,11 +158,12 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
         "z-50 w-full transition-[background-color,box-shadow,backdrop-filter] duration-300",
         header.sticky ? "sticky top-0" : "relative",
         scrolled || mega
-          ? "bg-[color-mix(in_oklab,var(--c-bg)_86%,transparent)] shadow-[0_1px_0_var(--hairline),0_10px_30px_-18px_rgb(60_20_30/0.25)] backdrop-blur-xl"
-          : "bg-bg",
+          ? "bg-[color-mix(in_oklab,var(--hdr-bg-s,var(--hdr-bg,var(--c-bg)))_86%,transparent)] shadow-[0_1px_0_var(--hairline),0_10px_30px_-18px_rgb(60_20_30/0.25)] backdrop-blur-xl"
+          : "bg-[var(--hdr-bg,var(--c-bg))]",
       )}
       onMouseLeave={closeMegaSoon}
       data-testid="site-header"
+      style={headerVars}
       data-scrolled={scrolled ? "true" : undefined}
     >
       <div className="container-site flex h-[var(--header-h)] items-center justify-between gap-4">
@@ -203,18 +210,18 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
             <button
               type="button"
               onClick={() => setSearch(true)}
-              className="inline-flex size-10 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-blush hover:text-primary"
+              className="inline-flex size-10 items-center justify-center rounded-full [color:var(--hdr-ink,color-mix(in_oklab,var(--c-ink)_75%,transparent))] transition-colors hover:bg-blush hover:text-primary"
               aria-label={t("a11y.searchServices")}
             >
               <Search aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
             </button>
           ) : null}
-          {contact.whatsappHref ? (
+          {contact.whatsappHref && header.showWhatsApp !== false ? (
             <a
               href={contact.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden size-10 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-blush hover:text-primary sm:inline-flex"
+              className="hidden size-10 items-center justify-center rounded-full [color:var(--hdr-ink,color-mix(in_oklab,var(--c-ink)_75%,transparent))] transition-colors hover:bg-blush hover:text-primary sm:inline-flex"
               aria-label={t("btn.enquireWhatsapp")}
             >
               <WhatsAppIcon className="size-[19px]" />
@@ -223,13 +230,13 @@ export function HeaderNav({ items, groups, header, contact, logo }) {
           {header.showCall && contact.phone ? (
             <a
               href={contact.phoneHref}
-              className="hidden size-10 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-blush hover:text-primary xl:inline-flex"
+              className="hidden size-10 items-center justify-center rounded-full [color:var(--hdr-ink,color-mix(in_oklab,var(--c-ink)_75%,transparent))] transition-colors hover:bg-blush hover:text-primary xl:inline-flex"
               aria-label={`Call ${contact.phone}`}
             >
               <Phone aria-hidden="true" className="size-[18px]" strokeWidth={1.6} />
             </a>
           ) : null}
-          <Button href={header.ctaHref} size="sm" className="ml-1 hidden sm:inline-flex">
+          <Button href={header.ctaHref} size="sm" className="ml-1 hidden sm:inline-flex" style={ctaStyle}>
             {header.ctaText}
           </Button>
           <button

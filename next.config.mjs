@@ -70,7 +70,7 @@ const nextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" }, // admin live preview frames the site; other sites cannot
       // Full policy incl. clickjacking (frame-ancestors), Phase 18 todo 13 and Phase 20.
       { key: "Content-Security-Policy", value: buildCsp({ dev: isDev }) },
       // Trusted Types reported, not enforced yet (Phase 20 todo 06).

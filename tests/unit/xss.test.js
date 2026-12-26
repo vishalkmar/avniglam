@@ -112,7 +112,7 @@ describe("Content-Security-Policy", () => {
     expect(script).toContain("'strict-dynamic'");
     expect(script).not.toContain("'unsafe-inline'");
     expect(script).not.toContain("'unsafe-eval'");
-    for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "default-src 'self'", "report-uri /api/csp-report"]) expect(csp).toContain(d);
+    for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "default-src 'self'", "report-uri /api/csp-report"]) expect(csp).toContain(d);
     expect(csp).not.toMatch(/\*(?!\.)/); // no bare wildcard sources
   });
   it("development adds only what React Refresh needs", () => {

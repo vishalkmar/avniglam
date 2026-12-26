@@ -135,6 +135,7 @@ function LocationEditor({ location, canEdit }) {
     setBaseline(JSON.stringify(res.data.items));
     setSavedAt(new Date());
     toast.success(`${cfg.label} saved.`);
+    window.dispatchEvent(new Event("admin:site-saved")); // live previews reload
   }
 
   if (error && items === null) return <Alert tone="error">{error}</Alert>;

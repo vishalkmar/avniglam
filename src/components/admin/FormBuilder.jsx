@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { MediaPicker } from "./media/MediaPicker";
 import { RichTextEditor } from "./RichTextEditor";
 import { StylableField } from "./style/ElementStyle";
+import { ColorField } from "./style/StyleFields";
 
 /**
  * Form state driven by a Zod schema (Phase 6 todo 06). The SAME schema validates on the server,
@@ -202,6 +203,15 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
       </fieldset>
     );
   }
+  if (type === "color")
+    return (
+      <div className="flex flex-col gap-1">
+        <ColorField label={def.label} value={value || undefined} onChange={(v) => onChange(v ?? "")} />
+        {def.hint ? <p className="text-[0.8125rem] text-muted">{def.hint}</p> : null}
+        {error ? <p className="text-[0.8125rem] text-error">{error}</p> : null}
+      </div>
+    );
+
   if (type === "richtext") {
     return (
       <div>
