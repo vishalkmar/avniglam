@@ -12,6 +12,7 @@ import Link from "@/components/ui/SmartLink";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { groupBySlug, GROUPS } from "@/lib/catalogue/groups";
 import { getSitePhotos } from "@/lib/site-photos";
+import { headEl } from "@/lib/style/element";
 import { cn } from "@/lib/utils";
 
 /** Round photo links under the hero, in a swipeable row. */
@@ -56,7 +57,7 @@ export async function Offers({ data }) {
     <section id="offers" className="section-y scroll-mt-24 overflow-hidden bg-petal">
       <div className="flex flex-col gap-8">
         <div className="container-site">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
         </div>
         <OfferCarousel items={items} label={plainTitle(data.title) || "Offers"} />
       </div>
@@ -88,7 +89,7 @@ export async function GroupShowcaseSection({ data, tone }) {
   return (
     <section className={cn("section-y overflow-hidden", tone === "surface" ? "bg-surface" : "bg-bg")}>
       <div className="container-site flex flex-col gap-10">
-        <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
+        <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
         <GroupShowcase groups={groups} />
       </div>
     </section>

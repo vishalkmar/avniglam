@@ -26,7 +26,11 @@ export const scriptCase = (text = "") => String(text).replace(/\b([A-Z])([A-Z]{2
 export const plainTitle = (text = "") => String(text).replace(/\*/g, "");
 
 /** Eyebrow + serif title + intro, left or centre aligned, revealed on scroll. */
-export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2", onBand = false, className, children }) {
+/** `el` (optional): per-element styles from lib/style/element.js headEl(data). Hidden elements are left out. */
+export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2", onBand = false, className, children, el = {} }) {
+  if (el.eyebrow?.hidden) eyebrow = "";
+  if (el.title?.hidden) title = "";
+  if (el.intro?.hidden) intro = "";
   if (!eyebrow && !title && !intro && !children) return null;
   return (
     <div
@@ -43,17 +47,22 @@ export function SectionHead({ eyebrow, title, intro, align = "left", as: H = "h2
             "font-script text-eyebrow-script",
             onBand ? "text-[#FFD9A0]" : "text-accent-text",
           )}
+          style={el.eyebrow?.style}
         >
           {scriptCase(eyebrow)}
         </p>
       ) : null}
       {title ? (
-        <H className={cn("text-h2", onBand && "text-band-ink")}>
+        <H className={cn("text-h2", onBand && "text-band-ink")} style={el.title?.style}>
           <Accent text={title} className={onBand ? "text-[#FFD9A0]" : undefined} />
         </H>
       ) : null}
       {align === "center" && title ? <LotusRule /> : null}
-      {intro ? <p className={cn("measure text-lead", onBand && "text-band-ink/75")}>{intro}</p> : null}
+      {intro ? (
+        <p className={cn("measure text-lead", onBand && "text-band-ink/75")} style={el.intro?.style}>
+          {intro}
+        </p>
+      ) : null}
       {children}
     </div>
   );

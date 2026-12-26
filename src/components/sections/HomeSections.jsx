@@ -19,6 +19,7 @@ import { GROUPS, groupStyle } from "@/lib/catalogue/groups";
 import { getFeaturedServices, getGalleryItems, getPackages, getTestimonials } from "@/lib/sections/data";
 import { iconFor } from "@/lib/sections/icons";
 import { imageForService } from "@/lib/stockImages";
+import { el, headEl } from "@/lib/style/element";
 import { cn } from "@/lib/utils";
 
 const tone = (t) => (t === "surface" ? "bg-surface" : "bg-bg");
@@ -29,7 +30,8 @@ export async function HeroCarouselSection({ data }) {
   const slides = await Promise.all(
     data.slides.map(async (s) => {
       const p = await resolvePhoto(s.imageId, s.stock);
-      return { ...s, image: { src: p.src, alt: p.alt } };
+      const at = (f) => el(data, `slides.${data.slides.indexOf(s)}.${f}`);
+      return { ...s, image: { src: p.src, alt: p.alt }, el: { eyebrow: at("eyebrow"), title: at("title"), text: at("text"), primary: at("primaryCta.text"), secondary: at("secondaryCta.text") } };
     }),
   );
   const trust = data.trustPoints.length ? (
@@ -62,7 +64,7 @@ export async function PopularServices({ data, tone: t }) {
     <section className={cn("section-y overflow-hidden", tone(t))}>
       <div className="container-site flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           {hasCta(data.cta) ? (
             <Button href={data.cta.href} variant="outline" className="shrink-0 self-start md:self-end">
               {data.cta.text} <ArrowRight aria-hidden="true" />
@@ -87,7 +89,7 @@ export async function CategoryGridSection({ data, tone: t }) {
     <section id="categories" className={cn("section-y", tone(t))}>
       <div className="container-site flex flex-col gap-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           {hasCta(data.cta) ? (
             <Link href={data.cta.href} className="inline-flex shrink-0 items-center gap-2 text-[0.95rem] font-medium text-primary hover:text-accent-text">
               {data.cta.text} <ArrowRight aria-hidden="true" className="size-4" />
@@ -129,7 +131,7 @@ export function WhyChoose({ data, tone: t }) {
           </div>
         </div>
         <div className="flex flex-col gap-10">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
             {data.items.map((item, i) => {
               const Icon = iconFor(item.icon);
@@ -157,7 +159,7 @@ export function HowItWorks({ data }) {
   return (
     <section className="section-y bg-petal">
       <div className="container-site flex flex-col gap-14">
-        <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
+        <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
         <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           <span aria-hidden="true" className="absolute top-10 right-[12%] left-[12%] hidden h-px border-t border-dashed border-[color-mix(in_oklab,var(--c-accent)_60%,transparent)] lg:block" />
           {data.steps.map((s, i) => {
@@ -197,7 +199,7 @@ export async function FeaturedPackages({ data }) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_50%_at_10%_0%,color-mix(in_oklab,var(--c-accent)_20%,transparent),transparent_70%),radial-gradient(40%_50%_at_100%_100%,color-mix(in_oklab,var(--c-primary)_35%,transparent),transparent_70%)]" />
       <div className="relative container-site flex flex-col gap-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} onBand />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} onBand />
           {hasCta(data.cta) ? (
             <Button href={data.cta.href} variant="onBandOutline" className="shrink-0 self-start md:self-end">
               {data.cta.text} <ArrowRight aria-hidden="true" />
@@ -287,7 +289,7 @@ export async function GalleryShowcase({ data, tone: t }) {
   return (
     <section className={cn("section-y overflow-hidden", tone(t))}>
       <div className="container-site flex flex-col gap-10">
-        <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
+        <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} align="center" />
         <ul className="grid auto-rows-[160px] grid-flow-row-dense grid-cols-2 gap-3 sm:auto-rows-[200px] md:grid-cols-4 md:gap-4">
           {items.map((it, i) => (
             <li key={it.key} className={cn("photo-open group relative overflow-hidden rounded-[26px]", MOSAIC[i % MOSAIC.length])}>
@@ -328,7 +330,7 @@ export async function Testimonials({ data, tone: t }) {
   return (
     <section className={cn("section-y", tone(t))}>
       <div className="container-site flex flex-col gap-10">
-        <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
+        <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
         <TestimonialSlider items={items} />
       </div>
     </section>
@@ -342,7 +344,7 @@ export function Faq({ data, tone: t }) {
     <section className={cn("section-y", tone(t))}>
       <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHead eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
+          <SectionHead el={headEl(data)} eyebrow={data.eyebrow} title={data.title} intro={data.intro} />
           <div className="mt-8 hidden lg:block">
             <Button href="/contact" variant="outline">
               Still have a question?
@@ -357,6 +359,7 @@ export function Faq({ data, tone: t }) {
 
 /* ------------------------------------------------------------------ CTA */
 export function CtaBand({ data, ctx }) {
+  const e = { ...headEl(data), text: el(data, "text"), cta: el(data, "cta.text") };
   return (
     <section className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
@@ -364,18 +367,22 @@ export function CtaBand({ data, ctx }) {
         <span className="cta-overlay absolute inset-0 bg-[linear-gradient(90deg,rgb(28_14_19/0.88),rgb(28_14_19/0.55)_60%,rgb(28_14_19/0.35))]" />
       </div>
       <div className="container-site flex min-h-[460px] flex-col items-start justify-center gap-6 py-20 text-white md:min-h-[520px]">
-        {data.eyebrow ? (
-          <p data-reveal className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.25)] text-[#FFD9A0]">
+        {data.eyebrow && !e.eyebrow.hidden ? (
+          <p data-reveal className="font-script text-eyebrow-script [font-size:calc(var(--fs-eyebrow,1.9rem)*1.25)] text-[#FFD9A0]" style={e.eyebrow.style}>
             {data.eyebrow}
           </p>
         ) : null}
-        <h2 data-reveal className="max-w-3xl text-display text-white [&_em]:text-[color-mix(in_oklab,var(--c-accent)_55%,white)]">
+        <h2 data-reveal className={cn("max-w-3xl text-display text-white [&_em]:text-[color-mix(in_oklab,var(--c-accent)_55%,white)]", e.title.hidden && "sr-only")} style={e.title.style}>
           <Accent text={data.title} />
         </h2>
-        {data.text ? <p data-reveal className="max-w-xl text-[1.1rem] text-white/80">{data.text}</p> : null}
+        {data.text && !e.text.hidden ? (
+          <p data-reveal className="max-w-xl text-[1.1rem] text-white/80" style={e.text.style}>
+            {data.text}
+          </p>
+        ) : null}
         <div data-reveal className="mt-2 flex flex-wrap gap-3">
-          {hasCta(data.cta) ? (
-            <Button href={data.cta.href} variant="onBand" size="lg">
+          {hasCta(data.cta) && !e.cta.hidden ? (
+            <Button href={data.cta.href} variant="onBand" size="lg" style={e.cta.style}>
               {data.cta.text}
             </Button>
           ) : null}

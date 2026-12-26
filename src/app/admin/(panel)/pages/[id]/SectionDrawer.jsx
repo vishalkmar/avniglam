@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { FormBuilder, useZodForm } from "@/components/admin/FormBuilder";
 import { BlockStyleEditor } from "@/components/admin/style/BlockStyleEditor";
+import { ElementStylesContext } from "@/components/admin/style/ElementStyle";
 import { Button } from "@/components/ui/Button";
 import { Drawer } from "@/components/ui/Dialog";
 import { Alert } from "@/components/ui/Static";
@@ -16,6 +17,8 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
   const [error, setError] = useState("");
   const [tab, setTab] = useState("content");
   const [style, setStyle] = useState(section.data?._style);
+  const [els, setEls] = useState(section.data?._el ?? {});
+  const elCtx = { styles: els, set: (path, v) => setEls(({ [path]: _old, ...rest }) => (v ? { ...rest, [path]: v } : rest)) };
 
   function apply() {
     const v = form.validate();
@@ -24,8 +27,8 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
       setError("Please fix the highlighted fields.");
       return;
     }
-    const { _style: _old, ...data } = v.data;
-    onApply(style ? { ...data, _style: style } : data);
+    const { _style: _old, _el: _oldEl, ...data } = v.data;
+    onApply({ ...data, ...(style ? { _style: style } : {}), ...(Object.keys(els).length ? { _el: els } : {}) });
   }
 
   return (
@@ -50,7 +53,9 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
       {error ? <Alert tone="error">{error}</Alert> : null}
       <fieldset disabled={readOnly} className={cn("flex flex-col gap-5", tab !== "content" && "hidden")}>
         <p className="text-sm text-muted">{def.description}</p>
-        <FormBuilder form={form} fields={def.fields} columns={1} />
+        <ElementStylesContext.Provider value={elCtx}>
+          <FormBuilder form={form} fields={def.fields} columns={1} />
+        </ElementStylesContext.Provider>
       </fieldset>
       <fieldset disabled={readOnly} className={cn(tab !== "style" && "hidden")}>
         <BlockStyleEditor value={style} onChange={setStyle} />

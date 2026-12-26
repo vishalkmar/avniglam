@@ -42,6 +42,7 @@ export const textStyleSchema = z.strictObject({
   italic: z.boolean().optional(),
   color: color.optional(),
   align: z.enum(["left", "center", "right"]).optional(),
+  background: color.optional(), // buttons and badges
   hidden: z.boolean().optional(),
 });
 

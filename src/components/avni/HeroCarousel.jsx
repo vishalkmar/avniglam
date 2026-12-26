@@ -128,27 +128,27 @@ export function HeroCarousel({ slides, autoplay = true, show3d = true, trust }) 
                 exit="hide"
                 variants={{ show: { transition: { staggerChildren: 0.07 } } }}
               >
-                {s.eyebrow ? (
-                  <motion.p variants={rise} className="font-script text-[2.1rem] leading-none text-[#FFD9A0] md:text-[2.7rem]">
+                {s.eyebrow && !s.el?.eyebrow.hidden ? (
+                  <motion.p variants={rise} className="font-script text-[2.1rem] leading-none text-[#FFD9A0] md:text-[2.7rem]" style={s.el?.eyebrow.style}>
                     {s.eyebrow}
                   </motion.p>
                 ) : null}
-                <motion.h1 variants={rise} className="text-display text-white">
+                <motion.h1 variants={rise} className={cn("text-display text-white", s.el?.title.hidden && "sr-only")} style={s.el?.title.style}>
                   <Accent text={s.title} className="text-[#FFD9A0]" />
                 </motion.h1>
-                {s.text ? (
-                  <motion.p variants={rise} className="max-w-[520px] text-[1.06rem] leading-relaxed text-white/90 md:text-[1.15rem]">
+                {s.text && !s.el?.text.hidden ? (
+                  <motion.p variants={rise} className="max-w-[520px] text-[1.06rem] leading-relaxed text-white/90 md:text-[1.15rem]" style={s.el?.text.style}>
                     {s.text}
                   </motion.p>
                 ) : null}
                 <motion.div variants={rise} className="mt-2 flex flex-wrap gap-3">
-                  {s.primaryCta?.text && s.primaryCta?.href ? (
-                    <Button href={s.primaryCta.href} size="lg" variant="onBand">
+                  {s.primaryCta?.text && s.primaryCta?.href && !s.el?.primary.hidden ? (
+                    <Button href={s.primaryCta.href} size="lg" variant="onBand" style={s.el?.primary.style}>
                       {s.primaryCta.text}
                     </Button>
                   ) : null}
-                  {s.secondaryCta?.text && s.secondaryCta?.href ? (
-                    <Button href={s.secondaryCta.href} size="lg" variant="onBandOutline">
+                  {s.secondaryCta?.text && s.secondaryCta?.href && !s.el?.secondary.hidden ? (
+                    <Button href={s.secondaryCta.href} size="lg" variant="onBandOutline" style={s.el?.secondary.style}>
                       {s.secondaryCta.text}
                     </Button>
                   ) : null}

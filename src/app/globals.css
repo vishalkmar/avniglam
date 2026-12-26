@@ -784,7 +784,8 @@
    A wrapper (.sec-wrap around one section, .page-wrap around a page) carries CSS variables and a data
    attribute for every value the owner set. Each rule below acts only when its attribute is present, so a
    section without a style looks exactly as designed. Page values apply to sections with the default
-   light backgrounds; a section's own value always wins (nearest variable). */
+   light backgrounds; a section's own value always wins (nearest variable). Text colours carry no
+   !important, so a single element's own colour (inline, phase 5) wins over the section's. */
 .sec-wrap,
 .page-wrap {
   display: block;
@@ -818,19 +819,19 @@
 }
 :is(.sec-wrap, .page-wrap)[data-ink] > *,
 :is(.sec-wrap, .page-wrap)[data-ink] :is(p, li, dd, dt, blockquote, .text-ink) {
-  color: var(--sec-ink) !important;
+  color: var(--sec-ink);
 }
 :is(.sec-wrap, .page-wrap)[data-muted] :is(.text-muted, .text-lead, .measure) {
-  color: var(--sec-muted) !important;
+  color: var(--sec-muted);
 }
 :is(.sec-wrap, .page-wrap)[data-accent] :is(.text-accent-text, .font-script, .font-accent, em) {
-  color: var(--sec-accent) !important;
+  color: var(--sec-accent);
 }
 :is(.sec-wrap, .page-wrap)[data-heading] :is(h1, h2, h3, h4) {
-  color: var(--sec-heading) !important;
+  color: var(--sec-heading);
 }
 .sec-wrap[data-title-color] :is(h1, h2) {
-  color: var(--sec-title-color) !important;
+  color: var(--sec-title-color);
 }
 .sec-wrap[data-pt] > * {
   padding-top: var(--sec-pt) !important;

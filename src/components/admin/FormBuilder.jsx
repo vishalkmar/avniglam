@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { MediaPicker } from "./media/MediaPicker";
 import { RichTextEditor } from "./RichTextEditor";
+import { StylableField } from "./style/ElementStyle";
 
 /**
  * Form state driven by a Zod schema (Phase 6 todo 06). The SAME schema validates on the server,
@@ -361,11 +362,19 @@ function FieldControl({ def, value, onChange, errors, path, mediaCache }) {
       <Input {...common} type={type} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
     );
 
-  return (
+  const field = (
     <Field label={def.label} hint={def.hint} error={error} required={def.required}>
       {control}
     </Field>
   );
+  // Text shown on the website can get its own style (section editor only, phase 5).
+  if ((type === "text" || type === "textarea") && def.styleable !== false && !/(^|\.)(href|link|url|anchor)$/.test(path))
+    return (
+      <StylableField path={path} isButton={/(^|\.)(cta|primaryCta|secondaryCta|button)\.text$/.test(path)}>
+        {field}
+      </StylableField>
+    );
+  return field;
 }
 
 /**

@@ -111,3 +111,30 @@ describe("page style in the page draft", () => {
     expect(pageDraftSchema.safeParse({ ...base, style: { background: { color: "url(x)" } } }).success).toBe(false);
   });
 });
+
+describe("element styles (phase 5)", () => {
+  it("turn into a plain style object from scales and checked colours only", async () => {
+    const { el, elementStyle, headEl } = await import("@/lib/style/element");
+    expect(elementStyle({ desktop: 40, mobile: 28, weight: 600, color: "#FFFFFF", case: "upper", italic: true, background: "#8C1846" })).toEqual({
+      fontSize: expect.stringMatching(/^clamp\(1\.75rem, .*, 2\.5rem\)$/),
+      fontWeight: 600,
+      color: "#FFFFFF",
+      backgroundColor: "#8C1846",
+      textTransform: "uppercase",
+      fontStyle: "italic",
+    });
+    expect(elementStyle({ color: "red;position:fixed", desktop: 999, case: "x" })).toBeUndefined();
+    const data = { _el: { title: { hidden: true }, "slides.0.title": { color: "#000000" } } };
+    expect(el(data, "title")).toEqual({ style: undefined, hidden: true });
+    expect(el(data, "slides.0.title").style).toEqual({ color: "#000000" });
+    expect(headEl({}).title).toEqual({ style: undefined, hidden: false });
+  });
+
+  it("every section type stores element styles and refuses bad ones", async () => {
+    const { parseSection, SECTIONS } = await import("@/lib/sections/registry");
+    for (const [type, def] of Object.entries(SECTIONS)) {
+      expect(parseSection(type, { ...def.defaults, _el: { title: { desktop: 48, color: "#FFFFFF" } } }).success, type).toBe(true);
+      expect(parseSection(type, { ...def.defaults, _el: { title: { css: "x" } } }).success, type).toBe(false);
+    }
+  });
+});
