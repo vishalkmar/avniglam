@@ -222,12 +222,8 @@ function UserMenu({ user }) {
 function Brand() {
   return (
     <Link href="/admin" className="flex items-center gap-2.5 px-3">
-      <span
-        aria-hidden="true"
-        className="inline-flex size-9 items-center justify-center rounded-[calc(var(--r-btn)+2px)] bg-[linear-gradient(150deg,color-mix(in_oklab,var(--c-primary)_80%,white),var(--c-primary)_55%)] font-display text-lg text-primary-ink shadow-primary ring-1 ring-inset ring-[color-mix(in_oklab,var(--c-accent)_45%,transparent)]"
-      >
-        A
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark from /public */}
+      <img src="/brand/avni-glam-mark.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-full shadow-sm" />
       <span className="flex flex-col leading-tight">
         <span className="font-display text-[1.0625rem] text-primary">Avni Glam</span>
         <span className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted uppercase">Admin</span>
