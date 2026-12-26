@@ -1,4 +1,4 @@
-import { assertSectionMedia, editorShape, loadPageForEditor } from "@/lib/admin/pages";
+import { assertSectionMedia, assertTemplateRules, editorShape, loadPageForEditor } from "@/lib/admin/pages";
 import { audit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guard";
 import { invalidate, TAGS } from "@/lib/cache";
@@ -24,6 +24,7 @@ export const POST = route(async (req, ctx) => {
   if (!checked.success)
     throw new HttpError(400, "The draft has invalid fields. Open the page, fix them and save again.");
   const content = checked.data;
+  assertTemplateRules(page, content.sections);
   await assertSectionMedia(content.sections, content.style);
   if (content.seo.ogImageId) await assertUsableMedia(content.seo.ogImageId, "image");
 

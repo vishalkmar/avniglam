@@ -7,6 +7,7 @@ import { requirePermissionPage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { pagePublicPath } from "@/lib/pagePath";
+import { TEMPLATES } from "@/lib/pages-shared";
 
 import { PagesList } from "./PagesList";
 
@@ -30,12 +31,36 @@ async function List() {
   const rows = await db.page.findMany({
     where: { deletedAt: null },
     orderBy: [{ slug: "asc" }],
-    select: { id: true, slug: true, title: true, status: true, publishedAt: true, draftAt: true, sections: { orderBy: { order: "asc" }, select: { data: true } } },
+    select: {
+      id: true,
+      slug: true,
+      kind: true,
+      title: true,
+      status: true,
+      publishedAt: true,
+      draftAt: true,
+      sections: { orderBy: { order: "asc" }, select: { data: true } },
+    },
   });
-  if (!rows.length) return <EmptyState icon={FileText} title="No pages yet" text="Run the database seed to create the home page." />;
+  if (!rows.length)
+    return (
+      <EmptyState
+        icon={FileText}
+        title="No pages yet"
+        text="Run the database seed to create the home page."
+      />
+    );
   const thumbIds = rows.map((p) => firstImageId(p.sections));
-  const media = await db.mediaAsset.findMany({ where: { id: { in: thumbIds.filter(Boolean) }, deletedAt: null }, select: { id: true, url: true } });
-  const url = new Map(media.map((m) => [m.id, m.url.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_fill,w_480,h_270/")]));
+  const media = await db.mediaAsset.findMany({
+    where: { id: { in: thumbIds.filter(Boolean) }, deletedAt: null },
+    select: { id: true, url: true },
+  });
+  const url = new Map(
+    media.map((m) => [
+      m.id,
+      m.url.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_fill,w_480,h_270/"),
+    ]),
+  );
   const pages = rows
     .map((p, i) => ({
       id: p.id,
@@ -48,6 +73,7 @@ async function List() {
       legal: p.slug.startsWith("legal-"),
       thumb: url.get(thumbIds[i]) ?? null,
       home: p.slug === "home",
+      template: p.kind === "TEMPLATE" ? (TEMPLATES[p.slug]?.label ?? p.title) : null,
     }))
     .sort((a, b) => Number(b.home) - Number(a.home) || a.title.localeCompare(b.title));
   return <PagesList pages={pages} canCreate={can(user, "create", "pages")} />;
@@ -56,7 +82,10 @@ async function List() {
 export default function PagesIndex() {
   return (
     <>
-      <PageHeader title="Pages" description="Website pages built from sections. Open a page to change its text, photos and sections, or create a new one." />
+      <PageHeader
+        title="Pages"
+        description="Website pages built from sections. Open a page to change its text, photos and sections, or create a new one."
+      />
       <Suspense fallback={<Skeleton className="h-40" />}>
         <List />
       </Suspense>

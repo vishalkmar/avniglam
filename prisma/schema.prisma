@@ -253,7 +253,8 @@ model Theme {
 
 model Page {
   id          String        @id @default(cuid())
-  slug        String        @unique // "home", "about", "why-us", ...
+  slug        String        @unique // "home", "about", "why-us", ...; templates use their route name ("services", "contact", ...)
+  kind        PageKind      @default(PAGE) // TEMPLATE = the layout of a fixed route (services hub, contact, 404, ...)
   title       String
   status      PublishStatus @default(DRAFT)
   seo         Json? // { title, description, ogImageId, noindex, canonical }
@@ -269,6 +270,12 @@ model Page {
   sections Section[]
 
   @@index([status])
+}
+
+/// PAGE: a page at its own address. TEMPLATE: the editable layout of a fixed route; it cannot be renamed or deleted.
+enum PageKind {
+  PAGE
+  TEMPLATE
 }
 
 /// A typed block on a page. `type` must exist in the section registry; `data` is validated by its Zod schema.

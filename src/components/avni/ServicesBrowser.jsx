@@ -40,7 +40,14 @@ export function ServicesBrowser(props) {
 const NO_PARAMS = new URLSearchParams();
 
 /** The same view without the URL: the prerendered first paint, so nothing moves when the filters start. */
-export function ServicesBrowserView({ categories, services, lockedCategory = null, params = NO_PARAMS }) {
+export function ServicesBrowserView({
+  categories,
+  services,
+  lockedCategory = null,
+  params = NO_PARAMS,
+  showSearch = true,
+  showTabs = true,
+}) {
   const tx = useT();
   const router = useRouter();
   const pathname = usePathname();
@@ -79,7 +86,9 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
   }, [q]);
 
   const results = useMemo(() => {
-    const terms = norm(params.get("q") ?? "").split(" ").filter(Boolean);
+    const terms = norm(params.get("q") ?? "")
+      .split(" ")
+      .filter(Boolean);
     return services.filter((s) => {
       if (category && !s.categorySlugs.includes(category)) return false;
       if (type === "popular" && !s.featured) return false;
@@ -114,14 +123,17 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
           )}
           aria-pressed={!category}
         >
-          {tx("services.allCategories")} <span className="text-[0.78rem] tabular-nums">{services.length}</span>
+          {tx("services.allCategories")}{" "}
+          <span className="text-[0.78rem] tabular-nums">{services.length}</span>
         </button>
         {GROUPS.map((g) => {
           const list = categories.filter((c) => c.group === g.key);
           if (!list.length) return null;
           return (
             <div key={g.key} className="mt-4 flex flex-col gap-0.5">
-              <p className="px-4 pb-1.5 text-[0.66rem] font-medium tracking-[0.26em] text-accent-text uppercase">{g.name}</p>
+              <p className="px-4 pb-1.5 text-[0.66rem] font-medium tracking-[0.26em] text-accent-text uppercase">
+                {g.name}
+              </p>
               {list.map((c) => (
                 <button
                   key={c.slug}
@@ -130,7 +142,9 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
                   aria-pressed={category === c.slug}
                   className={cn(
                     "flex items-center justify-between gap-2 rounded-btn px-4 py-2 text-left text-[0.9rem] transition-colors",
-                    category === c.slug ? "bg-blush font-medium text-primary" : "text-ink/80 hover:bg-blush/60 hover:text-primary",
+                    category === c.slug
+                      ? "bg-blush font-medium text-primary"
+                      : "text-ink/80 hover:bg-blush/60 hover:text-primary",
                   )}
                 >
                   <span>{c.name}</span>
@@ -149,23 +163,39 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
       {sidebar}
       <div className="flex min-w-0 flex-col gap-6">
         {/* Toolbar */}
-        <div className="flex flex-col gap-3 rounded-card bg-card p-3 shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)] md:flex-row md:items-center">
-          <label className="flex h-12 flex-1 items-center gap-3 rounded-btn bg-surface px-4">
-            <Search aria-hidden="true" className="size-[18px] text-muted" strokeWidth={1.6} />
-            <span className="sr-only">{tx("a11y.searchByName")}</span>
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={lockedCategory ? tx("services.searchIn", { name: activeCategory?.name ?? "" }) : tx("services.searchPlaceholder")}
-              className="h-full w-full bg-transparent text-[0.98rem] outline-none placeholder:text-muted/80 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {q ? (
-              <button type="button" onClick={() => setQ("")} aria-label={tx("a11y.clearSearch")} className="text-muted hover:text-primary">
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            ) : null}
-          </label>
+        <div
+          className={cn(
+            "flex flex-col gap-3 rounded-card bg-card p-3 shadow-[0_0_0_1px_var(--hairline),var(--sh-sm)] md:flex-row md:items-center",
+            !showSearch && !showTabs && (lockedCategory ? "hidden" : "lg:hidden"),
+          )}
+        >
+          {showSearch ? (
+            <label className="flex h-12 flex-1 items-center gap-3 rounded-btn bg-surface px-4">
+              <Search aria-hidden="true" className="size-[18px] text-muted" strokeWidth={1.6} />
+              <span className="sr-only">{tx("a11y.searchByName")}</span>
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={
+                  lockedCategory
+                    ? tx("services.searchIn", { name: activeCategory?.name ?? "" })
+                    : tx("services.searchPlaceholder")
+                }
+                className="h-full w-full bg-transparent text-[0.98rem] outline-none placeholder:text-muted/80 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {q ? (
+                <button
+                  type="button"
+                  onClick={() => setQ("")}
+                  aria-label={tx("a11y.clearSearch")}
+                  className="text-muted hover:text-primary"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              ) : null}
+            </label>
+          ) : null}
           {!lockedCategory ? (
             <label className="relative flex h-12 items-center gap-2 rounded-btn bg-surface px-4 lg:hidden">
               <SlidersHorizontal aria-hidden="true" className="size-4 text-muted" />
@@ -192,47 +222,68 @@ export function ServicesBrowserView({ categories, services, lockedCategory = nul
               </select>
             </label>
           ) : null}
-          <div className="flex gap-1 rounded-btn bg-surface p-1" role="group" aria-label="Type">
-            {TYPES.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                aria-pressed={type === t.key}
-                onClick={() => setParam({ type: t.key === "all" ? "" : t.key })}
-                className={cn(
-                  "h-10 flex-1 rounded-btn px-4 text-[0.86rem] whitespace-nowrap transition-colors",
-                  type === t.key ? "bg-card text-primary shadow-sm" : "text-muted hover:text-primary",
-                )}
-              >
-                {tx(t.label)}
-              </button>
-            ))}
-          </div>
+          {showTabs ? (
+            <div className="flex gap-1 rounded-btn bg-surface p-1 md:ml-auto" role="group" aria-label="Type">
+              {TYPES.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={type === t.key}
+                  onClick={() => setParam({ type: t.key === "all" ? "" : t.key })}
+                  className={cn(
+                    "h-10 flex-1 rounded-btn px-4 text-[0.86rem] whitespace-nowrap transition-colors",
+                    type === t.key ? "bg-card text-primary shadow-sm" : "text-muted hover:text-primary",
+                  )}
+                >
+                  {tx(t.label)}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         {/* Status line */}
-        <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+        <div
+          ref={resultsRef}
+          className="flex flex-wrap items-center justify-between gap-3"
+          aria-live="polite"
+        >
           <p className="text-[0.93rem] text-muted">
             {tx("services.showing", { shown: Math.min(shown, results.length), total: results.length })}
             {activeCategory && !lockedCategory ? (
               <>
                 {" "}
-                <span className="font-medium text-primary">{tx("services.in", { name: activeCategory.name })}</span>
+                <span className="font-medium text-primary">
+                  {tx("services.in", { name: activeCategory.name })}
+                </span>
               </>
             ) : null}
           </p>
           {filtered ? (
-            <button type="button" onClick={clear} className="inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-primary hover:text-accent-text">
+            <button
+              type="button"
+              onClick={clear}
+              className="inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-primary hover:text-accent-text"
+            >
               <X aria-hidden="true" className="size-4" /> {tx("services.clear")}
             </button>
           ) : null}
         </div>
 
         {results.length ? (
-          <ul className={cn("grid gap-5 sm:grid-cols-2", lockedCategory ? "lg:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3")}>
+          <ul
+            className={cn(
+              "grid gap-5 sm:grid-cols-2",
+              lockedCategory ? "lg:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3",
+            )}
+          >
             {results.slice(0, shown).map((s, i) => (
               <li key={s.id}>
-                <ServiceCard service={s} priority={i < 3} sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 30vw" />
+                <ServiceCard
+                  service={s}
+                  priority={i < 3}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 30vw"
+                />
               </li>
             ))}
           </ul>

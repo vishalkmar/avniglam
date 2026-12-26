@@ -1,5 +1,5 @@
 import { recordRedirects, retiredSlug } from "@/lib/admin/catalogue";
-import { assertSectionMedia, editorShape, loadPageForEditor } from "@/lib/admin/pages";
+import { assertSectionMedia, assertTemplateRules, editorShape, loadPageForEditor } from "@/lib/admin/pages";
 import { audit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guard";
 import { invalidate, TAGS } from "@/lib/cache";
@@ -27,6 +27,7 @@ export const PUT = route(async (req, ctx) => {
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
   const draft = await readJson(req, pageDraftSchema, { maxBytes: 256 * 1024 });
+  assertTemplateRules(page, draft.sections);
   await assertSectionMedia(draft.sections, draft.style);
   if (draft.seo.ogImageId) await assertUsableMedia(draft.seo.ogImageId, "image");
   await db.page.update({
@@ -54,6 +55,7 @@ export const PATCH = route(async (req, ctx) => {
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
   const change = await readJson(req, pagePatchSchema);
+  if (page.kind === "TEMPLATE") throw new HttpError(400, "A page template keeps its address and stays on the website.");
   const data = {};
   if (change.slug && change.slug !== page.slug) {
     if (page.slug === "home") throw new HttpError(400, "The home page always lives at /.");
@@ -88,6 +90,7 @@ export const DELETE = route(async (req, ctx) => {
   const { id } = await ctx.params;
   const { page } = await loadPageForEditor(id);
   if (page.slug === "home") throw new HttpError(400, "The home page cannot be deleted.");
+  if (page.kind === "TEMPLATE") throw new HttpError(400, "A page template cannot be deleted. Hide its blocks instead.");
   await db.page.update({ where: { id: page.id }, data: { deletedAt: new Date(), status: "ARCHIVED", slug: retiredSlug(page.slug, page.id) } });
   await db.menuItem.updateMany({ where: { href: pagePublicPath(page.slug) }, data: { isVisible: false } });
   invalidate(TAGS.page(page.slug), TAGS.pages, TAGS.menu);

@@ -17,6 +17,7 @@ import { Alert, Skeleton } from "@/components/ui/Static";
 import { adminJson } from "@/lib/client/adminFetch";
 import { loadMedia } from "@/lib/client/mediaLookup";
 import { pagePublicPath } from "@/lib/pagePath";
+import { TEMPLATES } from "@/lib/pages-shared";
 import { normaliseSection, SECTIONS } from "@/lib/sections/registry";
 import { cn } from "@/lib/utils";
 
@@ -98,6 +99,12 @@ export function PageEditor({ pageId, perms }) {
   if (!content) return <Skeleton className="h-96" />;
 
   const canEdit = perms.update;
+  // Template pages (services hub, contact, ...): their main block stays, and their blocks are one per page.
+  const tpl = page?.kind === "TEMPLATE" ? TEMPLATES[page.slug] : null;
+  const addable = Object.entries(SECTIONS).filter(
+    ([type, def]) =>
+      !def.templates || (tpl && def.templates.includes(page.slug) && !content.sections.some((x) => x.type === type)),
+  );
   const setSections = (fn) => setContent((c) => ({ ...c, sections: fn(c.sections) }));
 
   async function saveDraft({ quiet = false } = {}) {
@@ -185,8 +192,8 @@ export function PageEditor({ pageId, perms }) {
           ) : null}
         </div>
         <p className="text-sm text-muted">
-          Drag to change the order. Hidden sections stay saved but are not shown on the website. Open a section to
-          change its text and photos (Content) or its colours, spacing and sizes (Style).
+          Drag to change the order. Hidden sections stay saved but are not shown on the website. Open a
+          section to change its text and photos (Content) or its colours, spacing and sizes (Style).
         </p>
         <SortableList
           disabled={!canEdit}
@@ -229,36 +236,40 @@ export function PageEditor({ pageId, perms }) {
                       >
                         {s.isVisible ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
                       </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Duplicate ${SECTIONS[s.type].label}`}
-                        onClick={() =>
-                          setSections((list) => {
-                            const i = list.findIndex((x) => x.key === s.key);
-                            const copy = {
-                              type: s.type,
-                              isVisible: s.isVisible,
-                              data: structuredClone(s.data),
-                              key: key(),
-                            };
-                            return [...list.slice(0, i + 1), copy, ...list.slice(i + 1)];
-                          })
-                        }
-                      >
-                        <Copy aria-hidden="true" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Remove ${SECTIONS[s.type].label}`}
-                        onClick={() =>
-                          window.confirm(`Remove the ${SECTIONS[s.type].label} section?`) &&
-                          setSections((list) => list.filter((x) => x.key !== s.key))
-                        }
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
+                      {SECTIONS[s.type].templates ? null : (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Duplicate ${SECTIONS[s.type].label}`}
+                          onClick={() =>
+                            setSections((list) => {
+                              const i = list.findIndex((x) => x.key === s.key);
+                              const copy = {
+                                type: s.type,
+                                isVisible: s.isVisible,
+                                data: structuredClone(s.data),
+                                key: key(),
+                              };
+                              return [...list.slice(0, i + 1), copy, ...list.slice(i + 1)];
+                            })
+                          }
+                        >
+                          <Copy aria-hidden="true" />
+                        </Button>
+                      )}
+                      {tpl?.slot === s.type ? null : (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Remove ${SECTIONS[s.type].label}`}
+                          onClick={() =>
+                            window.confirm(`Remove the ${SECTIONS[s.type].label} section?`) &&
+                            setSections((list) => list.filter((x) => x.key !== s.key))
+                          }
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </Button>
+                      )}
                     </>
                   ) : null}
                 </div>
@@ -275,16 +286,30 @@ export function PageEditor({ pageId, perms }) {
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
           <span className="flex flex-col">
             <span className="text-h4 text-primary">Page style</span>
-            <span className="text-sm text-muted">Background and text colours for the whole page{content.style ? " · customised" : " · theme"}</span>
+            <span className="text-sm text-muted">
+              Background and text colours for the whole page{content.style ? " · customised" : " · theme"}
+            </span>
           </span>
-          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>
+          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
+            ⌄
+          </span>
         </summary>
         <fieldset disabled={!canEdit} className="mt-5">
-          <BlockStyleEditor kind="page" value={content.style} onChange={(style) => setContent(({ style: _s, ...c }) => (style ? { ...c, style } : c))} />
+          <BlockStyleEditor
+            kind="page"
+            value={content.style}
+            onChange={(style) => setContent(({ style: _s, ...c }) => (style ? { ...c, style } : c))}
+          />
         </fieldset>
       </details>
 
-      <PageSettings page={page} perms={perms} onChanged={(p) => setPage((old) => ({ ...old, slug: p.slug, status: p.status }))} />
+      {tpl ? null : (
+        <PageSettings
+          page={page}
+          perms={perms}
+          onChanged={(p) => setPage((old) => ({ ...old, slug: p.slug, status: p.status }))}
+        />
+      )}
 
       <section className="grid gap-4 surface-card p-5 md:grid-cols-2">
         <h2 className="text-h4 text-primary md:col-span-2">Page details and search engines</h2>
@@ -324,7 +349,11 @@ export function PageEditor({ pageId, perms }) {
             onChange={(e) => setContent((c) => ({ ...c, seo: { ...c.seo, noindex: e.target.checked } }))}
           />
         </fieldset>
-        <ShareImage value={content.seo.ogImageId ?? null} disabled={!canEdit} onChange={(ogImageId) => setContent((c) => ({ ...c, seo: { ...c.seo, ogImageId } }))} />
+        <ShareImage
+          value={content.seo.ogImageId ?? null}
+          disabled={!canEdit}
+          onChange={(ogImageId) => setContent((c) => ({ ...c, seo: { ...c.seo, ogImageId } }))}
+        />
       </section>
 
       {canEdit ? (
@@ -360,7 +389,7 @@ export function PageEditor({ pageId, perms }) {
         size="lg"
       >
         <ul className="grid gap-3 sm:grid-cols-2">
-          {Object.entries(SECTIONS).map(([type, def]) => (
+          {addable.map(([type, def]) => (
             <li key={type}>
               <button
                 type="button"
@@ -371,7 +400,7 @@ export function PageEditor({ pageId, perms }) {
                   ]);
                   setAdding(false);
                 }}
-                className="lift flex h-full w-full flex-col items-start gap-1 surface-card p-4 text-left"
+                className="flex h-full w-full lift flex-col items-start gap-1 surface-card p-4 text-left"
               >
                 <span className="font-semibold text-ink">{def.label}</span>
                 <span className="text-sm text-muted">{def.description}</span>

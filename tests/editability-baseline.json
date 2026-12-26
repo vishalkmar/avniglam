@@ -1,5 +1,4 @@
 [
- "src/app/(site)/faq/page.js :: FAQ topics",
  "src/components/avni/CategoryExplorer.jsx :: Filter categories by group",
  "src/components/avni/GroupShowcase.jsx :: Service groups",
  "src/components/avni/TestimonialSlider.jsx :: Client testimonials",

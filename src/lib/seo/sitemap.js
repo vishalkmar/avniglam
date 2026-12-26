@@ -25,7 +25,7 @@ export async function sitemapEntries() {
   const base = siteUrl();
   try {
     const [pages, categories, services] = await Promise.all([
-      db.page.findMany({ where: live, select: { slug: true, updatedAt: true } }),
+      db.page.findMany({ where: { ...live, kind: "PAGE" }, select: { slug: true, updatedAt: true } }),
       db.serviceCategory.findMany({ where: live, select: { slug: true, updatedAt: true, image: media } }),
       db.service.findMany({
         where: { ...live, category: live },

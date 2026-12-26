@@ -109,7 +109,7 @@ export async function publishedPageSlugs() {
   if (noDatabase()) return starterPageSlugs().filter((s) => !isNestedPageSlug(s));
   try {
     const pages = await db.page.findMany({
-      where: { status: "PUBLISHED", deletedAt: null, slug: { not: "home" } },
+      where: { status: "PUBLISHED", deletedAt: null, kind: "PAGE", slug: { not: "home" } },
       select: { slug: true },
     });
     const slugs = pages.map((p) => p.slug).filter((s) => PAGE_SLUG.test(s) && !isNestedPageSlug(s));

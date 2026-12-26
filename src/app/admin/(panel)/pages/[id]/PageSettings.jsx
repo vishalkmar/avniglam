@@ -27,7 +27,10 @@ export function PageSettings({ page, perms, onChanged }) {
   const home = page.slug === "home";
 
   useEffect(() => {
-    if (copying) adminJson("/api/admin/pages").then((r) => r.ok && setPages(r.data.pages.map((p) => ({ id: p.id, title: p.title }))));
+    if (copying)
+      adminJson("/api/admin/pages").then(
+        (r) => r.ok && setPages(r.data.pages.map((p) => ({ id: p.id, title: p.title }))),
+      );
   }, [copying]);
 
   async function patch(json, done) {
@@ -41,7 +44,10 @@ export function PageSettings({ page, perms, onChanged }) {
   }
 
   async function remove() {
-    if (!window.confirm(`Delete "${page.content.title}"? It goes to the Trash and can be restored for 30 days.`)) return;
+    if (
+      !window.confirm(`Delete "${page.content.title}"? It goes to the Trash and can be restored for 30 days.`)
+    )
+      return;
     setBusy(true);
     const r = await adminJson(`/api/admin/pages/${page.id}`, { method: "DELETE" });
     setBusy(false);
@@ -55,11 +61,31 @@ export function PageSettings({ page, perms, onChanged }) {
       <h2 className="text-h4 text-primary">Page address and actions</h2>
       {!home ? (
         <div className="flex flex-wrap items-end gap-3">
-          <Field label="Address" hint={`Opens at ${pagePublicPath(slug || page.slug)}. The old address keeps working.`} error={error} className="min-w-[16rem] flex-1">
-            <Input value={slug} maxLength={60} disabled={!perms.update || busy} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-"))} />
+          <Field
+            label="Address"
+            hint={`Opens at ${pagePublicPath(slug || page.slug)}. The old address keeps working.`}
+            error={error}
+            className="min-w-[16rem] flex-1"
+          >
+            <Input
+              value={slug}
+              maxLength={60}
+              disabled={!perms.update || busy}
+              onChange={(e) =>
+                setSlug(
+                  e.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, "-")
+                    .replace(/-+/g, "-"),
+                )
+              }
+            />
           </Field>
           {perms.update && slug !== page.slug ? (
-            <Button onClick={() => patch({ slug }, "Address changed. The old address now redirects here.")} loading={busy}>
+            <Button
+              onClick={() => patch({ slug }, "Address changed. The old address now redirects here.")}
+              loading={busy}
+            >
               Save address
             </Button>
           ) : null}
@@ -75,7 +101,15 @@ export function PageSettings({ page, perms, onChanged }) {
           </Button>
         ) : null}
         {perms.update && !home && page.status === "PUBLISHED" ? (
-          <Button variant="secondary" size="sm" disabled={busy} onClick={() => window.confirm("Take this page off the website? It stays saved here.") && patch({ unpublish: true }, "The page is off the website.")}>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={busy}
+            onClick={() =>
+              window.confirm("Take this page off the website? It stays saved here.") &&
+              patch({ unpublish: true }, "The page is off the website.")
+            }
+          >
             <EyeOff aria-hidden="true" /> Take off the website
           </Button>
         ) : null}
@@ -85,7 +119,14 @@ export function PageSettings({ page, perms, onChanged }) {
           </Button>
         ) : null}
       </div>
-      {copying ? <NewPageDialog open={copying} onClose={() => setCopying(false)} pages={pages.length ? pages : [{ id: page.id, title: page.content.title }]} copyFrom={page.id} /> : null}
+      {copying ? (
+        <NewPageDialog
+          open={copying}
+          onClose={() => setCopying(false)}
+          pages={pages.length ? pages : [{ id: page.id, title: page.content.title }]}
+          copyFrom={page.id}
+        />
+      ) : null}
     </section>
   );
 }

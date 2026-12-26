@@ -3,7 +3,8 @@ import "server-only";
 import { db } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { assertUsableMedia } from "@/lib/media/service";
-import { normaliseSection } from "@/lib/sections/registry";
+import { templateProblem } from "@/lib/pages-shared";
+import { normaliseSection, templatesOf } from "@/lib/sections/registry";
 import { idSchema } from "@/lib/validation/auth";
 
 /** Page as the editor sees it: the draft if there is one, otherwise the live content. */
@@ -33,6 +34,12 @@ export async function loadPageForEditor(id) {
   return { page, live, draft: page.draftData ?? null };
 }
 
+/** Template pages keep their data block; template-only blocks stay on their own template. */
+export function assertTemplateRules(page, sections) {
+  const problem = templateProblem(page.kind === "TEMPLATE" ? page.slug : null, sections, templatesOf);
+  if (problem) throw new HttpError(400, problem);
+}
+
 /** Every image referenced by the sections (and the page background) must exist and have alt text. */
 export async function assertSectionMedia(sections, pageStyle) {
   if (pageStyle?.background?.imageId) await assertUsableMedia(pageStyle.background.imageId, "image");
@@ -57,6 +64,7 @@ export function editorShape({ page, live, draft }) {
   return {
     id: page.id,
     slug: page.slug,
+    kind: page.kind,
     status: page.status,
     publishedAt: page.publishedAt,
     draftAt: page.draftAt,

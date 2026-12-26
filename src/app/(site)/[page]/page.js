@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { managedMetadata, ManagedPage } from "@/components/site/ManagedPage";
 import { findRedirect } from "@/lib/catalogue/data";
 import { getPublishedPage, isNestedPageSlug, PAGE_SLUG, publishedPageSlugs } from "@/lib/pages";
+import { isTemplateSlug } from "@/lib/pages-shared";
 
 /**
  * Admin-managed pages: /about and any page added later
@@ -21,13 +22,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { page } = await params;
-  if (!PAGE_SLUG.test(page) || page === "home" || isNestedPageSlug(page)) return {};
+  if (!PAGE_SLUG.test(page) || page === "home" || isNestedPageSlug(page) || isTemplateSlug(page)) return {};
   return managedMetadata(page, `/${page}`);
 }
 
 export default async function CompanyPage({ params }) {
   const { page } = await params;
-  if (!PAGE_SLUG.test(page) || page === "home" || isNestedPageSlug(page)) notFound();
+  if (!PAGE_SLUG.test(page) || page === "home" || isNestedPageSlug(page) || isTemplateSlug(page)) notFound();
   // A page whose address changed sends visitors to the new one (Admin > Pages keeps a redirect).
   if (!(await getPublishedPage(page))) {
     const to = await findRedirect(`/${page}`);

@@ -9,7 +9,7 @@ import { getMenu } from "@/lib/site-data";
 import { getT } from "@/lib/texts/server";
 
 /** 404 body: search plus the service groups. Used inside and outside the site layout. */
-export async function NotFoundContent() {
+export async function NotFoundContent({ showSearch = true, showGroups = true } = {}) {
   const [families, t] = await Promise.all([getMenu("MEGA"), getT()]);
   return (
     <Section tone="surface">
@@ -22,7 +22,7 @@ export async function NotFoundContent() {
           </p>
           <h1 className="text-display">{t("404.title")}</h1>
           <p className="text-lead">{t("404.text")}</p>
-          <SearchLauncher />
+          {showSearch ? <SearchLauncher /> : null}
           <div className="flex flex-wrap gap-3">
             <Button href="/">{t("btn.home")}</Button>
             <Button href="/contact" variant="secondary">
@@ -30,7 +30,7 @@ export async function NotFoundContent() {
             </Button>
           </div>
         </div>
-        {families.length ? (
+        {showGroups && families.length ? (
           <div className="flex flex-col gap-4">
             <h2 className="text-h3">{t("404.groups")}</h2>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,7 +38,7 @@ export async function NotFoundContent() {
                 <li key={f.id}>
                   <Link
                     href={f.href}
-                    className="lift flex items-center justify-between gap-3 surface-card px-5 py-4 font-semibold text-primary"
+                    className="flex lift items-center justify-between gap-3 surface-card px-5 py-4 font-semibold text-primary"
                   >
                     {f.label}
                     <ArrowRight aria-hidden="true" className="size-4 shrink-0" />

@@ -102,6 +102,7 @@ async function seedCompanyPages() {
     await db.page.create({
       data: {
         slug: page.slug,
+        kind: page.kind ?? "PAGE",
         title: page.title,
         status: page.status,
         publishedAt: page.status === "PUBLISHED" ? new Date() : null,

@@ -130,6 +130,7 @@ export const TEXT_DEFAULTS = {
   "form.send": T("contact", "Form: send button", "Send on WhatsApp", 30),
   "form.note": T("contact", "Form: note under the button", "WhatsApp opens with your details already written. Press send there and we will reply to you.", 300),
   "form.nameMissing": T("contact", "Form: name missing", "Enter your name."),
+  "form.fieldMissing": T("contact", "Form: a required field is empty", "Please fill this in."),
   "form.serviceMissing": T("contact", "Form: service missing", "Tell us the service, or write a message below."),
   "form.hello": T("contact", "WhatsApp message: first line ({brand})", "Hi {brand}, I have an enquiry.", 120),
   "map.show": T("contact", "Map: show button", "Show map", 30),
@@ -180,6 +181,7 @@ export const TEXT_DEFAULTS = {
 
   // Screen reader labels
   "a11y.skip": T("a11y", "Skip link", "Skip to content", 40),
+  "a11y.faqTopics": T("a11y", "FAQ page: topic list (screen readers)", "FAQ topics", 40),
   "a11y.previous": T("a11y", "Carousel: previous", "Previous", 30),
   "a11y.next": T("a11y", "Carousel: next", "Next", 30),
   "a11y.openMenu": T("a11y", "Open menu button", "Open menu", 30),

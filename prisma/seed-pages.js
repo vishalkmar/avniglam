@@ -2,6 +2,7 @@
  * Starting copy for the managed pages (About and legal). Edited afterwards in Admin > Pages.
  * Written for Avni Glam's real situation: no invented founders, years, awards or certifications.
  */
+import { TEMPLATES } from "../src/lib/pages-shared.js";
 import { SECTIONS } from "../src/lib/sections/registry.js";
 
 const d = (type, data = {}) => ({ type, data: { ...SECTIONS[type].defaults, ...data } });
@@ -128,4 +129,14 @@ export const LEGAL_PAGES = [
   ),
 ];
 
-export const MANAGED_PAGES = [ABOUT_PAGE, ...LEGAL_PAGES];
+/** Fixed routes as template pages, with today's layout (texts stay in Site texts, so nothing changes visually). */
+export const TEMPLATE_PAGES = Object.entries(TEMPLATES).map(([slug, t]) => ({
+  slug,
+  kind: "TEMPLATE",
+  title: t.title,
+  status: "PUBLISHED",
+  seo: { title: "", description: "", noindex: slug === "not-found" },
+  sections: t.layout.map((type) => d(type)),
+}));
+
+export const MANAGED_PAGES = [ABOUT_PAGE, ...LEGAL_PAGES, ...TEMPLATE_PAGES];

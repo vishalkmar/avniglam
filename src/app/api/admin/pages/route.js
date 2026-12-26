@@ -56,7 +56,7 @@ export const POST = route(async (req) => {
       { type: "richText", data: { ...SECTIONS.richText.defaults, html: "<p>Write the page text here.</p>" } },
     ];
   } else {
-    const source = await db.page.findFirst({ where: { id: from, deletedAt: null }, include: { sections: { orderBy: { order: "asc" } } } });
+    const source = await db.page.findFirst({ where: { id: from, deletedAt: null, kind: "PAGE" }, include: { sections: { orderBy: { order: "asc" } } } });
     if (!source) throw new HttpError(404, "The page to copy was not found.");
     sections = source.sections.map((s) => ({ type: s.type, data: s.data, isVisible: s.isVisible }));
     style = source.style ?? null;

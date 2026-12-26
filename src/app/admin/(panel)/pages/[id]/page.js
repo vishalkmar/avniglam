@@ -7,6 +7,7 @@ import { requirePermissionPage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { pagePublicPath } from "@/lib/pagePath";
+import { TEMPLATES } from "@/lib/pages-shared";
 
 import { PageEditor } from "./PageEditor";
 
@@ -18,15 +19,29 @@ async function Content({ params }) {
   const user = await requirePermissionPage("read", "pages", `/admin/pages/${id}`);
   const page = await db.page.findFirst({
     where: { id, deletedAt: null },
-    select: { title: true, slug: true },
+    select: { title: true, slug: true, kind: true },
   });
   if (!page) notFound();
   return (
     <>
-      <PageHeader title={page.title} description={`Address: ${pagePublicPath(page.slug)}`} />
+      <PageHeader
+        title={page.kind === "TEMPLATE" ? (TEMPLATES[page.slug]?.label ?? page.title) : page.title}
+        description={
+          page.kind === "TEMPLATE"
+            ? page.slug === "not-found"
+              ? "Shown when an address does not exist."
+              : `Layout of ${pagePublicPath(page.slug)}. Its address cannot change.`
+            : `Address: ${pagePublicPath(page.slug)}`
+        }
+      />
       <PageEditor
         pageId={id}
-        perms={{ update: can(user, "update", "pages"), publish: can(user, "publish", "pages"), create: can(user, "create", "pages"), delete: can(user, "delete", "pages") }}
+        perms={{
+          update: can(user, "update", "pages"),
+          publish: can(user, "publish", "pages"),
+          create: can(user, "create", "pages"),
+          delete: can(user, "delete", "pages"),
+        }}
       />
     </>
   );

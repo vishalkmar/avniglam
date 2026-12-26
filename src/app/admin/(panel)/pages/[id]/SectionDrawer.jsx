@@ -26,7 +26,10 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
   const [tab, setTab] = useState("content");
   const [style, setStyle] = useState(section.data?._style);
   const [els, setEls] = useState(section.data?._el ?? {});
-  const elCtx = { styles: els, set: (path, v) => setEls(({ [path]: _old, ...rest }) => (v ? { ...rest, [path]: v } : rest)) };
+  const elCtx = {
+    styles: els,
+    set: (path, v) => setEls(({ [path]: _old, ...rest }) => (v ? { ...rest, [path]: v } : rest)),
+  };
 
   function apply() {
     const v = form.validate();
@@ -36,7 +39,11 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
       return;
     }
     const { _style: _old, _el: _oldEl, ...data } = v.data;
-    onApply({ ...data, ...(style ? { _style: style } : {}), ...(Object.keys(els).length ? { _el: els } : {}) });
+    onApply({
+      ...data,
+      ...(style ? { _style: style } : {}),
+      ...(Object.keys(els).length ? { _el: els } : {}),
+    });
   }
 
   return (
@@ -52,7 +59,10 @@ function SectionForm({ section, onApply, onCancel, readOnly }) {
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("rounded-pill py-2 text-sm font-semibold transition-colors", tab === k ? "bg-card text-primary shadow-sm" : "text-muted hover:text-ink")}
+            className={cn(
+              "rounded-pill py-2 text-sm font-semibold transition-colors",
+              tab === k ? "bg-card text-primary shadow-sm" : "text-muted hover:text-ink",
+            )}
           >
             {label}
           </button>

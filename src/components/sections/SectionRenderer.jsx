@@ -5,7 +5,18 @@ import { styleProps } from "@/lib/style/css";
 import { cn } from "@/lib/utils";
 
 import { BridalJourney, GroupShowcaseSection, Offers, ServiceStories } from "./BridalSections";
-import { BannerStrip, ContactStrip, Divider, FeatureGrid, MapBlock, PriceList, QuoteSection, Spacer, TeamSection, VideoSection } from "./ExtraSections";
+import {
+  BannerStrip,
+  ContactStrip,
+  Divider,
+  FeatureGrid,
+  MapBlock,
+  PriceList,
+  QuoteSection,
+  Spacer,
+  TeamSection,
+  VideoSection,
+} from "./ExtraSections";
 import {
   CategoryGridSection,
   CtaBand,
@@ -19,6 +30,15 @@ import {
   WhyChoose,
 } from "./HomeSections";
 import { MissionVision, PageHero, Philosophy, RichText, StorySplit, ValuesGrid } from "./PageSections";
+import {
+  CategoryGroups,
+  ContactDetails,
+  FaqList,
+  NotFoundBody,
+  ServicesBrowserSection,
+  SharedCta,
+  TemplateBanner,
+} from "./TemplateSections";
 
 /** type -> component. Keys must match src/lib/sections/registry.js */
 const COMPONENTS = {
@@ -52,18 +72,51 @@ const COMPONENTS = {
   quote: QuoteSection,
   mapBlock: MapBlock,
   contactStrip: ContactStrip,
+  sharedCta: SharedCta,
+  templateBanner: TemplateBanner,
+  servicesBrowser: ServicesBrowserSection,
+  categoryGroups: CategoryGroups,
+  contactDetails: ContactDetails,
+  faqList: FaqList,
+  notFoundBody: NotFoundBody,
 };
 
 /** Sections that draw their own background; the rest alternate ivory / blush down the page. */
-const SELF_TONED = new Set(["banner", "spacer", "divider", "heroCarousel", "serviceStories", "offers", "bridalJourney", "pageHero", "howItWorks", "featuredPackages", "ctaBand", "philosophy"]);
+const SELF_TONED = new Set([
+  "banner",
+  "spacer",
+  "divider",
+  "heroCarousel",
+  "serviceStories",
+  "offers",
+  "bridalJourney",
+  "pageHero",
+  "howItWorks",
+  "featuredPackages",
+  "ctaBand",
+  "philosophy",
+  "sharedCta",
+  "templateBanner",
+  "servicesBrowser",
+  "categoryGroups",
+  "contactDetails",
+  "faqList",
+  "notFoundBody",
+]);
 
 /** Sticky scenes must stay laid out, or the scroll animation has nothing to follow. */
-const STICKY = new Set(["bridalJourney", "featuredPackages"]);
+const STICKY = new Set(["bridalJourney", "featuredPackages", "categoryGroups", "faqList", "servicesBrowser"]);
 
 /** Data sections render nothing without data; drop them first so the background rhythm stays right. */
 const HAS_DATA = {
-  popularServices: async (d) => (d.pick === "chosen" && d.services?.length ? (await getServicesBySlugs(d.services)).length : (await getFeaturedServices(d.limit)).length) > 0,
-  featuredPackages: async (d) => (d.pick === "chosen" && d.services?.length ? (await getServicesBySlugs(d.services)).length : (await getPackages(d.limit)).length) > 0,
+  popularServices: async (d) =>
+    (d.pick === "chosen" && d.services?.length
+      ? (await getServicesBySlugs(d.services)).length
+      : (await getFeaturedServices(d.limit)).length) > 0,
+  featuredPackages: async (d) =>
+    (d.pick === "chosen" && d.services?.length
+      ? (await getServicesBySlugs(d.services)).length
+      : (await getPackages(d.limit)).length) > 0,
   testimonials: async (d) => (await getTestimonials(d.limit)).length > 0,
 };
 
@@ -98,7 +151,9 @@ export async function SectionRenderer({ sections, year, page }) {
     year,
     page: page ?? { title: "", slug: "" },
   };
-  const present = await Promise.all(sections.map((s) => (HAS_DATA[s.type] ? HAS_DATA[s.type](s.data) : true)));
+  const present = await Promise.all(
+    sections.map((s) => (HAS_DATA[s.type] ? HAS_DATA[s.type](s.data) : true)),
+  );
   const visible = sections.filter((_, i) => present[i]);
   const url = await backgroundUrls(visible.map((s) => s.data?._style));
   let alt = 0;

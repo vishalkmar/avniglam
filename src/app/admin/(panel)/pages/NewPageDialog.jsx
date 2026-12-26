@@ -47,7 +47,12 @@ export function NewPageDialog({ open, onClose, pages, copyFrom = "blank" }) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={from === "blank" ? "New page" : "Copy a page"} description="It starts unpublished. Edit it, then press Publish to put it on the website.">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={from === "blank" ? "New page" : "Copy a page"}
+      description="It starts unpublished. Edit it, then press Publish to put it on the website."
+    >
       <form onSubmit={create} noValidate className="flex flex-col gap-5">
         {error ? <Alert tone="error">{error}</Alert> : null}
         <Field label="Page name" error={fields.title}>
@@ -61,7 +66,11 @@ export function NewPageDialog({ open, onClose, pages, copyFrom = "blank" }) {
             }}
           />
         </Field>
-        <Field label="Address" hint={`The page opens at /${slug || "…"}. For a legal page start it with legal-, e.g. legal-refunds.`} error={fields.slug}>
+        <Field
+          label="Address"
+          hint={`The page opens at /${slug || "…"}. For a legal page start it with legal-, e.g. legal-refunds.`}
+          error={fields.slug}
+        >
           <Input
             value={slug}
             maxLength={60}
@@ -81,7 +90,11 @@ export function NewPageDialog({ open, onClose, pages, copyFrom = "blank" }) {
             ))}
           </Select>
         </Field>
-        <Checkbox label="Add a link to the main menu (hidden until you show it in Header & footer > Menus)" checked={addToMenu} onChange={(e) => setAddToMenu(e.target.checked)} />
+        <Checkbox
+          label="Add a link to the main menu (hidden until you show it in Header & footer > Menus)"
+          checked={addToMenu}
+          onChange={(e) => setAddToMenu(e.target.checked)}
+        />
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel

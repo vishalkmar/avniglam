@@ -6,6 +6,7 @@ import { GROUPS } from "../catalogue/groups.js";
 import { safeHref } from "../settings/schemas.js";
 import { STOCK } from "../stockImages.js";
 import { elementStylesSchema, sectionStyleSchema } from "../style/schema.js";
+import { CONTACT_TILE_LABELS, CONTACT_TILES, FORM_FIELD_KEYS, FORM_FIELD_LABELS, FORM_FIELDS_DEFAULT } from "./contact-fields.js";
 import { ICON_KEYS, ICON_OPTIONS } from "./icons.js";
 
 /**
@@ -33,6 +34,8 @@ const mediaId = z
 const icon = z.enum(ICON_KEYS);
 
 export const STOCK_KEYS = Object.keys(STOCK);
+
+export { CONTACT_TILES, FORM_FIELD_KEYS, FORM_FIELDS_DEFAULT } from "./contact-fields.js";
 export const STOCK_OPTIONS = STOCK_KEYS.map((k) => ({ value: k, label: STOCK[k].alt }));
 const stock = (fallback) => z.enum(STOCK_KEYS).default(fallback);
 
@@ -959,9 +962,123 @@ export const SECTIONS = {
       { name: "showEmail", label: "Email button", type: "checkbox" },
     ],
   },
+
+  /* ================================================================ TEMPLATE BLOCKS (phase 11) */
+  // `templates`: the page templates a block may be placed on (lib/pages-shared.js TEMPLATES). Their wording
+  // lives in Site texts so it stays in one place; these settings choose what shows.
+
+  sharedCta: {
+    label: "Booking band (same as Home)",
+    description: "The booking band from the home page. Edit it once on Home and it changes everywhere.",
+    schema: z.strictObject({}),
+    defaults: {},
+    fields: [],
+  },
+
+  templateBanner: {
+    label: "Page banner",
+    templates: ["categories", "contact", "faq"],
+    description: "Title, intro and photo at the top. Empty texts use Site texts.",
+    schema: z.strictObject({ eyebrow: t(120), title: t(160), intro: t(400), imageId: mediaId, showButtons: z.boolean().default(true) }),
+    defaults: { eyebrow: "", title: "", intro: "", imageId: null, showButtons: true },
+    fields: [
+      { name: "eyebrow", label: "Small line above the title", hint: "Empty = the text in Site texts. You can use {brand}, {categories} and {services}." },
+      { name: "title", label: "Title", wide: true, hint: "Empty = the text in Site texts. Wrap words in *stars* for the script style." },
+      { name: "intro", label: "Intro", type: "textarea", rows: 3, hint: "Empty = the text in Site texts." },
+      { name: "imageId", label: "Photo (optional)", type: "media", folder: "pages", hint: "Empty = the photo chosen in Settings > Site photos." },
+      { name: "showButtons", label: "WhatsApp and call buttons (contact page)", type: "checkbox" },
+    ],
+  },
+
+  servicesBrowser: {
+    label: "Services browser",
+    templates: ["services"],
+    description: "Category list, search, tabs and service cards. Labels are in Site texts > Services.",
+    schema: z.strictObject({ showTabs: z.boolean().default(true), showSearch: z.boolean().default(true) }),
+    defaults: { showTabs: true, showSearch: true },
+    fields: [
+      { name: "showSearch", label: "Search box", type: "checkbox" },
+      { name: "showTabs", label: "All / Popular / Packages tabs", type: "checkbox" },
+    ],
+  },
+
+  categoryGroups: {
+    label: "Categories by group",
+    templates: ["categories"],
+    description: "Every category in its group, with a bar to jump between groups.",
+    schema: z.strictObject({ showJumpBar: z.boolean().default(true), showGroupText: z.boolean().default(true), showCount: z.boolean().default(true) }),
+    defaults: { showJumpBar: true, showGroupText: true, showCount: true },
+    fields: [
+      { name: "showJumpBar", label: "Jump bar under the banner", type: "checkbox" },
+      { name: "showGroupText", label: "Group description", type: "checkbox" },
+      { name: "showCount", label: "Number of services per group", type: "checkbox" },
+    ],
+  },
+
+  contactDetails: {
+    label: "Contact details and form",
+    templates: ["contact"],
+    description: "Phone, WhatsApp, email, hours, address, map and the WhatsApp form.",
+    schema: z.strictObject({
+      tiles: z.array(z.enum(CONTACT_TILES)).max(CONTACT_TILES.length).default([...CONTACT_TILES]),
+      showMap: z.boolean().default(true),
+      showForm: z.boolean().default(true),
+      formFields: z
+        .array(z.strictObject({ key: z.enum(FORM_FIELD_KEYS), show: z.boolean(), required: z.boolean() }))
+        .max(FORM_FIELD_KEYS.length)
+        .default(FORM_FIELDS_DEFAULT)
+        .refine((list) => new Set(list.map((f) => f.key)).size === list.length, "Each field can appear once.")
+        .refine((list) => list.some((f) => f.key === "name" && f.show), "The name field must stay on the form."),
+      waClosing: t(160).default(""),
+    }),
+    defaults: { tiles: [...CONTACT_TILES], showMap: true, showForm: true, formFields: FORM_FIELDS_DEFAULT, waClosing: "" },
+    fields: [
+      { name: "tiles", label: "Contact tiles", type: "checklist", options: CONTACT_TILES.map((k) => ({ value: k, label: CONTACT_TILE_LABELS[k] })) },
+      { name: "showMap", label: "Map", type: "checkbox" },
+      { name: "showForm", label: "WhatsApp form", type: "checkbox" },
+      {
+        name: "formFields",
+        label: "Form fields (order with the arrows)",
+        type: "repeater",
+        itemLabel: "field",
+        max: FORM_FIELD_KEYS.length,
+        hint: "Labels and placeholders are in Site texts > Contact.",
+        fields: [
+          { name: "key", label: "Field", type: "select", options: FORM_FIELD_KEYS.map((k) => ({ value: k, label: FORM_FIELD_LABELS[k] })) },
+          { name: "show", label: "Show", type: "checkbox" },
+          { name: "required", label: "Must be filled", type: "checkbox" },
+        ],
+      },
+      { name: "waClosing", label: "Last line of the WhatsApp message (optional)", hint: "e.g. Please share your available times. The first line is in Site texts > Contact." },
+    ],
+  },
+
+  faqList: {
+    label: "FAQ list",
+    templates: ["faq"],
+    description: "Questions from Website > FAQ, grouped by topic.",
+    schema: z.strictObject({ showTopics: z.boolean().default(true) }),
+    defaults: { showTopics: true },
+    fields: [{ name: "showTopics", label: "Topic list beside the questions", type: "checkbox" }],
+  },
+
+  notFoundBody: {
+    label: "Page not found message",
+    templates: ["not-found"],
+    description: "The message, search and links shown when an address does not exist. Texts are in Site texts.",
+    schema: z.strictObject({ showSearch: z.boolean().default(true), showGroups: z.boolean().default(true) }),
+    defaults: { showSearch: true, showGroups: true },
+    fields: [
+      { name: "showSearch", label: "Search box", type: "checkbox" },
+      { name: "showGroups", label: "Links to the service groups", type: "checkbox" },
+    ],
+  },
 };
 
 export const SECTION_TYPES = Object.keys(SECTIONS);
+
+/** Page templates a section type is limited to, or null when it can go on any page. */
+export const templatesOf = (type) => SECTIONS[type]?.templates ?? null;
 
 /** Order and set used for a brand-new home page. */
 export const HOME_LAYOUT = [
