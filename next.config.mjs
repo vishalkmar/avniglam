@@ -63,6 +63,18 @@ const nextConfig = {
     },
   },
 
+  // One public address: the Vercel production alias redirects to the real domain (preview URLs are left alone).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "avniglam.vercel.app" }],
+        destination: "https://www.avniglam.in/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     // Static baseline headers for every route.
     const base = [

@@ -94,6 +94,14 @@ export default async function CategoryPage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      {c.faqs.length ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: c.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }),
+          }}
+        />
+      ) : null}
       {isEnabled ? (
         <Suspense fallback={null}>
           <CategoryBody c={c} preview />

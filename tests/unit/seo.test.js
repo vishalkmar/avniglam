@@ -20,7 +20,10 @@ describe("Organization and BeautySalon data", () => {
     expect(local.address.streetAddress).toBe("12 Rose Lane, Sector 21");
     expect(local.address.postalCode).toBe("122001");
     expect(local.telephone).toBe(business.phones[0].number);
-    expect(local.areaServed).toBe(business.serviceAreas);
+    // Areas: one Place per locality in "Areas, one by one", with the city; the sentence only when that list is empty.
+    expect(local.areaServed).toEqual(business.areaList.map((name) => ({ "@type": "Place", name: `${name}, Gurugram` })));
+    const plain = organizationGraph({ business: { ...business, areaList: [] }, social: {}, seo: {}, url: "https://example.in" })["@graph"][1];
+    expect(plain.areaServed).toBe(business.serviceAreas);
     expect(org.sameAs).toEqual(["https://instagram.com/avni", "https://maps.app.goo.gl/abc"]);
     expect(local.hasMap).toBe("https://maps.app.goo.gl/abc");
     const text = JSON.stringify(g);

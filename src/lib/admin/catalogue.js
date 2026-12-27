@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 import { invalidate, TAGS } from "@/lib/cache";
 import { readCategoryContent } from "@/lib/catalogue/categoryContent";
 import { readServiceContent } from "@/lib/catalogue/serviceContent";
@@ -7,6 +9,7 @@ import { db } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { richTextFields } from "@/lib/sections/registry";
 import { sanitizeRichText } from "@/lib/security/sanitize";
+import { submitToIndexNow } from "@/lib/seo/indexnow";
 
 /**
  * Shared server logic for the service catalogue admin: media checks, slug conflicts, 301 redirects
@@ -80,6 +83,9 @@ export function invalidateCatalogue({ serviceSlugs = [], categorySlugs = [], red
     ...categorySlugs.map((s) => TAGS.category(s)),
     ...(redirects ? [TAGS.redirects] : []),
   );
+  // Tell search engines (IndexNow) which public pages changed, after the response is sent.
+  const paths = [...serviceSlugs.map(servicePath), ...categorySlugs.map(categoryPath), "/services"];
+  after(() => submitToIndexNow(paths));
 }
 
 /* ------------------------------------------------------------------ categories */

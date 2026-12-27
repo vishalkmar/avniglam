@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
   const seo = s.seo ?? {};
   return {
     title: seo.title ? { absolute: seo.title } : `${s.name} at Home`,
-    description: seo.description || s.summary,
+    description: seo.description || (await autoDescription(s)),
     alternates: { canonical: `/service/${s.slug}` },
     openGraph: { images: [s.image?.url ?? imageForService(s).src] },
     ...(seo.noindex ? { robots: { index: false } } : {}),
@@ -72,6 +72,25 @@ async function ServiceBody({ s, preview = false }) {
 }
 
 /** /service/<slug> — one service drawn from the service template, with booking. */
+/**
+ * Description when the owner has not written one: the card summary, then where and from what price, all from
+ * the site's own data (areas from Business details, the price only if the page shows it), kept under 160 characters.
+ */
+async function autoDescription(s) {
+  const { business } = await getSiteChrome();
+  const areas = business.areaList?.length ? business.areaList.slice(0, 3).join(", ") : business.address?.city;
+  const extra = [areas ? `At home in ${areas}.` : "", s.showPrice && s.priceFrom != null ? `From ₹${s.priceFrom.toLocaleString("en-IN")}.` : ""].filter(Boolean).join(" ");
+  const text = [s.summary?.trim(), extra].filter(Boolean).join(" ");
+  return text.length <= 160 ? text : `${text.slice(0, 157).replace(/\s+\S*$/, "")}…`;
+}
+
+/** FAQPage from the same questions the page shows. */
+const faqLd = (faqs) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
 export default async function ServicePage({ params }) {
   const { slug } = await params;
   if (!SLUG_RE.test(slug)) notFound();
@@ -92,8 +111,8 @@ export default async function ServicePage({ params }) {
     serviceType: s.category.name,
     url: `${base}/service/${s.slug}`,
     image: s.image?.url ?? `${base}${stock.src}`,
-    provider: { "@type": "BeautySalon", name: chrome.business.name, url: base, telephone: chrome.contact.phone || undefined },
-    areaServed: chrome.business.address.city || undefined,
+    provider: { "@type": "BeautySalon", "@id": `${base}/#business`, name: chrome.business.name, url: base, telephone: chrome.contact.phone || undefined },
+    areaServed: chrome.business.areaList?.length ? chrome.business.areaList.map((name) => ({ "@type": "Place", name })) : chrome.business.address.city || undefined,
     ...(s.showPrice && s.priceFrom != null
       ? {
           offers: {
@@ -109,6 +128,7 @@ export default async function ServicePage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      {s.faqs.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd(s.faqs)) }} /> : null}
       {isEnabled ? (
         <Suspense fallback={null}>
           <ServiceBody s={s} preview />

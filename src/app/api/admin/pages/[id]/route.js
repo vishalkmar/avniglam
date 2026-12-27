@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { recordRedirects, retiredSlug } from "@/lib/admin/catalogue";
 import { assertSectionMedia, assertTemplateRules, editorShape, loadPageForEditor } from "@/lib/admin/pages";
 import { audit } from "@/lib/audit";
@@ -7,6 +9,7 @@ import { db } from "@/lib/db";
 import { assertSameOrigin, HttpError, json, readJson, route } from "@/lib/http";
 import { assertUsableMedia } from "@/lib/media/service";
 import { pagePublicPath } from "@/lib/pagePath";
+import { submitToIndexNow } from "@/lib/seo/indexnow";
 import { pagePatchSchema } from "@/lib/validation/pageAdmin";
 import { pageDraftSchema } from "@/lib/validation/pages";
 
@@ -91,6 +94,7 @@ export const PATCH = route(async (req, ctx) => {
     }
   });
   invalidate(TAGS.page(page.slug), TAGS.pages, ...(data.slug ? [TAGS.page(data.slug), TAGS.redirects, TAGS.menu] : []));
+  after(() => submitToIndexNow([pagePublicPath(page.slug), ...(data.slug ? [pagePublicPath(data.slug)] : [])]));
   await audit({ actorId: user.id, action: data.slug ? "page.rename" : change.unpublish ? "page.unpublish" : "page.update", entity: "Page", entityId: page.id, diff: data.slug ? { from: page.slug, to: data.slug } : undefined });
   return json({ ok: true, page: editorShape(await loadPageForEditor(id)) });
 });
@@ -106,6 +110,7 @@ export const DELETE = route(async (req, ctx) => {
   await db.page.update({ where: { id: page.id }, data: { deletedAt: new Date(), status: "ARCHIVED", slug: retiredSlug(page.slug, page.id) } });
   await db.menuItem.updateMany({ where: { href: pagePublicPath(page.slug) }, data: { isVisible: false } });
   invalidate(TAGS.page(page.slug), TAGS.pages, TAGS.menu);
+  after(() => submitToIndexNow([pagePublicPath(page.slug)]));
   await audit({ actorId: user.id, action: "page.delete", entity: "Page", entityId: page.id, diff: { slug: page.slug } });
   return json({ ok: true });
 });

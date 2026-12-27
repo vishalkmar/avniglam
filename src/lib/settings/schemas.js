@@ -86,6 +86,8 @@ export const businessSchema = z.strictObject({
   hours: noTags(text(120)),
   // Localities and cities where the team visits, shown on the contact page and in the footer.
   serviceAreas: noTags(text(300)),
+  // The same localities one by one, for search engines and AI assistants (structured data, llms.txt).
+  areaList: z.array(noTags(z.string().trim().min(2).max(60))).max(20).default([]),
   // Shown on booking forms and service pages, e.g. "Visits from 7 am; bridal bookings from 4 am".
   bookingNote: noTags(text(200)).default(""),
   mapUrl: httpsUrl.refine(
@@ -341,6 +343,7 @@ export const SETTING_DEFAULTS = {
     whatsapp: "918882542603",
     hours: "Every day, 8:00 am to 8:00 pm",
     serviceAreas: "Jagat Puri, Krishna Nagar and nearby areas of Delhi. Share your locality when you book.",
+    areaList: ["Jagat Puri", "Krishna Nagar"],
     bookingNote: "Bridal and early-morning bookings are available on request.",
     mapUrl: "",
     googleBusinessUrl: "",

@@ -39,7 +39,7 @@ export const SETTINGS_SECTIONS = {
     {
       title: "Location & service areas",
       description: "Help customers find you and check where home visits are available.",
-      names: ["address", "serviceAreas", "bookingNote", "mapUrl", "googleBusinessUrl"],
+      names: ["address", "serviceAreas", "areaList", "bookingNote", "mapUrl", "googleBusinessUrl"],
     },
   ],
   header: [

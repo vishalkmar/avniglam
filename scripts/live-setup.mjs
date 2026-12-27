@@ -25,7 +25,7 @@ if (!existsSync(FILE)) {
     `# 1) Paste the Neon "pooled" connection string between the quotes (it has -pooler in the host name)
 DATABASE_URL=""
 
-NEXT_PUBLIC_SITE_URL="https://avniglam.vercel.app"
+NEXT_PUBLIC_SITE_URL="https://www.avniglam.in"
 
 # Made for the live site only. Do not change them later: admins would be signed out.
 JWT_ACCESS_SECRET="${b64(64)}"

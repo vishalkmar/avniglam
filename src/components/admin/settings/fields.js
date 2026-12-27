@@ -84,6 +84,14 @@ export const SETTINGS_FIELDS = {
         rows: 2,
         hint: "Localities and cities your team travels to. Shown on the contact and booking pages.",
       },
+      {
+        name: "areaList",
+        label: "Areas, one by one",
+        type: "tags",
+        wide: true,
+        placeholder: "Type an area and press Enter",
+        hint: "The same areas as a list (e.g. Jagat Puri, Krishna Nagar). Google and AI assistants read this. Only areas you really visit.",
+      },
       { name: "bookingNote", label: "Booking note", wide: true, hint: "Short line shown on booking forms." },
       {
         name: "mapUrl",

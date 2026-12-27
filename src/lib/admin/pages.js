@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 import { audit } from "@/lib/audit";
 import { invalidate, TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
@@ -9,6 +11,7 @@ import { pagePublicPath } from "@/lib/pagePath";
 import { templateProblem } from "@/lib/pages-shared";
 import { saveRevision } from "@/lib/revisions";
 import { normaliseSection, templatesOf } from "@/lib/sections/registry";
+import { submitToIndexNow } from "@/lib/seo/indexnow";
 import { idSchema } from "@/lib/validation/auth";
 import { pageDraftSchema } from "@/lib/validation/pages";
 
@@ -106,6 +109,7 @@ export async function publishPage({ id, actorId, note = "Published", action = "p
     await saveRevision({ entity: "page", entityId: page.id, data: content, authorId: actorId, note }, tx);
   });
   invalidate(TAGS.page(page.slug), TAGS.pages, TAGS.redirects);
+  if (page.kind === "PAGE") after(() => submitToIndexNow([pagePublicPath(page.slug)]));
   await audit({ actorId, action, entity: "Page", entityId: page.id, diff: { slug: page.slug, sections: content.sections.length } });
   return page;
 }
