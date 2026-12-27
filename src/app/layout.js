@@ -2,15 +2,13 @@ import "./globals.css";
 
 import { AnalyticsLoader } from "@/components/site/AnalyticsLoader";
 import { ToastProvider } from "@/components/ui/Feedback";
+import { analyticsIds } from "@/lib/analytics";
 import { getGroupColorsCss } from "@/lib/catalogue/groups-server";
 import { siteUrl } from "@/lib/env";
 import { fontVariables } from "@/lib/fonts";
 import { getActiveTheme, getMedia, getSetting } from "@/lib/site-data";
 import { isHexColor } from "@/lib/theme/contrast";
 import { themeMode, themeToCss } from "@/lib/theme/css";
-
-/** Google Tag Manager container for avniglam.in; an ID typed in Settings > Analytics replaces it. */
-const GTM_CONTAINER = "GTM-K66FRCQK";
 
 /** Google Search Console ownership tag for avniglam.in; a code typed in Settings > SEO replaces it. */
 const GOOGLE_SITE_VERIFICATION = "2F5EDju-GoJ4NV1q0uE-iMgwzqQZTK2SqTN8ST-nM14";
@@ -71,7 +69,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
-        <AnalyticsLoader gtmId={analytics.gtmId || GTM_CONTAINER} ga4Id={analytics.ga4Id} clarityId={analytics.clarityId} />
+        <AnalyticsLoader {...analyticsIds(analytics)} />
       </body>
     </html>
   );

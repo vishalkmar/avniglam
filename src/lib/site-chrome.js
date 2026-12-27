@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 
+import { analyticsIds } from "@/lib/analytics";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { GROUPS } from "@/lib/catalogue/groups";
 import { getGroups } from "@/lib/catalogue/groups-server";
@@ -67,7 +68,8 @@ export async function getSiteChrome() {
     header,
     footer,
     social,
-    analyticsEnabled: Boolean(analytics.ga4Id || analytics.clarityId),
+    // The cookie banner shows whenever any analytics would load (Tag Manager, GA4 or Clarity).
+    analyticsEnabled: Object.values(analyticsIds(analytics)).some(Boolean),
     menus: {
       header: headerMenu,
       mega: megaMenu,
