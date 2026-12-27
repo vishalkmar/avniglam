@@ -12,9 +12,9 @@ export const ABOUT_PAGE = {
   title: "About Us",
   status: "PUBLISHED",
   seo: {
-    title: "About Avni Glam | Premium Beauty Services at Home",
+    title: "About Avni Glam | Beauty Services at Home in Delhi",
     description:
-      "Avni Glam brings professional beauty services to your home: facials, makeup, hair, waxing, nails and bridal care, with comfort, convenience and care.",
+      "Avni Glam brings facials, makeup, hair, waxing, nails and bridal care to your home in Krishna Nagar, Jagat Puri and nearby Delhi, with sealed products.",
   },
   sections: [
     d("pageHero", {

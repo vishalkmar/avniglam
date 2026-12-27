@@ -12,6 +12,7 @@ import { TEMPLATES } from "@/lib/pages-shared";
 import { isPreview } from "@/lib/preview";
 import { normaliseSection } from "@/lib/sections/registry";
 import { jsonLd } from "@/lib/seo/jsonLd";
+import { localDescription, pageMetadata, placeWords } from "@/lib/seo/meta";
 import { currentYear } from "@/lib/site-chrome";
 import { SLUG_RE } from "@/lib/validation/catalogue";
 
@@ -28,13 +29,18 @@ export async function generateMetadata({ params }) {
   const c = await getCategoryPage(slug);
   if (!c) return {};
   const seo = c.seo ?? {};
-  return {
-    title: seo.title ? { absolute: seo.title } : `${c.name} at Home`,
-    description: seo.description || c.tagline || c.intro.slice(0, 160),
-    alternates: { canonical: `/services/${c.slug}` },
-    ...(c.image ? { openGraph: { images: [c.image.url] } } : {}),
-    ...(seo.noindex ? { robots: { index: false } } : {}),
-  };
+  const { city, where } = await placeWords();
+  const prices = c.services.filter((s) => s.showPrice && s.priceFrom != null).map((s) => s.priceFrom);
+  const facts = [where ? `At home in ${where}.` : "", prices.length ? `From ₹${Math.min(...prices).toLocaleString("en-IN")}.` : ""].filter(Boolean).join(" ");
+  // The owner's description wins; a short one (or none) is completed with real areas and the lowest shown price.
+  const own = seo.description || c.tagline || c.intro;
+  return pageMetadata({
+    ...(seo.title ? { absoluteTitle: seo.title } : { title: `${c.name} at Home${city ? ` in ${city}` : ""}` }),
+    description: localDescription(own, facts),
+    path: `/services/${c.slug}`,
+    image: c.image,
+    noindex: Boolean(seo.noindex),
+  });
 }
 
 /** Blocks a category has nothing for (no extra text, no questions, no related) are left out, not drawn empty. */

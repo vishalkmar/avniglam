@@ -7,6 +7,7 @@ import { getPreviewPage, getPublishedPage } from "@/lib/pages";
 import { TEMPLATES } from "@/lib/pages-shared";
 import { isPreview } from "@/lib/preview";
 import { normaliseSection } from "@/lib/sections/registry";
+import { clip, pageMetadata, placeWords } from "@/lib/seo/meta";
 import { currentYear } from "@/lib/site-chrome";
 import { getMedia } from "@/lib/site-data";
 
@@ -69,21 +70,28 @@ export function TemplatePage({ name }) {
   return <ManagedPage slug={name} fallbackLayout={t.layout} fallbackTitle={t.title} />;
 }
 
-/** Metadata of a template route: the template's SEO fields over the route's own defaults. */
+/**
+ * Metadata of a template route: the template's own SEO fields, else the route's defaults. `defaults` may be a
+ * function of the place words from Business details ({ city, areas, where }) so local wording stays in one place.
+ */
 export async function templateMetadata(name, defaults) {
-  return { ...defaults, ...(await managedMetadata(name, defaults.alternates?.canonical ?? TEMPLATES[name].path)) };
+  const d = typeof defaults === "function" ? defaults(await placeWords()) : defaults;
+  return managedMetadata(name, d.alternates?.canonical ?? TEMPLATES[name].path, { title: d.title, description: d.description, noindex: name === "not-found" });
 }
 
-/** Page metadata from the page's SEO fields (falls back to site defaults). */
-export async function managedMetadata(slug, canonical) {
+/**
+ * Page metadata from the page's SEO fields, falling back to `fallback` ({ title, description }) and then the
+ * page title and site defaults. Always the full set: canonical, Open Graph, Twitter (lib/seo/meta.js).
+ */
+export async function managedMetadata(slug, canonical, fallback = {}) {
   const page = await getPublishedPage(slug);
   const seo = page?.seo ?? {};
   const share = seo.ogImageId ? await getMedia(seo.ogImageId) : null;
-  return {
-    ...(seo.title ? { title: { absolute: seo.title } } : {}),
-    ...(seo.description ? { description: seo.description } : {}),
-    alternates: { canonical },
-    ...(seo.noindex ? { robots: { index: false } } : {}),
-    ...(share ? { openGraph: { images: [share.url] } } : {}),
-  };
+  return pageMetadata({
+    ...(seo.title ? { absoluteTitle: seo.title } : slug === "home" ? {} : { title: fallback.title ?? page?.title }),
+    description: seo.description || fallback.description,
+    path: canonical,
+    image: share,
+    noindex: Boolean(seo.noindex || fallback.noindex),
+  });
 }

@@ -412,9 +412,9 @@ export const SETTING_DEFAULTS = {
   seo: {
     siteName: "Avni Glam",
     titleTemplate: "%s | Avni Glam",
-    defaultTitle: "Avni Glam | Premium Beauty Services at Home",
+    defaultTitle: "Beauty Services at Home in Delhi | Avni Glam",
     defaultDescription:
-      "Facials, bridal and party makeup, hair, waxing, nails and beauty packages at your doorstep. Book an at-home beauty service with Avni Glam.",
+      "Facials, waxing, threading, hair, makeup and bridal packages at home in Krishna Nagar, Jagat Puri and nearby Delhi. Book on WhatsApp with Avni Glam.",
     ogImageId: null,
     faviconId: null,
     googleVerification: "",

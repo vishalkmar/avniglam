@@ -1,10 +1,11 @@
 import { templateMetadata, TemplatePage } from "@/components/site/ManagedPage";
 
-const DEFAULTS = {
-  title: "Contact Us and Book",
-  description: "Book an at-home beauty service, or ask a question. Call or WhatsApp Avni Glam for facials, makeup, hair, waxing and bridal packages.",
+/** Local, high-intent wording; areas and city come from Business details. */
+const DEFAULTS = ({ city, where }) => ({
+  title: `Contact & Book a Beautician at Home in ${city || "your area"}`,
+  description: `Call or WhatsApp Avni Glam to book facials, waxing, makeup or bridal beauty at home in ${where}.`,
   alternates: { canonical: "/contact" },
-};
+});
 
 export async function generateMetadata() {
   return templateMetadata("contact", DEFAULTS);

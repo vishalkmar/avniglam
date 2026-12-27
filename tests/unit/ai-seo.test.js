@@ -69,3 +69,29 @@ describe("IndexNow and one public domain", () => {
     expect(readFileSync("scripts/live-setup.mjs", "utf8")).not.toContain("vercel.app");
   });
 });
+
+describe("page SEO (Next.js metadata per page)", () => {
+  it("every page gets the full set: title, description, canonical, Open Graph and Twitter", async () => {
+    const { pageMetadata } = await import("@/lib/seo/meta");
+    const m = await pageMetadata({ title: "Gold Facial at Home in Delhi", description: "A rich gold facial.", path: "/service/gold-facial" });
+    expect(m.title).toBe("Gold Facial at Home in Delhi");
+    expect(m.alternates.canonical).toBe("/service/gold-facial");
+    expect(m.openGraph).toMatchObject({ siteName: "Avni Glam", locale: "en_IN", type: "website", url: "/service/gold-facial", title: "Gold Facial at Home in Delhi | Avni Glam", description: "A rich gold facial." });
+    expect(m.openGraph.images[0].url).toMatch(/\/brand\/avni-glam-logo\.png$/);
+    expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "Gold Facial at Home in Delhi | Avni Glam" });
+    const home = await pageMetadata({ path: "/" });
+    expect(home.title).toEqual({ absolute: expect.any(String) }); // the site's default title from Settings > SEO
+  });
+
+  it("descriptions keep the local facts within 160 characters", async () => {
+    const { localDescription } = await import("@/lib/seo/meta");
+    const facts = "At home in Jagat Puri, Krishna Nagar and nearby Delhi. 45 min. From ₹499.";
+    const out = localDescription("A rich gold facial for a warm, radiant finish before parties and functions. Book gold facial at home with Avni Glam.", facts);
+    expect(out.length).toBeLessThanOrEqual(160);
+    expect(out.endsWith(facts)).toBe(true);
+    expect(out).not.toContain("Book gold facial");
+    const full = "x".repeat(130);
+    expect(localDescription(full, facts)).toBe(full);
+    expect(localDescription("", facts)).toBe(facts);
+  });
+});

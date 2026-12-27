@@ -1,11 +1,11 @@
 import { templateMetadata, TemplatePage } from "@/components/site/ManagedPage";
 
-const DEFAULTS = {
-  title: "Beauty Categories",
-  description:
-    "Thirty beauty service categories in six groups: face and skin, makeup and draping, hair, waxing and body, hands, feet and nails, and bridal packages, all at home.",
+/** Local, high-intent wording; areas and city come from Business details. */
+const DEFAULTS = ({ city, where }) => ({
+  title: `Beauty Service Categories at Home in ${city || "your area"}`,
+  description: `Face and skin, makeup, hair, waxing, nails and bridal packages: every beauty category, done at your home in ${where}.`,
   alternates: { canonical: "/categories" },
-};
+});
 
 export async function generateMetadata() {
   return templateMetadata("categories", DEFAULTS);

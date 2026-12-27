@@ -13,6 +13,7 @@ import { TEMPLATES } from "@/lib/pages-shared";
 import { isPreview } from "@/lib/preview";
 import { normaliseSection } from "@/lib/sections/registry";
 import { jsonLd } from "@/lib/seo/jsonLd";
+import { localDescription, pageMetadata, placeWords } from "@/lib/seo/meta";
 import { currentYear, getSiteChrome } from "@/lib/site-chrome";
 import { imageForService } from "@/lib/stockImages";
 import { SLUG_RE } from "@/lib/validation/catalogue";
@@ -30,13 +31,17 @@ export async function generateMetadata({ params }) {
   const s = await getServicePage(slug);
   if (!s) return {};
   const seo = s.seo ?? {};
-  return {
-    title: seo.title ? { absolute: seo.title } : `${s.name} at Home`,
-    description: seo.description || (await autoDescription(s)),
-    alternates: { canonical: `/service/${s.slug}` },
-    openGraph: { images: [s.image?.url ?? imageForService(s).src] },
-    ...(seo.noindex ? { robots: { index: false } } : {}),
-  };
+  const { city, where } = await placeWords();
+  const facts = [where ? `At home in ${where}.` : "", s.duration ? `${s.duration}.` : "", s.showPrice && s.priceFrom != null ? `From ₹${s.priceFrom.toLocaleString("en-IN")}.` : ""].filter(Boolean).join(" ");
+  // The owner's description wins; a short one (or none) is completed with real areas, duration and the shown price.
+  const own = seo.description || s.summary;
+  return pageMetadata({
+    ...(seo.title ? { absoluteTitle: seo.title } : { title: `${s.name} at Home${city ? ` in ${city}` : ""}` }),
+    description: localDescription(own, facts),
+    path: `/service/${s.slug}`,
+    image: s.image ?? { url: imageForService(s).src.startsWith("http") ? imageForService(s).src : `${siteUrl()}${imageForService(s).src}`, alt: s.name },
+    noindex: Boolean(seo.noindex),
+  });
 }
 
 /**
@@ -72,18 +77,6 @@ async function ServiceBody({ s, preview = false }) {
 }
 
 /** /service/<slug> — one service drawn from the service template, with booking. */
-/**
- * Description when the owner has not written one: the card summary, then where and from what price, all from
- * the site's own data (areas from Business details, the price only if the page shows it), kept under 160 characters.
- */
-async function autoDescription(s) {
-  const { business } = await getSiteChrome();
-  const areas = business.areaList?.length ? business.areaList.slice(0, 3).join(", ") : business.address?.city;
-  const extra = [areas ? `At home in ${areas}.` : "", s.showPrice && s.priceFrom != null ? `From ₹${s.priceFrom.toLocaleString("en-IN")}.` : ""].filter(Boolean).join(" ");
-  const text = [s.summary?.trim(), extra].filter(Boolean).join(" ");
-  return text.length <= 160 ? text : `${text.slice(0, 157).replace(/\s+\S*$/, "")}…`;
-}
-
 /** FAQPage from the same questions the page shows. */
 const faqLd = (faqs) => ({
   "@context": "https://schema.org",
