@@ -210,6 +210,13 @@ export const seoSchema = z.strictObject({
 
 /* ---------- analytics (IDs only — no scripts can be pasted) ---------- */
 export const analyticsSchema = z.strictObject({
+  // Google Tag Manager container (loads the tags set up in GTM, e.g. GA4).
+  gtmId: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^$|^GTM-[A-Z0-9]{4,10}$/, "Tag Manager IDs look like GTM-ABC1234.")
+    .default(""),
   ga4Id: z
     .string()
     .trim()
@@ -420,7 +427,7 @@ export const SETTING_DEFAULTS = {
     googleVerification: "",
     bingVerification: "",
   },
-  analytics: { ga4Id: "", clarityId: "" },
+  analytics: { gtmId: "", ga4Id: "", clarityId: "" },
   maintenance: {
     enabled: false,
     title: "We are updating the website",

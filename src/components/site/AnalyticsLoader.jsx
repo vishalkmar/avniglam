@@ -8,14 +8,27 @@ import { useEffect } from "react";
  * and sets window.__giConsent for later page loads. IDs come from admin settings and are validated
  * as plain IDs (G-XXXX / clarity id) — no script text can be pasted into the admin.
  */
-export function AnalyticsLoader({ ga4Id, clarityId }) {
+export function AnalyticsLoader({ gtmId, ga4Id, clarityId }) {
   useEffect(() => {
-    if (!ga4Id && !clarityId) return undefined;
+    if (!gtmId && !ga4Id && !clarityId) return undefined;
     let loaded = false;
 
     const load = () => {
       if (loaded) return;
       loaded = true;
+      // Google Tag Manager (the snippet from GTM > Install, built here so no pasted script text is used).
+      if (gtmId && /^GTM-[A-Z0-9]{4,10}$/.test(gtmId)) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function gtag() {
+          window.dataLayer.push(arguments);
+        };
+        window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+        window.gtag("js", new Date());
+        const s = document.createElement("script");
+        s.async = true;
+        s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+        document.head.appendChild(s);
+      }
       if (ga4Id && /^G-[A-Z0-9]{4,12}$/.test(ga4Id)) {
         const s = document.createElement("script");
         s.async = true;
@@ -40,7 +53,7 @@ export function AnalyticsLoader({ ga4Id, clarityId }) {
     const onConsent = (e) => e.detail?.analytics === true && load();
     window.addEventListener("gi:consent", onConsent);
     return () => window.removeEventListener("gi:consent", onConsent);
-  }, [ga4Id, clarityId]);
+  }, [gtmId, ga4Id, clarityId]);
 
   return null;
 }

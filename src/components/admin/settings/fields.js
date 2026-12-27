@@ -296,6 +296,7 @@ export const SETTINGS_FIELDS = {
   analytics: {
     description: "Visitor statistics. Scripts load only after a visitor accepts analytics cookies.",
     fields: [
+      { name: "gtmId", label: "Google Tag Manager container ID", placeholder: "GTM-XXXXXXX", hint: "Use either this or the GA4 ID below, not both, or visits are counted twice." },
       { name: "ga4Id", label: "Google Analytics 4 measurement ID", placeholder: "G-XXXXXXXXXX" },
       { name: "clarityId", label: "Microsoft Clarity project ID" },
     ],
