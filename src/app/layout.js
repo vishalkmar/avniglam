@@ -2,7 +2,7 @@ import "./globals.css";
 
 import { AnalyticsLoader } from "@/components/site/AnalyticsLoader";
 import { ToastProvider } from "@/components/ui/Feedback";
-import { analyticsIds } from "@/lib/analytics";
+import { analyticsIds, GA_CONSENT_DEFAULTS } from "@/lib/analytics";
 import { getGroupColorsCss } from "@/lib/catalogue/groups-server";
 import { siteUrl } from "@/lib/env";
 import { fontVariables } from "@/lib/fonts";
@@ -61,12 +61,12 @@ export default async function RootLayout({ children }) {
         <style id="gi-theme" dangerouslySetInnerHTML={{ __html: themeToCss(theme.tokens) }} />
         {/* Safe: only validated #rrggbb values for the six fixed group slugs. */}
         {groupCss ? <style id="gi-groups" dangerouslySetInnerHTML={{ __html: groupCss }} /> : null}
-        {/* Google Tag Manager, as Google asks (in the head of every page). Consent Mode starts "denied" (public/ga-consent.js);
+        {/* Google Tag Manager, as Google asks (in the head of every page). Consent Mode starts "denied" (GA_CONSENT_DEFAULTS);
             the cookie banner grants analytics only when the visitor allows it. Admin pages block both by their CSP. */}
         {ids.gtmId ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-sync-scripts -- must run before Tag Manager reads the consent defaults */}
-            <script src="/ga-consent.js" />
+            {/* Inline so it runs before Tag Manager (React moves the async tag to the top of the head). */}
+            <script dangerouslySetInnerHTML={{ __html: GA_CONSENT_DEFAULTS }} />
             <script async src={`https://www.googletagmanager.com/gtm.js?id=${ids.gtmId}`} />
           </>
         ) : null}

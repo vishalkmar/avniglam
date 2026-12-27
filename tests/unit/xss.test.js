@@ -104,6 +104,7 @@ describe("dangerouslySetInnerHTML is only used with escaped or sanitised content
           /^themeToCss\(/.test(expr) ||
           (expr === "css" && /themeToCss\(/.test(src)) ||
           (expr === "groupCss" && /getGroupColorsCss\(/.test(src)) ||
+          expr === "GA_CONSENT_DEFAULTS" || // fixed Consent Mode text from lib/analytics.js, no input
           (/^(html|guide)$/.test(expr) && /sanitizeRichText\(/.test(src));
         if (!ok) problems.push(`${file}: ${expr}`);
       }
