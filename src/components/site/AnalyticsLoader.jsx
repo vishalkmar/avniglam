@@ -16,26 +16,15 @@ export function AnalyticsLoader({ gtmId, ga4Id, clarityId }) {
     const load = () => {
       if (loaded) return;
       loaded = true;
-      // Google Tag Manager (the snippet from GTM > Install, built here so no pasted script text is used).
-      if (gtmId && /^GTM-[A-Z0-9]{4,10}$/.test(gtmId)) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = window.gtag || function gtag() {
-          window.dataLayer.push(arguments);
-        };
-        window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-        window.gtag("js", new Date());
-        const s = document.createElement("script");
-        s.async = true;
-        s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
-        document.head.appendChild(s);
-      }
+      // Google Tag Manager is already on the page (root layout) with consent "denied": allow analytics now.
+      if (gtmId && typeof window.gtag === "function") window.gtag("consent", "update", { analytics_storage: "granted" });
       if (ga4Id && /^G-[A-Z0-9]{4,12}$/.test(ga4Id)) {
         const s = document.createElement("script");
         s.async = true;
         s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
         document.head.appendChild(s);
         window.dataLayer = window.dataLayer || [];
-        window.gtag = function gtag() {
+        window.gtag = window.gtag || function gtag() {
           window.dataLayer.push(arguments);
         };
         window.gtag("js", new Date());

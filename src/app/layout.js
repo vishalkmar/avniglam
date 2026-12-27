@@ -53,6 +53,7 @@ export const viewport = {
  */
 export default async function RootLayout({ children }) {
   const [theme, analytics, groupCss] = await Promise.all([getActiveTheme(), getSetting("analytics"), getGroupColorsCss()]);
+  const ids = analyticsIds(analytics);
   return (
     <html lang="en-IN" className={fontVariables} data-theme={themeMode(theme)} suppressHydrationWarning>
       <head>
@@ -60,6 +61,15 @@ export default async function RootLayout({ children }) {
         <style id="gi-theme" dangerouslySetInnerHTML={{ __html: themeToCss(theme.tokens) }} />
         {/* Safe: only validated #rrggbb values for the six fixed group slugs. */}
         {groupCss ? <style id="gi-groups" dangerouslySetInnerHTML={{ __html: groupCss }} /> : null}
+        {/* Google Tag Manager, as Google asks (in the head of every page). Consent Mode starts "denied" (public/ga-consent.js);
+            the cookie banner grants analytics only when the visitor allows it. Admin pages block both by their CSP. */}
+        {ids.gtmId ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-sync-scripts -- must run before Tag Manager reads the consent defaults */}
+            <script src="/ga-consent.js" />
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${ids.gtmId}`} />
+          </>
+        ) : null}
         <meta
           name="theme-color"
           content={
@@ -69,7 +79,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
-        <AnalyticsLoader {...analyticsIds(analytics)} />
+        <AnalyticsLoader {...ids} />
       </body>
     </html>
   );
