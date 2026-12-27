@@ -9,6 +9,9 @@ import { getActiveTheme, getMedia, getSetting } from "@/lib/site-data";
 import { isHexColor } from "@/lib/theme/contrast";
 import { themeMode, themeToCss } from "@/lib/theme/css";
 
+/** Google Search Console ownership tag for avniglam.in; a code typed in Settings > SEO replaces it. */
+const GOOGLE_SITE_VERIFICATION = "2F5EDju-GoJ4NV1q0uE-iMgwzqQZTK2SqTN8ST-nM14";
+
 /**
  * Site-wide metadata from Admin > Settings > SEO (Phase 8 todo 16-17): title template, default
  * description, favicon, default share image, search-console verification tags.
@@ -32,7 +35,7 @@ export async function generateMetadata() {
     },
     twitter: { card: og ? "summary_large_image" : "summary" },
     verification: {
-      google: seo.googleVerification || undefined,
+      google: seo.googleVerification || GOOGLE_SITE_VERIFICATION,
       other: seo.bingVerification ? { "msvalidate.01": seo.bingVerification } : undefined,
     },
   };
